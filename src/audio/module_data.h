@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The state an instrument keeps besides its parameters (engines/module.h, ModuleData), made
+// from a sound's module slot when a snapshot is made: a sample kit's pads (nami.flotsam) with
+// their samples resolved from the names in the sound, and the sample a Drift sound is pinned to
+// by name. Control thread only (it reads the sample library by name).
+#pragma once
+
+#include <memory>
+
+#include "engines/module.h"
+#include "model/project.h"
+
+namespace nr {
+
+// Null for modules that keep nothing besides their parameters, and for a Drift sound that names
+// no sample.
+std::shared_ptr<const ModuleData> instrumentData(const ModuleState& state);
+
+}  // namespace nr

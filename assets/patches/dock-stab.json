@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "dock stab",
+ "tags": ["house"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 0.1935, "start": 0.0, "length": 1.0, "tone": 0.75, "tune": 0.5, "loop": 0.0, "reverse": 0.0, "fade": 0.05, "attack": 0.0, "decay": 0.75, "sustain": 0.9, "release": 0.45, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.98, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "07-stab"}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.68, "feedback": 0.38, "age": 0.2, "mix": 0.28, "sync": 0.5, "spread": 0.8, "lowcut": 0.65, "hold": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.4, "decay": 0.45, "tone": 0.5, "mix": 0.15, "kind": 0.0, "predelay": 0.04, "motion": 0.3, "hold": 0.0}
+  }
+ ]
+}

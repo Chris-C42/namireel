@@ -1,0 +1,11 @@
+# LF everywhere: most files here run on the Brick Pro or in a Linux build, and a Windows
+# checkout would otherwise turn their line endings into CRLF, which the Brick's shell
+# cannot run.
+* text=auto eol=lf
+# Binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.wav binary

@@ -1,0 +1,76 @@
+# NamiReel wave 5: the tape machines. A phrase is recorded on a two-bar loop, then the loop
+# plays on while the system sheet steps through every machine, with the TAPE room shown on
+# each. The WAV is the same phrase on all seven machines, a second and a half each.
+#   namireel --script scripts/w5-machines.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+# --- TAPE: a two-bar loop with a phrase recorded on track 1 (as in w4-tape) ---
+wait 20
+down Menu
+tap Right
+up Menu
+wait 4
+tap A                           # loop on at bar 1, two bars
+slider play
+down F1
+wait 2
+up F1
+wait 34
+tap Up 14
+wait 3
+tap Right 14
+wait 3
+tap B 30
+wait 5
+tap Up 14
+wait 3
+tap Left 14
+wait 3
+tap Down 30
+wait 150                        # the wrap merges the pass into a clip
+tap F1                          # recording off; the loop plays on
+slider edit
+wait 90
+shot w5-machines-pocket         # a new tape starts on the cassette
+
+# --- each machine in turn, from the sheet's machine row ---
+tap Menu
+row machine
+tap Right                       # worn
+wait 4
+shot w5-machines-sheet-worn
+tap Menu
+wait 90
+shot w5-machines-worn
+
+tap Menu
+tap Right                       # memo
+tap Menu
+wait 90
+shot w5-machines-memo
+
+tap Menu
+tap Right                       # video
+tap Menu
+wait 90
+shot w5-machines-video
+
+tap Menu
+tap Right                       # twelve
+tap Menu
+wait 90
+shot w5-machines-twelve
+
+tap Menu
+tap Right                       # disc
+tap Menu
+wait 90
+shot w5-machines-disc
+
+tap Menu
+tap Right                       # round to the clean machine
+tap Menu
+wait 90
+shot w5-machines-clean
+tap Start
+wait 10

@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "machine": the sheet's machine row (Worn) and its character, seen in TAPE.
+#   wsl-build.sh guide r-machine
+
+wait 30
+# Set-up (the recipe's introduction says so): a two-bar chord on track 1, recorded live.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3
+tap A
+wait 6
+tap Start
+wait 60
+shot r-machine-01-pocket
+
+# --- 1. The sheet's machine row: Worn ---
+tap Menu
+wait 8
+row machine
+tap Right
+wait 10
+shot r-machine-02-worn
+
+# --- 2. character: R1, 150 % ---
+tap Down
+tap R1
+wait 10
+shot r-machine-03-character
+
+# --- 3. Closed: the TAPE room on Worn ---
+tap B
+wait 60
+shot r-machine-04-tape
+tap Start
+wait 10

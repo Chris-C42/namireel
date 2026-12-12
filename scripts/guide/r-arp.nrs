@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "arp": the arpeggio on the perform page, on track 1 of a new tape.
+# PLAY, Select held (the perform page), Select + L2 (the arpeggio on), Select + R2 held (its
+# row: octaves up one), three keys held, then the chord surface (Select + R1) and one chord held.
+#   run-one.sh WORK r-arp
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- 1. PLAY, Select held: the perform page ---
+slider play
+wait 10
+down Select
+wait 14
+shot r-arp-01-perform
+
+# --- 2. Select + L2: the arpeggio on ---
+tap L2
+wait 10
+shot r-arp-02-arp-on
+
+# --- 3. Select + R2 held: the second row; octaves, white, one push right ---
+down R2
+wait 6
+stick R 1 0
+wait 3
+stick R 0 0
+wait 10
+shot r-arp-03-octaves
+up R2
+wait 4
+up Select
+wait 20
+
+# --- 4. three keys held: Down, Up, B (C, E, G) ---
+down Down
+down Up
+down B
+wait 60
+shot r-arp-04-keys
+up Down
+up Up
+up B
+wait 30
+
+# --- 5. chords on (Select + R1), one chord held: Right (F) ---
+down Select
+tap R1
+up Select
+wait 20
+down Right
+wait 48
+shot r-arp-05-chord
+up Right
+wait 30
+slider edit
+wait 10

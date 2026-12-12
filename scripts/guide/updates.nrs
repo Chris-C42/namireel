@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's Updates page: the card at start when a newer version is out (B: later), the system
+# sheet's updates row and its card, installing, and the hold that goes back. A scripted run has a
+# made-up updater (src/update/scripted.h): nothing is downloaded, the versions it shows are made
+# up from the running one, and the app does not restart. The next line asks for the check at start.
+#! updates: offer at start
+#   wsl-build.sh guide updates
+
+wait 40
+shot updates-01-offer                   # what is new in three lines; A installs, B leaves it for later
+tap B
+wait 12
+shot updates-02-later
+
+# --- the sheet's updates row ---
+tap Menu
+wait 8
+row updates
+wait 8
+shot updates-03-row
+tap A
+wait 10
+shot updates-04-card
+
+# --- going back: A held half a second, with a ring (let go early: nothing happens) ---
+tap Down
+tap Down
+wait 6
+shot updates-05-back-row
+down A
+wait 16
+shot updates-06-back-hold
+up A
+wait 8
+
+# --- installing ---
+tap Up
+wait 6
+shot updates-07-install-row
+tap A
+wait 60
+shot updates-08-installing
+wait 300
+shot updates-09-ready
+wait 10

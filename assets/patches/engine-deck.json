@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "engine deck",
+ "tags": ["house"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.5, "decay": 0.5, "tone": 0.55, "punch": 0.65, "kit": 0.6667, "snap": 0.55, "spread": 0.45, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.sluice",
+   "params": {"cutoff": 0.95, "resonance": 0.15, "follow": 0.5, "drive": 0.3, "kind": 0.0, "speed": 0.4, "wobble": 0.0, "mix": 1.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.35, "decay": 0.3, "tone": 0.55, "mix": 0.12, "kind": 0.0, "predelay": 0.02, "motion": 0.2, "hold": 0.0}
+  }
+ ]
+}

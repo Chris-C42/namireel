@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "tuppence",
+ "tags": ["chiptune"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.arcade",
+  "params": {"wave": 0.0, "arp": 0.25, "slide": 0.5, "raw": 0.7, "sweep": 0.0, "speed": 0.0, "time": 0.4002, "detune": 0.0, "attack": 0.0, "decay": 0.7039, "sustain": 0.6, "release": 0.3758, "mode": 0.0, "glide": 0.0, "velocity": 0.2, "volume": 0.8148, "vibrato": 0.0, "delay": 0.3, "rate": 0.5543, "frame": 0.0}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.6, "feedback": 0.3, "age": 0.1, "mix": 0.18, "sync": 0.3333, "spread": 0.8, "lowcut": 0.6, "hold": 0}
+  },
+  {"id": ""}
+ ]
+}

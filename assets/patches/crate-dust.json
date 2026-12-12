@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "crate dust",
+ "tags": ["boom-bap"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.44, "decay": 0.55, "tone": 0.45, "punch": 0.55, "kit": 1.0, "snap": 0.55, "spread": 0.3, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.8, "bits": 0.71, "wear": 0.3, "mix": 0.9, "kind": 0.0, "jitter": 0.25, "filter": 0.76, "gate": 0.0}
+  },
+  {
+   "id": "nami.sluice",
+   "params": {"cutoff": 0.7, "resonance": 0.15, "follow": 0.5, "drive": 0.35, "kind": 0.0, "speed": 0.4, "wobble": 0.0, "mix": 1.0}
+  }
+ ]
+}

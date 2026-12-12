@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "chord-tricks": the chord surface's extras on track 1 of a new tape.
+# Chords on (Select + R1 in PLAY), a shoulder's extension, keeping chords into the progression
+# list (Select + A), list mode (Select + Up), and latch (Select + Y).
+#   run-one.sh WORK r-chord-tricks
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- 1. chords on ---
+slider play
+wait 6
+down Select
+tap R1
+up Select
+wait 10
+shot r-chord-tricks-01-chords
+
+# --- 2. a shoulder held: L2 + Down, Cmaj7 ---
+down L2
+wait 4
+down Down
+wait 30
+shot r-chord-tricks-02-cmaj7
+up Down
+wait 4
+up L2
+wait 20
+
+# --- 3. keep it ---
+down Select
+wait 6
+tap A
+wait 12
+shot r-chord-tricks-03-keep
+up Select
+wait 20
+
+# --- 4. three more: Am7 (R1 + Y), Dm9 (R1 + R2 + Left), G7 (R1 + B), each kept ---
+down R1
+wait 4
+down Y
+wait 24
+up Y
+wait 4
+up R1
+wait 6
+down Select
+tap A
+up Select
+wait 10
+down R1
+down R2
+wait 4
+down Left
+wait 24
+up Left
+wait 4
+up R2
+up R1
+wait 6
+down Select
+tap A
+up Select
+wait 10
+down R1
+wait 4
+down B
+wait 24
+up B
+wait 4
+up R1
+wait 6
+down Select
+tap A
+wait 12
+shot r-chord-tricks-04-four
+up Select
+wait 20
+
+# --- 5. back to the start of the list, list mode on ---
+down Select
+wait 6
+tap Left
+tap Left
+tap Left
+wait 6
+tap Up
+wait 12
+shot r-chord-tricks-05-list-mode
+up Select
+wait 20
+
+# --- 6. any button plays the next chord: A twice ---
+down A
+wait 30
+up A
+wait 10
+down A
+wait 30
+shot r-chord-tricks-06-next
+up A
+wait 20
+
+# --- 7. latch on, then A: Dm9 rings on ---
+down Select
+wait 6
+tap Y
+wait 6
+up Select
+wait 10
+tap A
+wait 40
+shot r-chord-tricks-07-latched
+wait 60
+# (not in the recipe) latch off again, the check for step 7's "why": the chord is let go
+down Select
+wait 6
+tap Y
+wait 6
+up Select
+wait 20
+shot r-chord-tricks-08-latch-off
+slider edit
+wait 20

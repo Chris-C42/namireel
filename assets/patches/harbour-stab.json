@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "harbour stab",
+ "tags": ["house"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.36, "cutoff": 0.42, "resonance": 0.38, "sweep": 0.55, "detune": 0.35, "sub": 0.1, "contour": 0.4, "drive": 0.4, "attack": 0.05, "decay": 0.52, "sustain": 0.15, "release": 0.45, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.98}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.68, "feedback": 0.35, "age": 0.25, "mix": 0.25, "sync": 0.5, "spread": 0.8, "lowcut": 0.6, "hold": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.3, "decay": 0.4, "tone": 0.5, "mix": 0.18, "kind": 0.0, "predelay": 0.04, "motion": 0.3, "hold": 0.0}
+  }
+ ]
+}

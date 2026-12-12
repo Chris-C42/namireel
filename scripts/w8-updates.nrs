@@ -1,0 +1,51 @@
+# Wave 8: updates over Wi-Fi, with a scripted run's made-up updater (src/update/scripted.h):
+# the system sheet's "updates" row, its card, a check that finds a newer version, the hold that
+# goes back, and an install's steps. Nothing is downloaded and nothing changes: the versions it
+# shows (0.8.1 on offer, 0.7.0 to go back to) are made up from the running one.
+wait 30
+
+# --- the row, just above quit ---
+tap Menu
+wait 4
+row updates                     # just above quit
+wait 4
+shot w8-sheet-updates           # the row shows the version that runs
+tap A
+wait 6
+shot w8-updates-card            # NamiReel 0.8.0, stable lane, not checked yet; check now, go back to 0.7.0
+
+# --- going back takes A held for half a second ---
+tap Down                        # go back to 0.7.0
+wait 4
+shot w8-updates-back-row        # "hold a" at its right
+down A
+wait 16
+shot w8-updates-back-hold       # the ring, half full
+up A                            # let go early: nothing happens, and a word says to hold
+wait 6
+shot w8-updates-back-tapped
+
+# --- check now finds a newer version ---
+tap Up                          # check now
+tap A
+wait 10
+shot w8-updates-checking
+wait 30
+shot w8-updates-offer           # last check: 0.8.1 is out; install 0.8.1 has appeared
+tap Down                        # install 0.8.1
+wait 4
+shot w8-updates-install-row     # its first note at the right
+tap A
+wait 60
+shot w8-updates-downloading     # the four steps, the bar, how much has come
+tap B                           # stop: what came is kept for next time
+wait 6
+shot w8-updates-stopped         # back to the offer
+tap A                           # install again (the selection stayed on it)
+wait 196
+shot w8-updates-checking-download   # the download is in; it is checked against the lane file
+wait 54
+shot w8-updates-testing         # the new program proves it starts
+wait 40
+shot w8-updates-ready           # restarting into 0.8.1 (a scripted run does not restart)
+wait 10

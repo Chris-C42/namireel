@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The Updates page (updates.html). Pictures from scripts/guide/updates.nrs, whose scripted updater
+# makes up its versions and notes (0.8.1 on offer, 0.7.0 to go back to): the page says so.
+
+page updates
+title Updates
+lede New versions of NamiReel come over Wi-Fi. NamiReel asks before it changes anything, keeps the version you had, and never touches your tapes, samples, patches, or exports.
+
+== arrives | When a new version is out | finish
+With Wi-Fi on, NamiReel looks for a new version each time it starts. If there is one, and you have not pressed anything yet, a card says what is new.
+
+- shot updates-01-offer
+  press a b
+  do The card names the new version and what is new in three lines. [A] installs it; [B] leaves it for later.
+  why The notes in these pictures are made up by a test run. Yours will say what changed.
+
+- shot updates-02-later
+  press b
+  do Press [B] and carry on. Nothing changes, and a later start offers it again.
+  why Once you have pressed anything, nothing interrupts you until the next start.
+
+== row | The updates row | finish
+The system sheet has the same offer, whenever you want it.
+
+- shot updates-03-row
+  press menu down
+  do Tap [Menu] and go down to **updates**, just above **quit**. It says **0.8.1 is out**, or the version you have.
+  why No Wi-Fi, no news: the row then simply shows your version.
+
+- shot updates-04-card
+  press a
+  do Press [A]: the updates card. **check now** looks again; **install** is there when a new version is.
+  why [Up] and [Down] pick a row, [B] goes back to the sheet.
+
+- shot updates-07-install-row
+  press down
+  do Highlight **install 0.8.1**: its first note shows beside it.
+  why The same version the card at start offered.
+
+- shot updates-08-installing
+  press a
+  do Press [A]. The card shows four steps, download, check, unpack, test, and how much has come.
+  why [B] stops a download. What came is kept, and the next try carries on from there.
+
+- shot updates-09-ready
+  do When it has passed its own test: **restarting into 0.8.1**. NamiReel saves the tape, closes, and starts again on the new version.
+  why If anything goes wrong on the way, the card says so, and the version you had carries on as before.
+
+== back | Going back | finish
+The version you had is kept. If the new one does not suit you, go back to it.
+
+- shot updates-05-back-row
+  press a down
+  do On the updates card, highlight **go back to 0.7.0** (the version you had). It says **hold A**.
+  why The row is there only once an update has kept an older version.
+
+- shot updates-06-back-hold
+  press a:hold
+  do Hold [A] for half a second, until the ring fills. NamiReel restarts on the older version.
+  why A tap only says to hold. The version you left is not offered by itself again.

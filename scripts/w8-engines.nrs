@@ -1,0 +1,298 @@
+# NamiReel wave 8: the FM engine (Beacon) and the chip engine (Arcade). Every page of each, with
+# a chord sounding so the pictures move, and a few settings changed on the way. About 40 seconds.
+#   namireel --script scripts/w8-engines.nrs --shots DIR --wav FILE --data EMPTY_DIR
+#
+# While L2 borrows PLAY the parameter band shows the main row, so the R2 rows are photographed
+# in a chord's release, with the amp's release turned up first.
+
+# --- Beacon: Select + D-pad up from Tide steps through Halyard and Drift to Beacon ---
+wait 20
+down Select
+tap Up
+tap Up
+tap Up
+up Select
+wait 30
+shot w8-engines-beacon-rest
+
+# ENGINE, main row: ratio up to 3.5 (six steps), then a chord with L2 borrowing PLAY.
+tap Y
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+wait 4
+down L2
+down Down
+down Left
+down Up
+wait 5
+shot w8-engines-beacon-strike
+wait 45
+shot w8-engines-beacon-held
+up Down
+up Left
+up Up
+up L2
+wait 30
+shot w8-engines-beacon-fading
+
+# AMP: the release up to its longest (five steps of ten), and a note for the picture.
+tap R1
+wait 4
+tap A
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+down L2
+down Down
+wait 20
+shot w8-engines-beacon-amp
+up Down
+up L2
+wait 4
+tap L1
+wait 4
+
+# ENGINE, R2 row: the algorithm to keys (four steps), some feedback, more blend.
+tap R2
+tap Y
+tap Right
+tap Right
+tap Right
+tap Right
+tap X
+tap Up
+tap Up
+tap Up
+tap A
+tap Up
+tap Up
+tap Up
+wait 4
+down L2
+down Down
+down Left
+down Up
+wait 30
+up Down
+up Left
+up Up
+up L2
+wait 6
+shot w8-engines-beacon-r2-keys
+wait 20
+# Glass: two steps on.
+tap Y
+tap Right
+tap Right
+wait 4
+down L2
+down Down
+down Up
+wait 30
+up Down
+up Up
+up L2
+wait 6
+shot w8-engines-beacon-r2-glass
+wait 10
+# Stack: back four.
+tap Left
+tap Left
+tap Left
+tap Left
+wait 4
+down L2
+down Down
+wait 30
+up Down
+up L2
+wait 6
+shot w8-engines-beacon-r2-stack
+wait 20
+tap R2
+
+# TONE: touch, taper, swell, fine. Taper up, fine up 20 cents, swell up, then a hard chord.
+tap R1
+tap R1
+wait 4
+tap X
+tap Up
+tap Up
+tap Up
+tap A
+tap Up
+tap Up
+tap B
+tap Up
+tap Up
+tap Up
+tap Up
+wait 4
+down L2
+down Down
+down Right
+wait 8
+shot w8-engines-beacon-tone-strike
+wait 40
+shot w8-engines-beacon-tone-held
+up Down
+up Right
+up L2
+wait 40
+
+# --- Arcade: back to the first page, and one more step up the instrument list ---
+tap L1
+tap L1
+wait 4
+down Select
+tap Up
+up Select
+wait 30
+shot w8-engines-arcade-rest
+
+# ENGINE, main row: the wave to pulse 25 (one step down), the arpeggio up, a slide of +29 st.
+tap Y
+tap Left
+tap X
+tap Right
+tap B
+tap Up
+tap Up
+tap Up
+wait 4
+down L2
+down Down
+down Left
+down Up
+wait 8
+shot w8-engines-arcade-arp
+wait 40
+shot w8-engines-arcade-arp-held
+up Down
+up Left
+up Up
+up L2
+wait 20
+
+# The arpeggio off again, the wave to noise, raw to the top: a snare.
+tap X
+tap Left
+tap Y
+tap Right
+tap Right
+tap Right
+tap Right
+tap A
+tap Up
+tap Up
+tap Up
+tap Up
+wait 4
+down L2
+down Down
+wait 6
+shot w8-engines-arcade-noise
+up Down
+up L2
+wait 20
+# Back to pulse 25, raw down to the clean end.
+tap Y
+tap Left
+tap Left
+tap Left
+tap Left
+tap A
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+wait 4
+down L2
+down Down
+wait 20
+shot w8-engines-arcade-clean
+up Down
+up L2
+wait 20
+
+# AMP: a long release, so the R2 row can be photographed while a chord fades.
+tap R1
+wait 4
+tap A
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap L1
+wait 4
+
+# ENGINE, R2 row: a duty sweep, two frames a step, a long slide, and detune.
+tap R2
+tap Y
+tap Up
+tap Up
+tap Up
+tap Up
+tap B
+tap Up
+tap Up
+tap Up
+tap A
+tap Up
+tap Up
+tap Up
+tap Up
+wait 4
+down L2
+down Down
+down Up
+wait 30
+up Down
+up Up
+up L2
+wait 6
+shot w8-engines-arcade-r2
+wait 30
+tap R2
+
+# VIBRATO: deep, a short delay, quicker, and the 50 Hz frame clock.
+tap R1
+tap R1
+wait 4
+tap Y
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap X
+tap Down
+tap Down
+tap B
+tap Up
+tap Up
+tap Up
+tap A
+tap Right
+wait 4
+down L2
+down Down
+wait 40
+shot w8-engines-arcade-vibrato
+up Down
+up L2
+wait 40

@@ -1,0 +1,36 @@
+# Extra options for this app, read by launch.sh at every start.
+#
+# To use them: save a copy of this file as args.txt in the same folder, and delete the "#"
+# in front of the option you want. Options are separated by spaces or new lines; everything
+# after a "#" is ignored. Delete args.txt (or comment everything out) to go back to the defaults.
+# install-dev.sh keeps args.txt when it replaces the app.
+#
+# Sound (ALSA, straight to the codec)
+#--audio-period 128         # frames per period: 256 is the default; 128 = lower latency, 512 = safer
+#--audio-periods 4          # periods in the buffer (default 3); latency = period x periods
+#--audio-priority 0         # 0 = no real-time priority for the audio thread (default 50)
+#--audio-cpu 2              # keep the audio thread on one CPU (default: any)
+#--audio-threads 1          # threads that render sound: 1 = the audio thread alone; the default is 3,
+#                           # the extra two coming in when a tape needs them (up to 4 here)
+#--audio-device default     # use the system's mixer (dmix) instead of the codec itself
+#--audio sdl                # SDL's sound output instead of ALSA
+#
+# Controls
+#--slider-play-value 1      # which slider position means PLAY (default 0; 1 is the resting one)
+#--input sdl                # SDL's joystick layer instead of reading the pad directly
+#
+# Drawing. The defaults are the full-quality picture; these are for comparing frame rates.
+# Try one line at a time and compare the "last minute" lines in the log.
+#--plain-draws              # hand shapes to the GPU one sub-path at a time (same picture, more draw calls)
+#--no-stencil-strokes       # draw each line in one pass instead of three (crossing see-through lines darken)
+#--no-antialias             # no edge smoothing: fewer triangles
+#--time-canvas              # add the time spent in fills, strokes, and text to the log's canvas line
+#--force-fbo                # draw through the off-screen buffer even when the screen has a stencil
+#
+# Updates (docs/releasing.md). A file lane.txt holding "test" in this folder does the same as
+# the first line; updates never touch args.txt or lane.txt.
+#--update-lane test         # the test lane: builds come here before they go to everyone
+#--update-url https://...   # look for the lane files here instead of the build's own address
+
+# Tests
+#--run-for 60               # leave by itself after 60 seconds

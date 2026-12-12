@@ -1,0 +1,116 @@
+# NamiReel M1 tour: play a phrase, record it into a two-bar loop with an overdub, visit every
+# room, print the clip to tape, and undo the print. About 20 seconds.
+#   namireel --script scripts/m1-tour.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and the two-bar loop is 288.
+
+# --- SOUND: the synth's engine page, a stick moving blue (shape) ---
+wait 20
+stick L 0.45 0
+wait 18
+stick L 0 0
+wait 4
+shot m1-sound
+tap R2
+wait 6
+shot m1-sound-row2              # R2 toggles the second row here (detune, sub, contour, drive)
+tap R1                          # a page turn goes back to the main row
+tap R1                          # FX 1: the tape echo
+wait 6
+shot m1-sound-fx
+tap L1
+tap L1
+
+# --- PLAY: a few notes on the key surface ---
+slider play
+tap Down 10
+tap Up 10
+down Right
+down B
+wait 8
+shot m1-play                    # two keys held: their notes light up below
+up Right
+up B
+wait 20
+slider edit
+wait 4
+
+# --- the compass, then TAPE ---
+down Menu
+wait 20                         # the compass shows once Menu is held past a tap (0.3 s)
+shot m1-compass
+tap Right
+up Menu
+wait 4
+
+# --- TAPE: a two-bar loop, recorded in PLAY ---
+tap A                           # loop on at bar 1, two bars
+slider play
+down F1                         # record: the transport starts
+wait 2
+up F1
+wait 34
+tap Up 14
+wait 3
+tap Right 14
+wait 3
+tap B 30
+wait 5
+tap Up 14
+wait 3
+tap Left 14
+wait 3
+tap Down 30
+wait 40
+shot m1-tape-rec                # recording: the red bar grows on track 1
+tap A 20
+wait 14
+tap B 14
+wait 201                        # the first pass merges at the wrap and plays back
+tap X 14                        # an overdub on the second pass
+wait 100
+tap F1                          # stop recording; the loop plays on
+wait 12
+slider edit
+wait 4
+shot m1-tape
+
+# --- MIX ---
+down Menu
+tap Down
+up Menu
+stick L -0.5 0
+wait 14
+stick L 0 0
+tap X                           # mute track 2
+wait 10
+shot m1-mix
+
+# --- NOTES: the clip under the playhead ---
+down Menu
+tap Left
+up Menu
+wait 20
+shot m1-notes
+
+# --- the system sheet ---
+tap Menu
+row key
+wait 4
+shot m1-sheet
+tap B
+
+# --- print the clip, then undo ---
+down Menu
+tap Right
+up Menu
+tap Start                       # stop inside the loop: the playhead is over the clip
+wait 6
+down X                          # print: held for half a second (a tap of X only cuts)
+wait 34
+up X
+wait 10
+shot m1-print
+tap F2                          # undo: the clip is back
+wait 10
+shot m1-undo
+wait 20

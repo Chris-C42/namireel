@@ -1,0 +1,114 @@
+# NamiReel wave 6 fixes: the arpeggio's switch (Select + L2), the octave on the perform page,
+# voicing lead or fixed on L3 + R3, the chord banner that fades, and the machine's character
+# amount in the system sheet. About 20 seconds.
+#   namireel --script scripts/w6-fixes.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144. Track 1 is Tide.
+
+wait 20
+slider play
+wait 4
+# --- chords on track 1 ---
+down Select
+tap R1
+up Select
+wait 6
+shot w6-banner-switched-on      # the banner shows when the surface is switched on
+
+down Right                      # F
+wait 20
+shot w6-banner-full             # a strike: in full
+wait 46
+shot w6-banner-fading           # 1.1 s after the strike: fading, the scene shows through
+wait 30
+shot w6-banner-gone             # 1.6 s: gone, the scene whole, the chord still held
+up Right
+wait 6
+
+# --- the perform page: the arpeggio's row while it is off ---
+down Select
+down R2
+wait 6
+shot w6-perform-arp-off         # blue "off" alone in colour; rate, octaves, gate grey
+up R2
+wait 2
+tap L2                          # the switch: arp up
+wait 4
+down R2
+wait 4
+shot w6-perform-arp-on          # the row in colour again; the hint "L2 arp on/off" lit
+up R2
+wait 4
+shot w6-perform-main-arp-on     # the main row: strum and speed grey, octave in orange
+stick R 0 1                     # orange: an octave up
+wait 1
+stick R 0 0
+wait 4
+shot w6-perform-octave
+up Select
+wait 4
+
+# --- the arpeggio running, then off with the same switch ---
+tap Start
+wait 10
+down Down
+wait 60
+up Down
+down Select
+tap L2                          # arp off
+up Select
+wait 4
+shot w6-arp-off-message         # the status strip: ARP OFF
+tap Start
+wait 10
+
+# --- voicing: L3 and R3 together ---
+tap Down 12
+down L3
+wait 2
+down R3
+wait 4
+up L3
+up R3
+wait 4
+shot w6-voicing-fixed           # VOICING: FIXED in the status strip, FIXED VOICING on the banner
+down L3
+wait 2
+down R3
+wait 4
+up L3
+up R3
+wait 30
+
+# --- the keys surface: the same perform page ---
+down Select
+tap L1
+up Select
+wait 4
+down Select
+wait 6
+shot w6-perform-keys            # keys: the same cells, octave included
+up Select
+wait 10
+
+# --- the system sheet: the machine and its character ---
+tap Menu
+wait 8
+row machine
+wait 4
+tap Right                       # the machine: worn (a new tape is on the cassette)
+wait 4
+tap Down                        # its character
+wait 4
+tap R1                          # 150 %
+tap Left                        # 145 %
+wait 6
+shot w6-sheet-character         # character 145 %, under the worn deck
+tap Up
+tap Left
+tap Left                        # back past the cassette to clean
+wait 4
+tap Down
+wait 4
+shot w6-sheet-character-clean   # clean has no character: the row is shown inactive
+tap Menu
+wait 10

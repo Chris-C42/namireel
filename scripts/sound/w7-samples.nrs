@@ -1,0 +1,140 @@
+# NamiReel wave 7: choosing a sample by ear, the record panel's controls and the take's trim,
+# and the sample browser (hear, rename, delete). About 40 seconds.
+#   namireel --script scripts/sound/w7-samples.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- Drift on track 1 ---
+wait 20
+down Select
+tap Up
+tap Up
+up Select
+wait 40
+# --- the blue stick moves the list's highlight; the sound keeps its own until A chooses ---
+stick L 1 0
+wait 8
+stick L 0 0
+wait 2
+shot w7-samples-choosing        # the highlight on the next sample; the sound's own wears a dot
+wait 20                         # it has rested: heard through the track's own Drift
+shot w7-samples-hearing         # where it is being heard, on its outline
+tap A                           # use it
+wait 6
+shot w7-samples-chosen
+wait 40
+# --- on past the last sample (D-pad up: ten at a time): the "record" row, and the panel ---
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+wait 4
+tap A
+wait 30
+shot w7-mic-panel               # gain, threshold, start, normalise: the band is the panel's
+tap Y                           # touch blue: the gain
+tap Up                          # +10 dB
+wait 30
+shot w7-mic-gain                # the part of the meter the gain adds, in blue; what comes in, under it
+down Select
+tap Y                           # back to 0 dB
+up Select
+tap X                           # touch green: the threshold
+tap Right                       # -29 dB: the hum's loudest just passes it
+stick R 1 0                     # white: start on sound
+wait 3
+stick R 0 0
+wait 6
+shot w7-mic-on-sound            # the threshold's green line on the meter
+tap A                           # wait for sound
+wait 4
+shot w7-mic-waiting
+wait 130                        # the hum swells past the line
+shot w7-mic-recording
+wait 60
+tap A                           # stop: the take waits to be trimmed
+wait 6
+shot w7-mic-take
+tap Y                           # touch blue: in
+tap Up                          # 100 ms later
+tap Up                          # 200 ms
+stick R -0.3 0                  # white: out, a little earlier
+wait 12
+stick R 0 0
+wait 6
+shot w7-mic-trimmed
+tap A                           # hear it as it will be kept
+wait 20
+shot w7-mic-hearing
+wait 70
+tap R1                          # keep: the keyboard names it
+wait 6
+shot w7-mic-name
+tap R1                          # done: on Drift at once
+wait 10
+shot w7-mic-kept
+wait 30
+# --- the sample browser: Menu, then "samples" under "tapes" ---
+tap Menu
+wait 4
+row samples
+wait 4
+shot w7-sheet-samples-row
+tap A
+wait 10
+shot w7-browser                 # yours first: the recording, played by track 1
+tap A                           # hear it
+wait 20
+shot w7-browser-hearing
+wait 60
+tap R1                          # the next group: shipped
+wait 4
+shot w7-browser-shipped
+tap L1                          # back to yours
+wait 4
+# --- rename: Select + X, the keyboard ---
+down Select
+wait 3
+shot w7-browser-select          # Select held: rename, and (held) delete
+tap X
+up Select
+wait 6
+down B
+wait 100                        # B held: it rubs out on and on
+up B
+wait 2
+tap Down
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # h
+tap Up
+tap Right
+tap A                           # u
+tap Down
+tap Down
+tap A                           # m
+wait 4
+shot w7-browser-keyboard
+tap R1                          # done
+wait 10
+shot w7-browser-renamed
+# --- delete wants a hold: the open tape plays it, and says so ---
+down Select
+down B
+wait 16
+shot w7-browser-delete          # the ring filling; the status strip warns
+wait 20
+up B
+up Select
+wait 6
+shot w7-browser-deleted         # gone to the trash; track 1 is silent there
+tap B                           # back to the sheet
+wait 4
+tap Menu
+wait 20
+shot w7-samples-missing         # Drift's cell: "missing", the name kept
+wait 20

@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "gale",
+ "tags": ["techno"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 0.129, "start": 0.0, "length": 1.0, "tone": 0.9, "tune": 0.5, "loop": 0.5, "reverse": 0.0, "fade": 0.3, "attack": 0.7, "decay": 0.8, "sustain": 0.9, "release": 0.8, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.963, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "05-sweep"}
+ },
+ "fx": [
+  {
+   "id": "nami.sluice",
+   "params": {"cutoff": 0.55, "resonance": 0.45, "follow": 0.5, "drive": 0.3, "kind": 0.3333, "speed": 0.5, "wobble": 0.64, "mix": 0.7}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.6, "decay": 0.6, "tone": 0.6, "mix": 0.3, "kind": 0.3333, "predelay": 0.08, "motion": 0.3, "hold": 0.0}
+  }
+ ]
+}

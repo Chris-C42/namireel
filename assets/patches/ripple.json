@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "ripple",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.arcade",
+  "params": {"wave": 0.1667, "arp": 0.75, "slide": 0.5, "raw": 0.35, "sweep": 0.0, "speed": 1.0, "time": 0.4002, "detune": 0.0, "attack": 0.0, "decay": 0.7429, "sustain": 0.5, "release": 0.594, "mode": 0.0, "glide": 0.0, "velocity": 0.3, "volume": 0.7963, "vibrato": 0.1, "delay": 0.2, "rate": 0.5543, "frame": 1.0}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.7, "feedback": 0.45, "age": 0.35, "mix": 0.3, "sync": 0.6667, "spread": 0.9, "lowcut": 0.6, "hold": 0}
+  },
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.82, "bits": 0.75, "wear": 0.25, "mix": 0.7, "kind": 0.5, "jitter": 0.15, "filter": 0.7, "gate": 0.0}
+  }
+ ]
+}

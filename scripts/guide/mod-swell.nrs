@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's page for Swell (guide/modules.json, "swell"): an effect, in FX 1 of track 1 (Tide) on a new tape.
+# Each shot is one row of one page, with something sounding so the picture moves.
+#   wsl-build.sh guide mod-swell
+
+wait 30
+# Two bars of short chords on track 1, recorded live (F1), then the loop on in TAPE and the
+# tape running, so the picture moves while every page is photographed in EDIT.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+tap F1
+tap Start
+slider edit
+wait 10
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3                                  # the start of the tape
+tap A                                   # the loop on: bars 1 and 2
+wait 6
+down Menu
+tap Up
+up Menu
+wait 6
+tap Start
+# Tide's ENGINE, AMP, then FX 1, which holds Cove on a new tape
+tap R1
+tap R1
+wait 10
+# Select held, Up 3 times: Swell in the slot (the list runs upwards: empty, Cove, Grotto, Sluice, Swell, Barnacle)
+down Select
+tap Up
+tap Up
+tap Up
+up Select
+wait 60
+# SWELL, the main row
+wait 24
+shot mod-swell-swell-1
+tap R2                                  # the second row
+wait 24
+shot mod-swell-swell-2
+tap Start
+wait 10

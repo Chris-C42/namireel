@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "export": export mix + tracks from the system sheet, until it says exported.
+#   wsl-build.sh guide r-export
+
+wait 30
+# Set-up (the recipe's introduction says so): a two-bar chord on track 1, recorded live.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+
+# --- 1. The sheet: export mix + tracks ---
+tap Menu
+wait 8
+row export mix + tracks
+wait 8
+shot r-export-01-row
+
+# --- 2. A: it counts up ---
+tap A
+wait 5
+shot r-export-02-exporting
+
+# --- 3. Done ---
+wait 20
+shot r-export-03-exported
+tap B
+wait 10

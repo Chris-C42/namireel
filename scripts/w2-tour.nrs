@@ -1,0 +1,149 @@
+# NamiReel wave 2 tour: the control refinements, the recording aids, tape zoom, and scrubbing.
+# About 20 seconds.
+#   namireel --script scripts/w2-tour.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames, a bar 144, and the two-bar loop 288.
+
+# --- SOUND: R2 toggles the second row; the D-pad nudges the last-touched parameter ---
+wait 20
+tap R2                          # the second row, and it stays with R2 let go
+wait 6
+shot w2-sound-row2              # the band wears its "2" mark and a bright top line
+tap Right
+tap Right                       # nothing touched yet: the D-pad nudges blue (detune) two steps
+stick R 0 0.6                   # the right stick moves orange (drive): now that is the last touched
+wait 12
+stick R 0 0
+wait 2
+tap Up                          # ten steps on orange
+wait 4
+shot w2-sound-nudge             # the outline round the orange cell marks it
+tap R2                          # back to the main row
+down Select
+wait 4
+shot w2-sound-select            # Select held: the D-pad would swap the instrument
+up Select
+wait 2
+
+# --- rooms by a flick of a stick with Menu held ---
+down Menu
+wait 12                         # the compass shows once Menu is held past a tap (0.3 s)
+stick L 1 0                     # right: TAPE
+wait 3
+stick L 0 0
+wait 6
+shot w2-compass
+up Menu
+wait 4
+
+# --- the system sheet: the player's preferences ---
+tap Menu
+row note layout
+tap Right
+tap Right                       # left to right
+tap Down                        # count-in
+tap Right                       # 1 bar
+tap Down                        # count-in style: left at "click"
+tap Down                        # record quantize
+tap Right
+tap Right                       # 1/16
+wait 4
+shot w2-sheet
+tap Menu
+wait 4
+
+# --- TAPE: a two-bar loop recorded after a count-in, quantized to sixteenths ---
+tap A                           # loop on at bar 1, two bars
+slider play
+tap F1                          # one bar of clicks with the tape still, then it starts
+wait 50
+shot w2-count-in                # "count-in 2"; the diamonds show the left-to-right layout
+wait 98                         # the downbeat is 144 frames after F1
+tap Left 14
+wait 3
+tap Down 14
+wait 3
+tap Up 30
+wait 5
+tap Right 14
+wait 3
+tap Y 14
+wait 3
+tap B 30
+wait 30
+shot w2-tape-rec                # the click is heard while recording, with its level at "off"
+wait 120                        # the wrap merges the pass, snapped to the grid
+tap F1                          # stop recording; the loop plays on
+wait 20
+tap Start
+slider edit
+wait 4
+
+# --- zoom: R2 white, from one bar to sixty-four ---
+down R2
+wait 2
+stick R -1 0
+wait 1
+stick R 0 0
+wait 2
+stick R -1 0
+wait 1
+stick R 0 0
+wait 4
+shot w2-zoom-2                  # two bars across: sixteenth ticks and beat numbers on the ruler
+stick R -1 0
+wait 1
+stick R 0 0
+wait 4
+shot w2-zoom-1
+up R2
+wait 2
+down X                          # print the clip (X held), so the wide views show tape as well
+wait 34
+up X
+wait 6
+down R2
+wait 2
+stick R 1 0
+wait 46                         # four steps: 2, 4, 8, 16
+stick R 0 0
+wait 4
+shot w2-zoom-16
+stick R 1 0
+wait 16                         # two more: 32, 64
+stick R 0 0
+wait 4
+shot w2-zoom-64
+stick R -1 0
+wait 32                         # back in: a push and two repeats, to eight bars
+stick R 0 0
+up R2
+wait 4
+
+# --- scrubbing: the stopped tape is heard as the blue stick pulls it ---
+tap Right                       # a bar on (silent), to have tape either side
+stick L -0.45 0                 # backwards at about twice the speed
+wait 50
+stick L 0.3 0                   # forwards, a little under the tape's own speed
+wait 80
+stick L 0 0
+wait 10
+shot w2-scrub
+
+# --- pads: a drum module turns the eight buttons into pads ---
+down Menu
+tap Up
+up Menu                         # SOUND
+down Select
+tap Down                        # the last instrument in the list: a drum module when there is one
+up Select
+wait 4
+slider play
+down Down
+down B
+wait 6
+shot w2-pads                    # with a drum module: pad numbers and "bank" in the hint bar
+up Down
+up B
+wait 20
+slider edit
+wait 10

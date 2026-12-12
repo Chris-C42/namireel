@@ -1,0 +1,42 @@
+# NamiReel smoke test: every script command once, three screenshots, and a short tone.
+#   namireel --script scripts/smoke.nrs --shots DIR --wav FILE
+# The format is described in scripts/README.md.
+
+wait 30
+shot smoke-1-rest               # the screen as it starts
+
+# Sticks are rate controls: hold them over and the four values move.
+stick L 1 0.5
+stick R -0.6 1
+wait 45
+
+# Some held buttons for the picture. A sounds the tone.
+down A
+down Up
+down L1
+down R2
+down R3
+wait 20
+shot smoke-2-held
+up Up
+up L1
+up R2
+up R3
+wait 25
+up A                            # the tone lasted 46 frames, about 0.77 s
+stick L 0 0
+stick R 0 0
+
+# Fine adjust: hold a colour's button and tap the D-pad. B is white's button.
+down B
+tap Right                       # one step up; held for 3 frames, then 1 frame released
+tap Right
+tap Up 2                        # ten steps up; held for 2 frames
+up B
+
+slider play
+tap Start 6
+wait 10
+shot smoke-3-play
+slider edit
+wait 20

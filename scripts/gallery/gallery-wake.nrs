@@ -1,0 +1,81 @@
+# Gallery: Wake, the envelope follower (exhibit 13 of 15).
+#   nr_gallery --script scripts/gallery/gallery-wake.nrs --shots DIR
+# The source runs for real, once a 64-frame block, following a Tide at its defaults that, while
+# sounding, plays a chord of one to four notes every 30 frames, held for 18. Its wake is its
+# output over the last 2.7 s.
+
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 10
+shot gallery-wake-rest                  # defaults, silent: flat water
+tap A                                   # sounding
+wait 100
+shot gallery-wake-sound                 # a wake that swells with each chord
+wait 13
+shot gallery-wake-sound-later
+
+# Mid settings: all four to zero, then both sticks push all four up for 37 frames (about 0.49):
+# attack 15 ms, release 210 ms, gain +11 dB, floor -42 dBFS.
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+wait 120
+shot gallery-wake-mid
+
+tap X                                   # all four at 0: the quickest, quietest, lowest floor
+wait 120
+shot gallery-wake-zero
+tap Y                                   # all four at 1: the slowest, loudest, highest floor
+wait 150
+shot gallery-wake-one
+
+# The second row: defaults, then 1 (post fx, a 500 ms hold, unipolar, gate), then mid.
+tap B
+down R2
+wait 60
+shot gallery-wake-alt
+tap Y
+wait 100
+shot gallery-wake-alt-one
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+wait 60
+shot gallery-wake-alt-mid               # bipolar now: the zero mark halfway up the gauge
+up R2
+
+# Silent again: the wake settles at the release.
+tap A
+wait 30
+shot gallery-wake-settling
+wait 150
+shot gallery-wake-calm
+
+# A stick being moved: its element is drawn bold.
+tap A
+stick L 0.2 0
+wait 18
+shot gallery-wake-touch-blue
+stick L 0 0
+stick R 0 -0.2
+wait 18
+shot gallery-wake-touch-orange
+stick R 0 0
+tap A
+wait 5

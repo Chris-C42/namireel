@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "dust jar",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.46, "decay": 0.45, "tone": 0.35, "punch": 0.35, "kit": 1.0, "snap": 0.4, "spread": 0.4, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.78, "bits": 0.71, "wear": 0.5, "mix": 0.7, "kind": 0.5, "jitter": 0.2, "filter": 0.68, "gate": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.3, "decay": 0.35, "tone": 0.4, "mix": 0.15, "kind": 0.0, "predelay": 0.02, "motion": 0.2, "hold": 0.0}
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "storm bass",
+ "tags": ["hip-hop"],
+ "octave": -2,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.05, "cutoff": 0.5096, "resonance": 0.15, "sweep": 0.3, "detune": 0.1, "sub": 0.55, "contour": 0.4037, "drive": 0.2, "attack": 0.0, "decay": 0.7039, "sustain": 0.7, "release": 0.4308, "mode": 0.5, "glide": 0.4475, "velocity": 0.4, "volume": 0.8704}
+ },
+ "fx": [
+  {
+   "id": "nami.breaker",
+   "params": {"drive": 0.42, "tone": 0.45, "cabinet": 0.65, "mix": 1.0, "kind": 0.6667, "tight": 0.547, "size": 0.9, "bias": 0.15}
+  },
+  {"id": ""}
+ ]
+}

@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The "How do I..." index. "== group", then one question a line: question | short answer | link
+# Links are relative to the site's root. Every answer must be true of the app as built (docs/controls.md).
+
+== Getting about
+change room? | Hold [Menu] and press a direction: up SOUND, right TAPE, down MIX, left NOTES. | maps/always.html#always-menu
+change track? | Hold [Menu] and press [L1] or [R1]. | maps/always.html#always-menu
+open the settings? | Tap [Menu]: the system sheet. | maps/sheet.html
+play notes instead of editing? | Slider up: PLAY. Down is EDIT. | start.html
+know what a button does right now? | Read the hint bar along the bottom of the screen; it changes as you hold buttons. | start.html
+leave the app? | Hold [Select] and [Start] together for a second. | maps/always.html#always-select
+
+== Undo and safety
+undo? | [F2]. Hold [Select] and press [F2] to redo. | maps/always.html
+delete a piece of tape? | In TAPE, hold [B] half a second: lift. Dropping it nowhere is deleting it. | maps/tape.html#tape-edit
+avoid losing my work? | The tape saves itself 20 seconds after a change, and when you leave. The sheet's "save now" saves at once. | maps/sheet.html
+
+== Sounds
+find out what a parameter does? | Every instrument, effect, machine, and modulator has a page in Sounds: its pictures, page by page, with each colour explained. | sounds/index.html
+see what a starter patch is made of? | Each module's page in Sounds lists the shipped patches that use it. | sounds/index.html
+make a parameter move by itself? | Put Buoy in MOD A, then tap [L3] on the instrument's page and push a stick: a depth. | recipes/modulate.html
+keep my sound as a patch, and name it? | PATCH page: [X] keeps it, [Select] + [X] renames it. | recipes/patches.html
+try Beacon, the FM synth? | SOUND's first page: hold [Select], press [Up] three times. | recipes/beacon.html
+try Arcade, the chip synth? | SOUND's first page: hold [Select], press [Up] four times. | recipes/arcade.html
+change a track's instrument? | In SOUND, hold [Select] and press [Up] or [Down]. | maps/sound.html#sound-select
+load a patch? | SOUND, the last page (PATCH): highlight one, press [A]. | quickstart.html#drums
+save my sound as a patch? | On the PATCH page, press [X]. | maps/sound.html#sound-patch
+add an effect? | SOUND, the FX 1 or FX 2 page: hold [Select], press [Up] or [Down]. | maps/sound.html#sound-select
+reach a page's second row? | In SOUND, tap [R2]. In TAPE, MIX and NOTES, hold [R2]. | maps/sound.html#sound-edit
+change one value a step at a time? | In SOUND, the D-pad nudges the last cell you touched: Left / Right one step, Up / Down ten. | maps/sound.html#sound-edit
+
+== Beats and notes
+add a ratchet, chance, or a lock to a step? | In a pattern in NOTES, tap [L3]: lock mode, with chance (blue) and ratchet (green). | recipes/pattern-tricks.html
+chop a beat across the pads? | Select it in TAPE, [Select] + [B] samples it, then Flotsam's kit page: chop 16. | recipes/chop.html
+make a drum pattern? | NOTES, hold [Select] and press [A]: sixteen steps. [A] places a hit. | quickstart.html#beat
+make a pattern longer? | In the pattern, hold [R2] and push the right stick up: repeats. | quickstart.html#loop
+write notes one at a time? | NOTES, slider up to PLAY with the tape stopped: each key writes and steps on. [L2] ties. | quickstart.html#bass
+delete a note? | NOTES in EDIT: put the cursor on it and press [B]. | maps/notes.html#notes-edit
+change the grid? | NOTES: hold [R2], push the right stick left or right. | quickstart.html#bass
+
+== Playing
+use the arpeggio? | In PLAY, hold [Select] and press [L2]. [Select] + [R2] shows its pattern, rate, octaves, and gate. | recipes/arp.html
+keep a chord progression and play it back? | On the chords, [Select] + [A] keeps a chord; [Select] + [Up] is list mode. | recipes/chord-tricks.html
+play chords? | Slider up, hold [Select] and press [R1]. Every button is a chord of the key. | quickstart.html#chords
+add a seventh to a chord? | Hold the free thumb's stick up while you play it (right stick for D-pad chords). | quickstart.html#chords
+go up an octave? | In PLAY, [R1]. [L1] goes down. | maps/play.html#play-keys
+change the key or the scale? | The system sheet's key and scale rows. | maps/sheet.html
+change the tempo? | The system sheet's tempo row: [L1] / [R1] by ten, Left / Right by one. | quickstart.html#tempo
+
+== Recording
+record a sample with the microphone? | Drift's sample cell, past the last sample: record. [A] opens the panel. | recipes/mic-sample.html
+record the microphone or a track's sound onto the tape? | The sheet's record as row, then [F1]. | recipes/mic-tape.html
+add notes to a take without cutting it? | The sheet's record row: overdub. | recipes/overdub.html
+record? | [F1] records the focused track, from any room; [F1] again stops. | quickstart.html#take
+get a count-in? | The system sheet's count-in row: 1 or 2 bars. | quickstart.html#take
+record over what is there without erasing it? | The system sheet's record row: overdub. Or hold [Select] and press [F1] for one take. | maps/always.html#always-select
+record the microphone? | The system sheet's record as row: microphone. Then [F1]. | maps/sheet.html
+
+== The tape
+change the tape machine? | The system sheet's machine row; character sets how strongly. | recipes/machine.html
+turn notes into sound, or mix tracks down? | TAPE: hold [X] prints a clip; [Select] + [X] held bounces the other tracks. | recipes/print-bounce.html
+loop a few bars? | TAPE: the left stick up and down sets the length; [A] turns the loop on at this bar. | quickstart.html#loop
+go back to the start? | In TAPE, press [L3] (push the left stick in). | quickstart.html#loop
+copy bars to later in the song? | TAPE: select with [Select] held, [Y] to copy, move, then [Select] + [Y] to drop. | quickstart.html#longer
+see more of the tape? | TAPE: hold [R2] and push the right stick: zoom. | quickstart.html#longer
+change the tape machine's sound? | The system sheet's machine and character rows. | quickstart.html#space
+
+== Mixing and finishing
+get my song onto a computer? | Export it, then copy it from the card's NamiReel/exports folder. | recipes/export.html
+start a new song, or copy one? | The sheet's tapes: [X] new, [Y] copy, [Select] + [X] rename, [A] open. | recipes/tapes.html
+balance the tracks? | MIX: the four sticks' directions are four tracks' levels. | quickstart.html#mix
+mute a track? | MIX, on a levels page: tap the track's colour button ([Y] [X] [B] [A]). | maps/mix.html#mix-edit
+add reverb or echo? | MIX, the sends section: send A is a reverb, send B an echo. | quickstart.html#space
+export a song? | The system sheet: export mix. The WAV goes in the exports folder. | quickstart.html#export
+
+== Updates
+get a new version? | Turn Wi-Fi on in the Brick's own settings; NamiReel offers new versions as it starts. | updates.html
+go back to the version I had? | The sheet's updates row: hold [A] on go back. | updates.html#back
+see what changed? | What is new lists each version's changes. | whatsnew.html

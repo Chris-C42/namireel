@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "pier organ",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.4, "depth": 0.05, "strike": 0.35, "fade": 0.1115, "algorithm": 1.0, "feedback": 0.15, "detune": 0.25, "blend": 0.6, "attack": 0.1628, "decay": 0.406, "sustain": 1.0, "release": 0.3758, "mode": 0.0, "glide": 0.0, "velocity": 0.2, "volume": 0.7963, "touch": 0.0, "taper": 0.0, "swell": 0.0, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.62, "depth": 0.5, "colour": 0.35, "mix": 0.45, "kind": 0.3333, "spread": 0.8, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.4, "decay": 0.5, "tone": 0.45, "mix": 0.2, "kind": 0.0, "predelay": 0.05, "motion": 0.3, "hold": 0}
+  }
+ ]
+}

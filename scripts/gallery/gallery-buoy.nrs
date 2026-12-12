@@ -1,0 +1,125 @@
+# Gallery: Buoy, the LFO (exhibit 11 of 15).
+#   nr_gallery --script scripts/gallery/gallery-buoy.nrs --shots DIR
+# The source runs for real, once a 64-frame block. The swell is its shape laid across the
+# water, travelling past the buoy at its rate; the buoy stands at its output.
+
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 20
+shot gallery-buoy-rest                  # defaults: 1 Hz sine, phase 0 (a new moon), no fade
+
+# Mid settings: all four to zero, then both sticks push all four up for 37 frames (about 0.49):
+# 0.6 Hz, ramp up, phase 176 degrees (nearly full), a 4.9 s fade.
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+wait 20
+shot gallery-buoy-mid
+tap Start                               # the tape starts: the fade begins again, the sun goes down
+wait 60
+shot gallery-buoy-mid-fading            # a second into the fade: the sun climbing, the swell low
+wait 160
+shot gallery-buoy-mid-faded
+tap Start
+
+tap X                                   # all four at 0: 0.02 Hz sine, phase 0, no fade
+wait 25
+shot gallery-buoy-zero
+tap Y                                   # all four at 1: 20 Hz square, phase 360, a 10 s fade
+wait 25
+shot gallery-buoy-one
+
+# The five shapes, each a quarter of green's range on (a full push for 19 frames), at a slow
+# 0.16 Hz and half way round the phase.
+tap B
+stick L -1 0
+wait 20
+stick L 0 0
+stick R 1 0
+wait 37
+stick R 0 0
+wait 10
+shot gallery-buoy-shape-sine
+stick L 0 1
+wait 19
+stick L 0 0
+wait 10
+shot gallery-buoy-shape-triangle
+stick L 0 1
+wait 19
+stick L 0 0
+wait 10
+shot gallery-buoy-shape-ramp-up
+stick L 0 1
+wait 19
+stick L 0 0
+wait 10
+shot gallery-buoy-shape-ramp-down
+stick L 0 1
+wait 19
+stick L 0 0
+wait 10
+shot gallery-buoy-shape-square
+
+# The second row: defaults, then 1 (synced to 1/32, key, unipolar, full smooth), then mid
+# (1/8 triplet, key, unipolar, half smooth) with a slow square on the main row.
+down R2
+wait 20
+shot gallery-buoy-alt
+tap Y
+wait 25
+shot gallery-buoy-alt-one
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+wait 10
+shot gallery-buoy-alt-mid
+tap Start                               # synced and playing: the stakes run with the tape
+wait 40
+shot gallery-buoy-alt-mid-playing
+tap Start
+up R2
+
+# The smooth control on the square: none, half, full; the swell keeps its height.
+down R2
+tap B
+stick R 0 1
+wait 37
+stick R 0 0
+wait 6
+up R2
+wait 6
+shot gallery-buoy-smooth-half
+down R2
+stick R 0 1
+wait 50
+stick R 0 0
+wait 6
+up R2
+wait 6
+shot gallery-buoy-smooth-full
+
+# A stick being moved: its element is drawn bold.
+stick L 0.2 0
+wait 18
+shot gallery-buoy-touch-blue
+stick L 0 0
+stick R 0 -0.2
+wait 18
+shot gallery-buoy-touch-orange
+stick R 0 0
+wait 5

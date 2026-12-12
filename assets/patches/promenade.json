@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "promenade",
+ "tags": ["synth-pop"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.5, "decay": 0.55, "tone": 0.6, "punch": 0.55, "kit": 0.6667, "snap": 0.6, "spread": 0.5, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.55, "decay": 0.38, "tone": 0.6, "mix": 0.3, "kind": 0.3333, "predelay": 0.04, "motion": 0.2, "hold": 0.0}
+  },
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 1.0, "bits": 1.0, "wear": 0.0, "mix": 1.0, "kind": 0.0, "jitter": 0.0, "filter": 1.0, "gate": 0.6}
+  }
+ ]
+}

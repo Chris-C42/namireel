@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "fog bank",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.38, "cutoff": 0.4, "resonance": 0.2, "sweep": 0.12, "detune": 0.55, "sub": 0.15, "contour": 0.85, "drive": 0.15, "attack": 0.84, "decay": 0.85, "sustain": 0.8, "release": 0.91, "mode": 0.0, "glide": 0.0, "velocity": 0.3, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.3, "depth": 0.6, "colour": 0.3, "mix": 0.5, "kind": 0.3333, "spread": 0.7, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.8, "tone": 0.45, "mix": 0.45, "kind": 0.6667, "predelay": 0.2, "motion": 0.6, "hold": 0.0}
+  }
+ ]
+}

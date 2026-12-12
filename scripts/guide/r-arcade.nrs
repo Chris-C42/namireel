@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "arcade": a short tour of Arcade, the chip synth, on track 1 of a new tape.
+# Arcade in the instrument slot (Select + Up four times), the arpeggio on (green) and a chord
+# with L2 held (PLAY borrowed), raw up (orange), slide (white) for a zap, then the starter
+# patch "gull dive" from the PATCH page (the filter "arcade", Down four times from the top).
+#   run-one.sh WORK r-arcade
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- 1. Select held, Up four times: Arcade ---
+down Select
+wait 4
+tap Up
+tap Up
+tap Up
+tap Up
+wait 20
+shot r-arcade-01-chosen
+up Select
+wait 30
+
+# --- 2. arp on (green, one push up), then L2 held and a chord: Down, Up, B ---
+stick L 0 1
+wait 3
+stick L 0 0
+wait 10
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 44
+shot r-arcade-02-arp
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 30
+
+# --- 3. raw (orange) up until it stops at 100, then the chord again ---
+stick R 0 1
+wait 45
+stick R 0 0
+wait 10
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 30
+shot r-arcade-03-raw
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 30
+
+# --- 4. slide (white) right for a moment, then one note: a zap ---
+stick R 1 0
+wait 30
+stick R 0 0
+wait 10
+down L2
+wait 4
+down Down
+wait 12
+shot r-arcade-04-slide
+up Down
+wait 4
+up L2
+wait 30
+
+# --- 5. PATCH: seven pages on, the filter arcade, gull dive (four down from the top) ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 6
+tap Right
+wait 6
+tap Down
+tap Down
+tap Down
+tap Down
+wait 6
+tap A
+wait 12
+shot r-arcade-05-gull-dive
+# (not in the recipe) the check for step 5's "why": L2 held plays the track on the PATCH page
+down L2
+wait 4
+down Down
+wait 30
+shot r-arcade-05b-try
+up Down
+wait 4
+up L2
+wait 30

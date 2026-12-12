@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "rain on tin",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 0.0, "start": 0.0, "length": 1.0, "tone": 0.6, "tune": 0.5, "loop": 0.0, "reverse": 0.0, "fade": 0.1, "attack": 0.05, "decay": 0.8, "sustain": 0.8, "release": 0.65, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.889, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "01-tine"}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.8, "bits": 0.76, "wear": 0.55, "mix": 0.75, "kind": 0.5, "jitter": 0.15, "filter": 0.7, "gate": 0.0}
+  },
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.72, "feedback": 0.38, "age": 0.55, "mix": 0.2, "sync": 0.0, "spread": 0.5, "lowcut": 0.5, "hold": 0.0}
+  }
+ ]
+}

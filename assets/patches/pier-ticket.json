@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "pier ticket",
+ "tags": ["chiptune"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.arcade",
+  "params": {"wave": 0.1667, "arp": 0.0, "slide": 0.5, "raw": 0.55, "sweep": 0.0, "speed": 0.2, "time": 0.4002, "detune": 0.0, "attack": 0.0, "decay": 0.6242, "sustain": 0.75, "release": 0.419, "mode": 1.0, "glide": 0.4235, "velocity": 0.3, "volume": 0.8333, "vibrato": 0.5, "delay": 0.16, "rate": 0.6131, "frame": 0.0}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.62, "feedback": 0.35, "age": 0.15, "mix": 0.22, "sync": 0.5, "spread": 0.7, "lowcut": 0.6, "hold": 0}
+  },
+  {"id": ""}
+ ]
+}

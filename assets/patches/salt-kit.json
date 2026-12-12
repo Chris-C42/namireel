@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "salt kit",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.5, "decay": 0.5, "tone": 0.45, "punch": 0.6, "kit": 1.0, "snap": 0.55, "spread": 0.3, "volume": 0.8704}
+ },
+ "fx": [
+  {
+   "id": "nami.breaker",
+   "params": {"drive": 0.6, "tone": 0.45, "cabinet": 0.35, "mix": 0.75, "kind": 0.0, "tight": 0.4358, "size": 0.6, "bias": 0.3}
+  },
+  {"id": ""}
+ ]
+}

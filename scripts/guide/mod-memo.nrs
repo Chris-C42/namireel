@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's page for Memo (guide/modules.json, "memo"): a tape machine, chosen on the system sheet's machine row; the TAPE room with the tape running.
+# Each shot is one row of one page, with something sounding so the picture moves.
+#   wsl-build.sh guide mod-memo
+
+wait 30
+# A two-bar chord on track 1, recorded live (F1), then the loop on in TAPE and the tape
+# running, so the picture moves while every page is photographed in EDIT.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3                                  # the start of the tape
+tap A                                   # the loop on: bars 1 and 2
+wait 6
+# The sheet: the machine row. A new tape has Pocket.
+tap Menu
+wait 8
+row machine
+tap Right
+tap Right
+wait 10
+shot mod-memo-sheet
+tap B
+wait 8
+# The tape running, in TAPE
+tap Start
+wait 80
+shot mod-memo-tape
+tap Start
+wait 10

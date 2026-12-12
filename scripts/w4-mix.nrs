@@ -1,0 +1,126 @@
+# NamiReel wave 4: the MIX room's sends, buses, and master chain. About 30 seconds.
+#   namireel --script scripts/w4-mix.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- to MIX: the console, levels and pans ---
+wait 20
+down Menu
+tap Down
+up Menu
+wait 6
+shot w4-mix-01-levels
+
+# --- sends 1-4: send A of track 1 up, then play a chord with L2 held (borrowed PLAY) ---
+tap R1
+tap R1
+wait 4
+stick L 1 0                     # blue: send a 1
+wait 45
+stick L 0 0
+wait 2
+down L2
+down Down
+down Left
+down Up
+wait 40
+shot w4-mix-02-sends-playing    # the strip's meter, send A's rail, return A's meter
+up Down
+up Left
+up Up
+up L2
+wait 4
+down R2
+wait 4
+shot w4-mix-03-sends-r2         # the R2 row: send B in the bright colours
+up R2
+wait 2
+
+# --- send a: the reverb's own scene and pages, its tail, its meter ---
+tap Down
+wait 8
+shot w4-mix-04-send-a
+down Select
+wait 36
+shot w4-mix-05-pick-list        # Select held: the effects that can go on the bus
+up Select
+wait 4
+
+# --- send b: the echo ---
+tap Down
+wait 4
+shot w4-mix-06-send-b
+
+# --- master fx: empty; Select + up puts the first effect on it ---
+tap Down
+wait 4
+shot w4-mix-07-master-fx-empty
+down Select
+tap Up
+wait 6
+shot w4-mix-08-master-fx-picked
+tap Down                        # and back to empty
+up Select
+wait 4
+
+# --- the master section: EQ ---
+tap Down
+wait 4
+stick L -1 1                    # blue: low down; green: mid up
+wait 25
+stick L 0 0
+stick R 1 0                     # white: the bell's frequency up
+wait 20
+stick R 0 1                     # orange: high up
+wait 15
+stick R 0 0
+wait 2
+down L2
+down Down
+down Left
+wait 30
+shot w4-mix-09-eq               # the curve glowing with the level
+up Down
+up Left
+up L2
+wait 4
+
+# --- compressor: threshold down, ratio up, then play ---
+tap R1
+wait 2
+stick L -1 1                    # blue: threshold down; green: ratio up
+wait 40
+stick L 0 0
+wait 2
+down L2
+down Down
+down Left
+down Up
+down Right
+wait 20
+shot w4-mix-10-comp             # gain reduction on its meter and on the curve
+up Down
+up Left
+up Up
+up Right
+up L2
+wait 4
+down R2
+stick L 1 0                     # R2 blue: make-up
+wait 20
+stick L 0 0
+wait 2
+shot w4-mix-11-comp-makeup
+up R2
+wait 2
+
+# --- out: returns and the master level ---
+tap R1
+wait 2
+down L2
+down Down
+down B
+wait 20
+shot w4-mix-12-out              # return A still carries the reverb's tail
+up Down
+up B
+up L2
+wait 30

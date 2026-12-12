@@ -1,0 +1,175 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "print-bounce": in TAPE, X held prints track 1's clip to audio; then, with
+# the loop on, Select + X held on an empty track bounces the other tracks onto it, and they are
+# muted, not erased.
+# Every shot is a picture in the guide; every step here is what the guide tells the reader to
+# press. Change one, change the other.
+#   run-one.sh WORK r-print-bounce
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- Set-up (the recipe's introduction says so): two bars of a beat on track 1 (the quick
+# start's crate dust and pattern, repeated twice) and two bars of notes on track 2. ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 6
+tap Left                                # the filter: hip-hop
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down                                # crate dust
+tap A
+wait 12
+down Menu
+tap Left
+up Menu
+wait 10
+down Select
+tap A                                   # a new pattern of sixteen steps
+up Select
+wait 6
+tap A                                   # kick on 1
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 8
+tap Right
+tap Right
+tap Right
+tap A                                   # 11
+tap Up                                  # snare
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                                   # 5
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 13
+tap Up                                  # closed hat
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                                   # 1
+tap Right
+tap Right
+tap A                                   # 3
+tap Right
+tap Right
+tap A                                   # 5
+tap Right
+tap Right
+tap A                                   # 7
+tap Right
+tap Right
+tap A                                   # 9
+tap Right
+tap Right
+tap A                                   # 11
+tap Right
+tap Right
+tap A                                   # 13
+tap Right
+tap Right
+tap A                                   # 15
+wait 6
+down R2                                 # the pattern's shape: repeats 2
+wait 4
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+up R2
+wait 6
+# Track 2, in TAPE: a C held through bar 1 and a G through bar 2, recorded live.
+down Menu
+tap R1
+tap Right
+up Menu
+wait 10
+tap L3
+wait 4
+slider play
+wait 4
+tap F1
+wait 2
+down Down
+wait 136
+up Down
+wait 6
+down B
+wait 130
+up B
+wait 4
+tap F1
+tap Start
+wait 6
+slider edit
+wait 4
+wait 10
+
+# --- 1. Print track 1's clip: the start, track 1, X held half a second ---
+tap L3
+tap Up                                  # track 1
+wait 6
+down X
+wait 34
+up X
+wait 12
+shot r-print-bounce-01-printed
+
+# --- 2. The loop on (bars 1 and 2), then track 3, which is empty ---
+tap A
+wait 6
+tap Down
+tap Down
+wait 10
+shot r-print-bounce-02-track-3
+
+# --- 3. Select + X held: bounce the other tracks onto track 3 ---
+down Select
+down X
+wait 34
+up X
+up Select
+wait 12
+shot r-print-bounce-03-bounced
+
+# --- 4. MIX, and play: only track 3 is heard ---
+down Menu
+tap Down
+up Menu
+wait 12
+tap Start
+wait 150
+shot r-print-bounce-04-playing
+tap Start
+wait 10

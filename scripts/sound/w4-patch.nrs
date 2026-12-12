@@ -1,0 +1,113 @@
+# NamiReel wave 4: renaming the player's own patches on the keyboard, and deleting one with a
+# hold. About 20 seconds.
+#   namireel --script scripts/sound/w4-patch.nrs --shots DIR --wav FILE --data EMPTY_DIR
+#
+# The keyboard opens on Q (row 2 of 4, the first column); the D-pad moves one key a press
+# and goes round at the edges.
+
+# --- the PATCH page, with two patches of the player's own ---
+wait 20
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1                          # engine, amp, fx 1, fx 2, mod a, mod b, patch
+wait 4
+tap X                           # keep the sound under a made-up name
+wait 4
+tap X                           # and again: the same words, numbered
+wait 60
+
+# --- Select + X: the keyboard, on the highlighted patch's name ---
+down Select
+wait 8
+shot w4-patch-select            # the Select layer offers the rename
+tap X
+up Select
+wait 6
+shot w4-patch-keyboard          # over the list; its hints in place of the page's
+tap B 150                       # held, B rubs the whole name out
+
+# --- a name that is taken (a shipped patch's) is refused; the keyboard stays up ---
+tap Down
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # g
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                           # a
+tap Left
+tap Left
+tap A                           # l
+tap Up
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # e
+tap R1                          # done: refused
+wait 6
+shot w4-patch-refused
+tap B 60                        # rub it out
+
+# --- "verse lead" is taken; the file, the list, and the track's sound follow ---
+tap Down
+tap Down
+tap Right
+tap A                           # v
+tap Up
+tap Up
+tap Left
+tap A                           # e
+tap Right
+tap A                           # r
+tap Down
+tap Left
+tap Left
+tap A                           # s
+tap Up
+tap Right
+tap A                           # e
+tap X                           # space
+tap Down
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                           # l
+tap Up
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # e
+tap Down
+tap Left
+tap Left
+tap A                           # a
+tap Right
+tap Right
+tap A                           # d
+wait 4
+shot w4-patch-typed
+tap R1                          # done
+wait 6
+shot w4-patch-renamed
+wait 100
+
+# --- deleting the other one takes B held for half a second, the ring filling ---
+tap Up
+wait 4
+down B
+wait 18
+shot w4-patch-delete-ring
+wait 20                         # the ring is full: it is gone
+up B
+wait 6
+shot w4-patch-deleted
+wait 30

@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's control maps: one picture per room and layer (guide/maps.json names them).
+# A little is put on the tape first so the rooms are not empty: a beat on track 1.
+#   wsl-build.sh guide maps
+
+wait 30
+shot maps-always
+shot maps-sound
+
+# SOUND, Select held: the pick list comes up after 0.4 s.
+down Select
+wait 36
+shot maps-sound-select
+up Select
+wait 8
+
+# The PATCH page; load crate dust on track 1 (the filter goes round to hip-hop).
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 8
+shot maps-sound-patch
+tap Left
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap A
+wait 8
+
+# Menu held: the compass. Up, so letting go does not open the sheet.
+down Menu
+wait 20                                 # the compass shows once Menu is held past a tap (0.3 s)
+shot maps-compass
+tap Left
+up Menu
+wait 10
+
+# NOTES on track 1: a pattern with a few hits.
+down Select
+tap A
+up Select
+wait 6
+tap A
+tap Right
+tap Right
+tap Right
+tap Right
+tap A
+tap Up
+tap Right
+tap Right
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap Right
+tap Right
+tap Up
+tap A
+wait 8
+shot maps-notes
+down R2
+wait 8
+shot maps-notes-r2
+up R2
+wait 6
+down Select
+wait 12
+shot maps-notes-select
+up Select
+wait 6
+
+# PLAY: pads on the drum track.
+slider play
+wait 6
+down Down
+wait 6
+shot maps-pads
+up Down
+slider edit
+wait 6
+
+# TAPE, with the loop on.
+down Menu
+tap Right
+up Menu
+wait 8
+tap L3
+tap A
+wait 8
+shot maps-tape
+down R2
+wait 8
+shot maps-tape-r2
+up R2
+wait 6
+down Select
+wait 12
+shot maps-tape-select
+shot maps-always-select
+up Select
+wait 6
+
+# MIX.
+down Menu
+tap Down
+up Menu
+wait 8
+shot maps-mix
+down R2
+wait 8
+shot maps-mix-r2
+up R2
+wait 6
+down Select
+wait 12
+shot maps-mix-select
+up Select
+wait 6
+
+# The system sheet.
+tap Menu
+wait 8
+shot maps-sheet
+tap B
+wait 6
+
+# Track 2 (a synth): keys, step entry in NOTES, and chords. Back to its first page (ENGINE)
+# while still in EDIT, where L1 turns pages.
+down Menu
+tap R1
+tap Up
+up Menu
+wait 8
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 6
+slider play
+wait 6
+down Down
+down B
+wait 10
+shot maps-keys
+up Down
+up B
+wait 6
+down Menu
+tap Left
+up Menu
+wait 8
+shot maps-notes-play
+down Menu
+tap Up
+up Menu
+wait 8
+down Select
+tap R1
+up Select
+wait 8
+down Right
+wait 20
+shot maps-chords
+up Right
+wait 6
+down Select
+wait 12
+shot maps-chords-select
+up Select
+wait 6
+slider edit
+wait 6

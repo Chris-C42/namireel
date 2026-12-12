@@ -1,0 +1,81 @@
+# NamiReel wave 6: sampling the tape. Record a phrase, select two bars of it, Select + B, name
+# it, and play it on Drift. About 25 seconds.
+#   namireel --script scripts/w6-sample.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- a phrase on track 1, recorded in TAPE ---
+wait 10
+down Menu
+tap Right
+up Menu
+wait 10
+slider play
+tap F1
+wait 150                        # the count-in
+tap Down 20
+wait 20
+tap Up 20
+wait 20
+tap B 20
+wait 20
+tap X 20
+wait 20
+tap Left 20
+wait 20
+tap Right 20
+wait 40
+tap F1
+wait 10
+slider edit
+tap Start                       # stop
+wait 10
+tap L3                          # to the start of the tape
+wait 6
+# --- select two bars of it and sample them ---
+down Select
+wait 2
+tap Right
+tap Right
+up Select
+wait 6
+down Select
+wait 20
+shot w6-sample-select-hints
+tap B
+up Select
+wait 6
+shot w6-sample-keyboard
+tap A                           # type the key under the highlight
+wait 4
+tap R1                          # keep it
+wait 6
+shot w6-sample-kept
+# --- play it on Drift on track 2: the new sample is at the end of the list ---
+tap Down
+wait 4
+down Menu
+tap Up
+up Menu
+wait 10
+down Select
+tap Up
+tap Up
+up Select
+wait 30
+stick L 1 0                     # touch the blue cell: the D-pad then steps it
+wait 2
+stick L 0 0
+tap Up                          # ten at a time, to the "record" row past the end...
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Down                        # ...and back one: the sample just made
+tap A                           # wave 7: A chooses the list's highlight
+wait 4
+shot w6-sample-on-drift
+slider play
+tap Down 40
+wait 30
+slider edit
+wait 30

@@ -1,0 +1,474 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's quick start, "Low Tide": a small lo-fi song from an empty tape, recipe by recipe.
+# Every shot is a picture in the guide (guide/content/quickstart.txt names them); every step
+# here is what the guide tells the reader to press. Change one, change the other.
+#   wsl-build.sh guide quickstart
+# At 80 BPM a beat is 45 frames and a bar 180.
+
+wait 30
+shot quickstart-00-start                # a new tape: SOUND, track 1
+
+# --- 1. Slow the tape down: 80 BPM ---
+tap Menu
+wait 8
+shot quickstart-01-sheet                # the system sheet, tempo selected
+tap L1
+tap L1
+wait 8
+shot quickstart-01-tempo-80
+tap B
+wait 8
+shot quickstart-01-closed
+
+# --- 2. The rooms: hold Menu, press a direction ---
+down Menu
+wait 12
+shot quickstart-02-compass
+tap Right
+wait 6
+up Menu
+wait 10
+shot quickstart-02-tape
+down Menu
+tap Up
+up Menu
+wait 10
+shot quickstart-02-sound
+
+# --- 3. A drum kit on track 1: the PATCH page, hip-hop, crate dust ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 8
+shot quickstart-03-patch-page
+tap Left                                # the filter goes round: all -> hip-hop
+wait 8
+shot quickstart-03-hiphop
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down                                # crate dust, the seventh in hip-hop (storm bass came in third)
+wait 4                                  # four frames less, for the sixth Down: the song keeps its timing
+shot quickstart-03-crate-dust
+tap A
+wait 12
+shot quickstart-03-loaded
+
+# --- 4. A beat: a pattern in NOTES ---
+down Menu
+tap Left
+up Menu
+wait 10
+shot quickstart-04-notes
+down Select
+tap A
+up Select
+wait 10
+shot quickstart-04-pattern
+tap A                                   # kick on step 1
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 8
+tap Right
+tap Right
+tap Right
+tap A                                   # 11
+wait 8
+shot quickstart-04-kick
+tap Up                                  # pad 2, the snare
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                                   # 5
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 13
+wait 8
+shot quickstart-04-snare
+tap Up                                  # pad 3, the closed hat
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left                                # step 1
+tap A
+tap Right
+tap Right
+tap A                                   # 3
+tap Right
+tap Right
+tap A                                   # 5
+tap Right
+tap Right
+tap A                                   # 7
+tap Right
+tap Right
+tap A                                   # 9
+tap Right
+tap Right
+tap A                                   # 11
+tap Right
+tap Right
+tap A                                   # 13
+tap Right
+tap Right
+tap A                                   # 15
+wait 8
+shot quickstart-04-hats
+tap Start
+wait 100
+shot quickstart-04-playing
+tap Start
+wait 10
+
+# --- 5. Four bars, going round: the pattern's repeats, then the loop in TAPE ---
+down R2
+wait 6
+shot quickstart-05-shape
+stick R 0 1
+wait 3
+stick R 0 0
+wait 3
+stick R 0 1
+wait 3
+stick R 0 0
+wait 3
+stick R 0 1
+wait 3
+stick R 0 0
+wait 8
+shot quickstart-05-repeats
+up R2
+wait 6
+down Menu
+tap Right
+up Menu
+wait 10
+tap L3                                  # the playhead to the start of the tape
+wait 4
+stick L 0 1
+wait 3
+stick L 0 0
+wait 8
+shot quickstart-05-loop-4
+tap A
+wait 8
+shot quickstart-05-loop-on
+tap Start
+wait 200
+shot quickstart-05-going-round
+tap Start
+wait 4
+tap L3                                  # stopped, and back to the start
+wait 10
+
+# --- 6. A bass line on track 2: a patch, then notes step by step ---
+down Menu
+tap R1
+tap Up
+up Menu
+wait 10
+shot quickstart-06-sound-t2
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up                                  # deep keel (five up from crate dust)
+wait 4                                  # four frames less, for the fifth Up
+tap A
+wait 12
+shot quickstart-06-deep-keel
+down Menu
+tap Left
+up Menu
+wait 10
+shot quickstart-06-notes
+down R2                                 # the view row: white is the grid step, orange the bars across
+wait 4
+stick R 0 1
+wait 3
+stick R 0 0
+wait 3
+stick R -1 0
+wait 3
+stick R 0 0
+wait 3
+stick R -1 0
+wait 3
+stick R 0 0
+wait 3
+stick R -1 0
+wait 3
+stick R 0 0
+wait 8
+shot quickstart-06-grid-quarter
+up R2
+wait 6
+slider play                             # PLAY, tape stopped: the keys write notes
+wait 10
+shot quickstart-06-play
+tap Right                               # F
+tap L2                                  # held on
+tap A                                   # C, up a fifth
+tap L2
+wait 8
+shot quickstart-06-bar-1
+tap Up                                  # E
+tap L2
+tap X                                   # B
+tap L2
+tap Left                                # D
+tap L2
+tap Y                                   # A
+tap L2
+tap Down                                # C
+tap L2
+tap B                                   # G
+tap L2
+wait 8
+slider edit
+wait 4
+tap L1
+tap L1
+tap L1
+tap L1                                  # the cursor back to bar 1
+wait 8
+shot quickstart-06-line
+tap Start
+wait 400
+shot quickstart-06-playing
+tap Start
+wait 10
+
+# --- 7. Chords on track 3: a keys patch, the chord surface, sevenths from the right stick ---
+down Menu
+tap R1
+tap Up
+up Menu
+wait 10
+tap Up                                  # boathouse keys
+wait 4
+tap A
+wait 12
+shot quickstart-07-keys
+slider play
+wait 6
+down Select
+tap R1                                  # chords instead of keys
+up Select
+wait 10
+shot quickstart-07-chords-on
+tap Right                               # F, plain
+wait 30
+shot quickstart-07-f
+stick R 0 1                             # the right stick up: every chord takes its seventh
+wait 10
+down Right
+wait 30
+shot quickstart-07-fmaj7
+up Right
+wait 20
+down Up
+wait 40
+up Up
+down Left
+wait 40
+up Left
+down Down
+wait 30
+shot quickstart-07-cmaj7
+up Down
+stick R 0 0
+wait 70
+
+# --- 8. Record the chords: a count-in, then F1 ---
+tap Menu
+wait 8
+row count-in
+tap Right                               # one bar
+wait 8
+shot quickstart-08-count-in
+tap B
+wait 6
+down Menu
+tap Right
+up Menu
+wait 8
+slider edit
+tap L3                                  # the playhead to the start
+slider play
+wait 10
+shot quickstart-08-ready
+stick R 0 1
+tap F1
+wait 90
+shot quickstart-08-counting
+wait 87
+down Right                              # bar 1: Fmaj7
+wait 60
+shot quickstart-08-recording
+wait 110
+up Right
+wait 9
+down Up                                 # bar 2: Em7
+wait 171
+up Up
+wait 9
+down Left                               # bar 3: Dm7
+wait 171
+up Left
+wait 9
+down Down                               # bar 4: Cmaj7
+wait 165
+up Down
+wait 10
+tap F1                                  # stop recording just before the loop goes round
+stick R 0 0
+wait 60
+shot quickstart-08-take
+tap Start
+wait 10
+slider edit
+wait 10
+
+# --- 9. Tape and space: the machine's character, then the reverb and the echo ---
+tap Menu
+wait 8
+row character
+wait 4
+tap R1                                  # 100 % -> 150 %
+wait 8
+shot quickstart-09-character
+tap B
+wait 6
+down Menu
+tap Down
+up Menu
+wait 10
+shot quickstart-09-mix
+tap Down                                # the next section: sends
+wait 8
+stick R 1 0                             # white: track 3's send A, the reverb
+wait 40
+stick R 0 0
+wait 8
+shot quickstart-09-send-a
+down R2                                 # the second row: send B, the echo
+wait 4
+stick R 1 0
+wait 24
+stick R 0 0
+wait 8
+shot quickstart-09-send-b
+up R2
+wait 6
+
+# --- 10. A quick mix: four levels, four colours ---
+tap Up                                  # back to the levels
+wait 8
+shot quickstart-10-levels
+stick L 0 -1                            # green: the bass down a little
+wait 8
+stick L 0 0
+wait 4
+stick R -1 0                            # white: the chords down a touch
+wait 8
+stick R 0 0
+wait 8
+shot quickstart-10-mixed
+tap Start
+wait 300
+shot quickstart-10-playing
+tap Start
+wait 10
+
+# --- 11. Longer: copy the four bars and drop them after ---
+down Menu
+tap Right
+up Menu
+wait 8
+tap L3                                  # the start
+tap Up
+tap Up                                  # track 1
+wait 6
+down Select
+tap Down
+tap Down                                # over tracks 1 to 3: the pieces' four bars
+up Select
+wait 8
+shot quickstart-11-selected
+tap Y                                   # copy
+wait 8
+shot quickstart-11-copied
+tap Select                              # let the selection go
+tap Up
+tap Up                                  # back to track 1
+tap R1
+tap R1
+tap R1
+tap R1                                  # the playhead to bar 5
+wait 6
+shot quickstart-11-bar-5
+down Select
+tap Y                                   # drop
+up Select
+wait 10
+shot quickstart-11-dropped
+tap L3
+tap A                                   # the loop off
+wait 6
+down R2                                 # zoom out: R2 and white
+wait 4
+stick R 1 0
+wait 3
+stick R 0 0
+wait 6
+shot quickstart-11-zoom
+up R2
+wait 8
+shot quickstart-11-eight-bars
+
+# --- 12. Keep it: export the mix ---
+tap Menu
+wait 8
+row export mix
+wait 6
+shot quickstart-12-export-row
+tap A
+wait 30
+shot quickstart-12-exporting
+wait 120
+shot quickstart-12-exported
+wait 4                                  # (A closed the sheet; this keeps the song's timing as it was)
+wait 10
+tap Start                               # one last listen, all eight bars
+wait 1500
+shot quickstart-12-end
+tap Start
+wait 30

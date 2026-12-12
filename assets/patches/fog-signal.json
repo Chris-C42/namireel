@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "fog signal",
+ "tags": ["synth-pop"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.0667, "depth": 0.3, "strike": 0.4, "fade": 0.6125, "algorithm": 0.2857, "feedback": 0.2, "detune": 0.35, "blend": 0.3, "attack": 0.3993, "decay": 0.7039, "sustain": 0.8, "release": 0.5129, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.8333, "touch": 0.6, "taper": 0.45, "swell": 0.6503, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.45, "depth": 0.35, "colour": 0.25, "mix": 0.3, "kind": 0.0, "spread": 0.7, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.5, "decay": 0.5, "tone": 0.5, "mix": 0.2, "kind": 0.3333, "predelay": 0.06, "motion": 0.3, "hold": 0}
+  }
+ ]
+}

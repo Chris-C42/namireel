@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "dry dock",
+ "tags": ["techno"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.42, "decay": 0.68, "tone": 0.4, "punch": 0.75, "kit": 0.6667, "snap": 0.45, "spread": 0.55, "volume": 0.926}
+ },
+ "fx": [
+  {
+   "id": "nami.sluice",
+   "params": {"cutoff": 0.75, "resonance": 0.3, "follow": 0.62, "drive": 0.5, "kind": 0.0, "speed": 0.45, "wobble": 0.0, "mix": 1.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.6, "decay": 0.5, "tone": 0.4, "mix": 0.15, "kind": 0.6667, "predelay": 0.1, "motion": 0.3, "hold": 0.0}
+  }
+ ]
+}

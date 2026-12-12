@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "siren choir",
+ "tags": ["synth-pop"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 0.0645, "start": 0.25, "length": 0.5, "tone": 0.85, "tune": 0.5, "loop": 1.0, "reverse": 0.0, "fade": 0.5, "attack": 0.6, "decay": 0.8, "sustain": 0.8, "release": 0.75, "mode": 0.0, "glide": 0.0, "velocity": 0.4, "volume": 0.833, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "03-vowel"}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.5, "depth": 0.55, "colour": 0.25, "mix": 0.5, "kind": 0.3333, "spread": 0.7, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.55, "decay": 0.6, "tone": 0.6, "mix": 0.3, "kind": 0.3333, "predelay": 0.08, "motion": 0.4, "hold": 0.0}
+  }
+ ]
+}

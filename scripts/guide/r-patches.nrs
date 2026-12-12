@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "patches": keep the track's sound as a patch, rename it, browse the filters, load one.
+#   wsl-build.sh guide r-patches
+
+wait 30
+# --- 1. Tide's cutoff down a little (the left stick down), then the PATCH page ---
+stick L 0 -1
+wait 20
+stick L 0 0
+wait 8
+shot r-patches-01-changed
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 10
+shot r-patches-02-page
+
+# --- 2. X: kept as a new patch, in mine ---
+tap X
+wait 20
+shot r-patches-03-saved
+
+# --- 3. Select + X: rename ---
+down Select
+tap X
+up Select
+wait 12
+shot r-patches-04-rename
+down B
+wait 90
+up B
+wait 6
+shot r-patches-05-cleared
+tap Down
+tap Right
+tap Right
+tap A
+tap Up
+tap Right
+tap Right
+tap Right
+tap Right
+tap A
+tap Down
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A
+wait 8
+shot r-patches-06-typed
+tap R1
+wait 20
+shot r-patches-07-renamed
+
+# --- 4. The filter, twice to the right: mine ---
+tap Right
+tap Right
+wait 10
+shot r-patches-08-mine
+wait 10

@@ -1,0 +1,386 @@
+{
+  "_about": [
+    "The control maps: what every control does, by room, slider position, and layer (a button held).",
+    "Written from docs/controls.md (wave 7). The guide's generator (guide/build.py) draws a Brick per layer from it; the in-app",
+    "controls card (next wave) is meant to read it too: pick the map by room, the layer by slider and held buttons, and show",
+    "the entries marked essential.",
+    "Fields. map: id, room, name, about, layers. layer: id, tab, title, slider (edit, play, any), held (control ids from",
+    "brick.json held down for this layer), shot (a screenshot from scripts/guide/maps.nrs), note. entry: control (a brick.json",
+    "id, or ls-x, ls-y, rs-x, rs-y for a stick's axis), label (short, for the drawing), text (one or two sentences),",
+    "essential (one of the dozen to know first), how (tap, hold, held: when it matters)."
+  ],
+  "version": 1,
+  "maps": [
+    {
+      "id": "always", "room": "always", "name": "Always",
+      "about": "What works in every room, whatever the slider says.",
+      "layers": [
+        {
+          "id": "base", "tab": "Nothing held", "title": "In every room", "slider": "any", "held": [], "shot": "maps-always",
+          "entries": [
+            {"control": "start", "label": "play / stop", "text": "Play or stop the tape.", "essential": true},
+            {"control": "f1", "label": "record", "text": "Record on the focused track; again to stop. What it records (notes, the track's sound, or the microphone) is the system sheet's **record as** row.", "essential": true},
+            {"control": "f2", "label": "undo", "text": "Undo. The step's name flashes in the status strip.", "essential": true},
+            {"control": "menu", "label": "tap: sheet, hold: rooms", "text": "Tap: open or close the system sheet. Hold: the rooms and tracks (the next drawing).", "essential": true},
+            {"control": "slider", "label": "PLAY up, EDIT down", "text": "Up is PLAY: the eight buttons play notes, pads, or chords. Down is EDIT: they move and change things.", "essential": true},
+            {"control": "select", "label": "shift", "text": "Hold it and other buttons do something else: see each room's Select drawing.", "how": "held"},
+            {"control": "l2", "label": "EDIT: borrow PLAY", "text": "With the slider at EDIT, hold L2 to play for as long as it is held.", "how": "held"},
+            {"control": "r2", "label": "PLAY: borrow EDIT", "text": "With the slider at PLAY, hold R2 to edit (the page's main row) for as long as it is held.", "how": "held"}
+          ]
+        },
+        {
+          "id": "menu", "tab": "[Menu] held", "title": "[Menu] held: rooms and tracks", "slider": "any", "held": ["menu"], "shot": "maps-compass",
+          "note": "A compass shows while Menu is held. Once it has shown, letting go without a direction opens nothing; a quick tap of Menu is the system sheet.",
+          "entries": [
+            {"control": "up", "label": "SOUND", "text": "The focused track's instrument, effects, modulation, and patch.", "essential": true},
+            {"control": "right", "label": "TAPE", "text": "The tape: the loop, the playhead, cutting, copying, and dropping.", "essential": true},
+            {"control": "down", "label": "MIX", "text": "Levels, pans, the two effect sends, and the master.", "essential": true},
+            {"control": "left", "label": "NOTES", "text": "The focused track's notes: a piano roll, or a pattern of steps.", "essential": true},
+            {"control": "l1", "label": "track before", "text": "Focus the previous track.", "essential": true},
+            {"control": "r1", "label": "track after", "text": "Focus the next track.", "essential": true},
+            {"control": "ls", "label": "flick: rooms", "text": "A flick of either stick goes to the room that way, one room per push."},
+            {"control": "rs", "label": "flick: rooms", "text": "The same with the right stick."}
+          ]
+        },
+        {
+          "id": "select", "tab": "[Select] held", "title": "[Select] held", "slider": "any", "held": ["select"], "shot": "maps-always-select",
+          "entries": [
+            {"control": "f1", "label": "record, other mode", "text": "One take in the other record mode (replace or overdub); stopping is the same as F1."},
+            {"control": "f2", "label": "redo", "text": "Redo what F2 undid.", "essential": true},
+            {"control": "start", "label": "hold 1 s: quit", "text": "Held for a second with Select: leave the app. The tape saves itself on the way out.", "how": "hold"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound", "room": "sound", "name": "SOUND",
+      "about": "The focused track's sound: its instrument (pages ENGINE, AMP and the like), FX 1, FX 2, MOD A, MOD B, and PATCH. Every page has four cells: the four colours.",
+      "layers": [
+        {
+          "id": "edit", "tab": "EDIT", "title": "SOUND, slider at EDIT", "slider": "edit", "held": [], "shot": "maps-sound",
+          "entries": [
+            {"control": "ls-x", "label": "blue", "text": "The page's blue cell. Push further to change it faster; let go to hold the value.", "essential": true},
+            {"control": "ls-y", "label": "green", "text": "The green cell.", "essential": true},
+            {"control": "rs-x", "label": "white", "text": "The white cell.", "essential": true},
+            {"control": "rs-y", "label": "orange", "text": "The orange cell.", "essential": true},
+            {"control": "l1", "label": "page before", "text": "The previous page.", "essential": true},
+            {"control": "r1", "label": "page after", "text": "The next page: the instrument's own, then FX 1, FX 2, MOD A, MOD B, PATCH.", "essential": true},
+            {"control": "r2", "label": "row 2", "text": "A tap swaps to the page's second row of four cells, and back.", "how": "tap", "essential": true},
+            {"control": "l2", "label": "borrow PLAY", "text": "While held, the buttons play the sound, as with the slider up.", "how": "held", "essential": true},
+            {"control": "left", "label": "nudge -1", "text": "Nudge the last-touched cell one step down."},
+            {"control": "right", "label": "nudge +1", "text": "One step up."},
+            {"control": "up", "label": "nudge +10", "text": "Ten steps up."},
+            {"control": "down", "label": "nudge -10", "text": "Ten steps down."},
+            {"control": "y", "label": "touch blue", "text": "Make blue the last-touched cell, for the D-pad nudges, without changing it."},
+            {"control": "x", "label": "touch green", "text": "The same for green."},
+            {"control": "b", "label": "touch white", "text": "The same for white."},
+            {"control": "a", "label": "touch orange", "text": "The same for orange. On a sample list, A chooses the sample."},
+            {"control": "l3", "label": "depth A", "text": "Tap: the cells show and set how far modulation source A moves each one. Tap again to leave.", "how": "tap"},
+            {"control": "r3", "label": "depth B", "text": "The same for source B.", "how": "tap"},
+            {"control": "select", "label": "hold: pick list", "text": "Held for 0.4 s: the list of modules for this page's slot (instrument, effect, or source).", "how": "held", "essential": true}
+          ]
+        },
+        {
+          "id": "select", "tab": "[Select] held", "title": "SOUND, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-sound-select",
+          "note": "After 0.4 s the pick list shows the modules that fit the page's slot, the one in it marked.",
+          "entries": [
+            {"control": "up", "label": "module: up the list", "text": "Change the page's module (instrument, effect, or source) to the next one up the pick list. One undo step.", "essential": true},
+            {"control": "down", "label": "module: down the list", "text": "The next one down the list.", "essential": true},
+            {"control": "left", "label": "patch before", "text": "Load the previous patch in the PATCH page's filter. One undo step."},
+            {"control": "right", "label": "patch after", "text": "Load the next patch."},
+            {"control": "y", "label": "reset blue", "text": "Put the blue cell back to its default."},
+            {"control": "x", "label": "reset green", "text": "Put the green cell back."},
+            {"control": "b", "label": "reset white", "text": "Put the white cell back."},
+            {"control": "a", "label": "reset orange", "text": "Put the orange cell back."},
+            {"control": "f2", "label": "redo", "text": "Redo."}
+          ]
+        },
+        {
+          "id": "patch", "tab": "PATCH page", "title": "SOUND, the PATCH page", "slider": "edit", "held": [], "shot": "maps-sound-patch",
+          "note": "The last page. A patch is the whole track sound: instrument, both effects, both sources, and the octave.",
+          "entries": [
+            {"control": "up", "label": "highlight up", "text": "Move the highlight up the list.", "essential": true},
+            {"control": "down", "label": "highlight down", "text": "Move it down.", "essential": true},
+            {"control": "left", "label": "filter", "text": "The filter: all, this instrument, mine, lo-fi, synth-pop, house, hip-hop. It goes round.", "essential": true},
+            {"control": "right", "label": "filter", "text": "The filter the other way."},
+            {"control": "a", "label": "load", "text": "Load the highlighted patch onto the track. One undo step.", "essential": true},
+            {"control": "x", "label": "save as new", "text": "Keep the track's sound as a new patch of your own."},
+            {"control": "b", "label": "hold: delete", "text": "Delete the highlighted patch (only your own): hold for half a second while a ring fills.", "how": "hold"},
+            {"control": "l2", "label": "try it", "text": "Held: play the track's sound without leaving the page.", "how": "held"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tape", "room": "tape", "name": "TAPE",
+      "about": "The machine, the bars, and the eight tracks under a fixed playhead. A song is arranged here: pieces of tape are selected, copied, lifted, dropped, joined, printed, and bounced.",
+      "layers": [
+        {
+          "id": "edit", "tab": "EDIT", "title": "TAPE, slider at EDIT", "slider": "edit", "held": [], "shot": "maps-tape",
+          "note": "With no selection, an edit acts on the piece under the playhead on the focused track. Anything that takes work off the tape wants a hold.",
+          "entries": [
+            {"control": "ls-x", "label": "position", "text": "Pull the tape across the head and hear it (scrub). Zoom in for fine work.", "essential": true},
+            {"control": "ls-y", "label": "loop length", "text": "The loop's length: 1, 2, 4, 8, 16, or 32 bars, one step a push.", "essential": true},
+            {"control": "rs-x", "label": "speed", "text": "The tape's speed. It catches on 1.00 as it passes."},
+            {"control": "rs-y", "label": "click", "text": "The click's level."},
+            {"control": "left", "label": "step back", "text": "The playhead a grid step back."},
+            {"control": "right", "label": "step on", "text": "The playhead a grid step on."},
+            {"control": "up", "label": "track above", "text": "Focus the track above.", "essential": true},
+            {"control": "down", "label": "track below", "text": "Focus the track below.", "essential": true},
+            {"control": "l1", "label": "bar back", "text": "The playhead a bar back.", "essential": true},
+            {"control": "r1", "label": "bar on", "text": "The playhead a bar on.", "essential": true},
+            {"control": "a", "label": "loop on / off", "text": "The loop on or off at this bar. With a selection, the selection becomes the loop.", "essential": true},
+            {"control": "b", "label": "copy, hold: lift", "text": "Tap: copy. Hold half a second: lift (copy, and take it off the tape).", "essential": true},
+            {"control": "x", "label": "split, hold: print", "text": "Tap: cut the piece in two at the playhead. Hold: print the clip under the playhead to audio."},
+            {"control": "y", "label": "copy", "text": "Copy the piece or the selection into the hand."},
+            {"control": "l3", "label": "to the start", "text": "The playhead to the start of the tape.", "essential": true},
+            {"control": "r3", "label": "speed 1.00", "text": "The tape's speed back to 1.00."},
+            {"control": "r2", "label": "row 2", "text": "Held: tempo, loop start, zoom, and snap (the next drawing).", "how": "held"},
+            {"control": "l2", "label": "borrow PLAY", "text": "While held, the buttons play the focused track, as with the slider up.", "how": "held"},
+            {"control": "select", "label": "hold + move: select", "text": "Hold and move the playhead or the focus to stretch a selection; tap to let it go.", "how": "held", "essential": true}
+          ]
+        },
+        {
+          "id": "r2", "tab": "[R2] held", "title": "TAPE, [R2] held", "slider": "edit", "held": ["r2"], "shot": "maps-tape-r2",
+          "entries": [
+            {"control": "ls-x", "label": "tempo", "text": "The tape's tempo.", "essential": true},
+            {"control": "ls-y", "label": "loop start", "text": "Move the loop to start at another bar."},
+            {"control": "rs-x", "label": "zoom", "text": "Bars across the screen: 1, 2, 4, 8, 16, 32, or 64. The view only; no undo step.", "essential": true},
+            {"control": "rs-y", "label": "snap", "text": "Selections snap to the grid, or are free (for cuts made by ear)."}
+          ]
+        },
+        {
+          "id": "select", "tab": "[Select] held", "title": "TAPE, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-tape-select",
+          "entries": [
+            {"control": "y", "label": "drop, hold: over", "text": "Drop what is in hand at the playhead. A tap drops on free tape only; hold to drop over pieces in the way.", "essential": true},
+            {"control": "x", "label": "join, hold: bounce", "text": "Tap: close the seam here. Hold: bounce every other track onto this one (they are muted, not erased)."},
+            {"control": "a", "label": "marker, hold: delete", "text": "Drop a marker at the playhead; held on a marker, delete it."},
+            {"control": "b", "label": "sample it", "text": "Render the selection into a new sample for Drift and Flotsam."},
+            {"control": "l1", "label": "marker before", "text": "The playhead to the previous marker."},
+            {"control": "r1", "label": "marker after", "text": "The playhead to the next marker."},
+            {"control": "l3", "label": "loop: 2 bars", "text": "The loop's length back to 2 bars."},
+            {"control": "r3", "label": "click off", "text": "Turn the click off."},
+            {"control": "up", "label": "stretch up", "text": "Stretch the selection over the track above."},
+            {"control": "down", "label": "stretch down", "text": "Stretch it over the track below. Over tracks only, it takes the span of the piece under the playhead.", "essential": true},
+            {"control": "f1", "label": "punch, other mode", "text": "With a selection: record into it in the other record mode."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mix", "room": "mix", "name": "MIX",
+      "about": "Pages in six sections, following the signal: levels, sends, send A, send B, master effect, master (EQ, compressor, out). Track 1 is blue, 2 green, 3 white, 4 orange; tracks 5 to 8 the same on the next page.",
+      "layers": [
+        {
+          "id": "edit", "tab": "EDIT", "title": "MIX, slider at EDIT", "slider": "edit", "held": [], "shot": "maps-mix",
+          "entries": [
+            {"control": "ls-x", "label": "blue: level", "text": "On a levels page: the first track's level (on sends pages, its send A).", "essential": true},
+            {"control": "ls-y", "label": "green: level", "text": "The second track's.", "essential": true},
+            {"control": "rs-x", "label": "white: level", "text": "The third track's.", "essential": true},
+            {"control": "rs-y", "label": "orange: level", "text": "The fourth track's.", "essential": true},
+            {"control": "y", "label": "mute blue", "text": "Mute or unmute the blue track (levels and sends pages).", "how": "tap", "essential": true},
+            {"control": "x", "label": "mute green", "text": "Mute the green track.", "how": "tap"},
+            {"control": "b", "label": "mute white", "text": "Mute the white track.", "how": "tap"},
+            {"control": "a", "label": "mute orange", "text": "Mute the orange track.", "how": "tap"},
+            {"control": "left", "label": "track before", "text": "Focus the previous track; the page follows."},
+            {"control": "right", "label": "track after", "text": "Focus the next track."},
+            {"control": "up", "label": "section before", "text": "The previous section.", "essential": true},
+            {"control": "down", "label": "section after", "text": "The next section: levels, sends, send A, send B, master effect, master.", "essential": true},
+            {"control": "l1", "label": "page before", "text": "The previous page."},
+            {"control": "r1", "label": "page after", "text": "The next page (tracks 5 to 8, the comp, the out page).", "essential": true},
+            {"control": "r2", "label": "row 2", "text": "Held: pans on a levels page, send B on a sends page.", "how": "held", "essential": true},
+            {"control": "l2", "label": "borrow PLAY", "text": "While held, the buttons play the focused track, as with the slider up.", "how": "held"}
+          ]
+        },
+        {
+          "id": "r2", "tab": "[R2] held", "title": "MIX, [R2] held", "slider": "edit", "held": ["r2"], "shot": "maps-mix-r2",
+          "entries": [
+            {"control": "ls-x", "label": "blue: pan", "text": "On a levels page: the first track's pan. On a sends page: its send B.", "essential": true},
+            {"control": "ls-y", "label": "green: pan", "text": "The second track's."},
+            {"control": "rs-x", "label": "white: pan", "text": "The third track's."},
+            {"control": "rs-y", "label": "orange: pan", "text": "The fourth track's."}
+          ]
+        },
+        {
+          "id": "select", "tab": "[Select] held", "title": "MIX, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-mix-select",
+          "entries": [
+            {"control": "y", "label": "solo blue", "text": "A tap with Select held: solo the blue track. Held 0.3 s or more: reset its value.", "essential": true},
+            {"control": "x", "label": "solo green", "text": "Solo the green track."},
+            {"control": "b", "label": "solo white", "text": "Solo the white track."},
+            {"control": "a", "label": "solo orange", "text": "Solo the orange track."},
+            {"control": "up", "label": "effect before", "text": "On send A, send B, and master effect pages: the effect on that bus. One undo step."},
+            {"control": "down", "label": "effect after", "text": "The other way."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes", "room": "notes", "name": "NOTES",
+      "about": "The focused track's notes along the tape, with a cursor: a piano roll for a synth, pad rows for a drum module, and a step view on a pattern. The four colours are the cursor's time, pitch, length, and velocity.",
+      "layers": [
+        {
+          "id": "edit", "tab": "EDIT", "title": "NOTES, slider at EDIT", "slider": "edit", "held": [], "shot": "maps-notes",
+          "entries": [
+            {"control": "ls-x", "label": "time", "text": "The cursor along the tape, in grid steps.", "essential": true},
+            {"control": "ls-y", "label": "pitch / pad", "text": "The cursor's row: a note of the scale, or a pad.", "essential": true},
+            {"control": "rs-x", "label": "length", "text": "The note's length (on a note), or the next note's.", "essential": true},
+            {"control": "rs-y", "label": "velocity", "text": "How hard: 1 to 127.", "essential": true},
+            {"control": "left", "label": "step back", "text": "The cursor a step back."},
+            {"control": "right", "label": "step on", "text": "The cursor a step on.", "essential": true},
+            {"control": "up", "label": "row up", "text": "The cursor a row up.", "essential": true},
+            {"control": "down", "label": "row down", "text": "A row down."},
+            {"control": "a", "label": "note, hold: drag", "text": "Tap: place a note (or a hit) at the cursor. Hold and move: drag it.", "essential": true},
+            {"control": "b", "label": "delete", "text": "Delete the note under the cursor, or the selected notes.", "essential": true},
+            {"control": "x", "label": "quantize", "text": "Pull the selected notes, or the clip's, to the grid."},
+            {"control": "y", "label": "copy", "text": "Copy the selected notes (in a pattern: the cursor's step)."},
+            {"control": "l1", "label": "bar back", "text": "The cursor a bar back."},
+            {"control": "r1", "label": "bar on", "text": "The cursor a bar on."},
+            {"control": "l3", "label": "lock mode", "text": "In a pattern: lock mode, where the four colours set the cursor step's chance, ratchet, and locks.", "how": "tap"},
+            {"control": "r2", "label": "view row", "text": "Held: position, rows, grid, bars across; in a pattern, its shape.", "how": "held", "essential": true},
+            {"control": "l2", "label": "borrow PLAY", "text": "While held, the buttons play the focused track, as with the slider up.", "how": "held"},
+            {"control": "select", "label": "hold + move: select", "text": "Hold and move to select notes; tap to let them go.", "how": "held"}
+          ]
+        },
+        {
+          "id": "r2", "tab": "[R2] held", "title": "NOTES, [R2] held: the view", "slider": "edit", "held": ["r2"], "shot": "maps-notes-r2",
+          "note": "On a pattern the row is its shape instead: step length, rows, the number of steps, and how many times it repeats.",
+          "entries": [
+            {"control": "ls-x", "label": "position / step", "text": "Pull the tape (in a pattern: the length of a step)."},
+            {"control": "ls-y", "label": "rows", "text": "Rows: the scale's notes, or all twelve."},
+            {"control": "rs-x", "label": "grid / steps", "text": "The grid step, 1/4 to 1/32 (in a pattern: its number of steps, 1 to 64).", "essential": true},
+            {"control": "rs-y", "label": "bars / repeats", "text": "Bars across the screen (in a pattern: how many times it repeats).", "essential": true}
+          ]
+        },
+        {
+          "id": "select", "tab": "[Select] held", "title": "NOTES, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-notes-select",
+          "entries": [
+            {"control": "a", "label": "new pattern", "text": "On empty tape: a new pattern of sixteen steps. Held on a clip: turn it into a pattern, or back.", "essential": true},
+            {"control": "x", "label": "select clip", "text": "Select every note of the clip under the cursor."},
+            {"control": "y", "label": "paste", "text": "Paste at the cursor; pastes follow one another.", "essential": true},
+            {"control": "b", "label": "hold: delete clip", "text": "Delete the clip under the cursor: hold half a second.", "how": "hold"},
+            {"control": "l1", "label": "clip before", "text": "Jump to the previous clip on the track."},
+            {"control": "r1", "label": "clip after", "text": "Jump to the next clip."}
+          ]
+        },
+        {
+          "id": "play", "tab": "PLAY: step entry", "title": "NOTES, slider at PLAY, tape stopped", "slider": "play", "held": [], "shot": "maps-notes-play",
+          "note": "The keys (or pads) write what they play at the cursor and step on. With the tape running they just play.",
+          "entries": [
+            {"control": "down", "label": "key 1", "text": "Each of the eight buttons writes its note (or pad) at the cursor; the cursor steps on when it is let go. Held together: a chord on one step.", "essential": true},
+            {"control": "a", "label": "key 8", "text": "The octave above key 1."},
+            {"control": "ls-x", "label": "rest", "text": "Right: a rest, the cursor steps on. Left: back a step.", "essential": true},
+            {"control": "l2", "label": "tie", "text": "Hold the last step's notes through this step, and step on.", "essential": true},
+            {"control": "l1", "label": "octave down", "text": "Octave down (on a drum track: pads 1 to 8)."},
+            {"control": "r1", "label": "octave up", "text": "Octave up (pads 9 to 16)."},
+            {"control": "r2", "label": "borrow EDIT", "text": "Held: the cursor, A, B, and the sticks, to fix something or set the length and velocity.", "how": "held"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheet", "room": "sheet", "name": "System sheet",
+      "about": "Tap Menu. Help at the top (controls: this room's buttons, drawn; guide: a QR code to this guide, and the welcome again), the tape's settings (tempo, key, scale, machine, character), the player's own (note layout, count-in, quantize, the record mode, tips), and the actions (tapes, samples, new tape, save, export).",
+      "layers": [
+        {
+          "id": "open", "tab": "The sheet open", "title": "The system sheet open", "slider": "any", "held": [], "shot": "maps-sheet",
+          "note": "Every tape value changed while the sheet is open is one undo step when it closes. The player's settings are not undo steps; they are kept for next time.",
+          "entries": [
+            {"control": "up", "label": "row up", "text": "The row above.", "essential": true},
+            {"control": "down", "label": "row down", "text": "The row below. The list scrolls.", "essential": true},
+            {"control": "left", "label": "value -", "text": "Change the row's value down.", "essential": true},
+            {"control": "right", "label": "value +", "text": "Change it up.", "essential": true},
+            {"control": "l1", "label": "tempo -10", "text": "Tempo down by ten (on the swing and strength rows: that row by ten; on character: 50 %)."},
+            {"control": "r1", "label": "tempo +10", "text": "Tempo up by ten."},
+            {"control": "a", "label": "run it", "text": "Run the action: controls, guide, tapes, samples, new tape, save now, export mix, export mix + tracks, quit.", "essential": true},
+            {"control": "b", "label": "close", "text": "Close the sheet (as does another tap of Menu).", "essential": true}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "play", "room": "play", "name": "PLAY",
+      "about": "The slider up. The eight buttons play the focused track: keys on a synth, pads on a drum module, or chords. The sticks bend and colour the sound.",
+      "layers": [
+        {
+          "id": "keys", "tab": "Keys", "title": "PLAY: keys", "slider": "play", "held": [], "shot": "maps-keys",
+          "note": "The eight buttons are the scale's degrees, the eighth an octave up. This is the default layout, clockwise; the system sheet has three more.",
+          "entries": [
+            {"control": "down", "label": "1", "text": "The first degree of the scale: in C major, C.", "essential": true},
+            {"control": "left", "label": "2", "text": "The second: D."},
+            {"control": "up", "label": "3", "text": "The third: E."},
+            {"control": "right", "label": "4", "text": "The fourth: F."},
+            {"control": "b", "label": "5", "text": "The fifth: G."},
+            {"control": "y", "label": "6", "text": "The sixth: A."},
+            {"control": "x", "label": "7", "text": "The seventh: B."},
+            {"control": "a", "label": "8", "text": "The octave: C again, higher.", "essential": true},
+            {"control": "l1", "label": "octave down", "text": "Octave down (three each way).", "essential": true},
+            {"control": "r1", "label": "octave up", "text": "Octave up.", "essential": true},
+            {"control": "l2", "label": "sustain", "text": "Sustain while held.", "how": "held"},
+            {"control": "r2", "label": "borrow EDIT", "text": "Held: the page's cells, as with the slider down.", "how": "held"},
+            {"control": "ls-x", "label": "pitch bend", "text": "Bend two semitones either way.", "essential": true},
+            {"control": "ls-y", "label": "modulation", "text": "Up: modulation."},
+            {"control": "rs-x", "label": "blue offset", "text": "A temporary push on the instrument's blue cell; letting go restores it."},
+            {"control": "rs-y", "label": "green offset", "text": "The same for green."},
+            {"control": "select", "label": "hold: perform", "text": "Held: the perform page (strum, speed, slop, octave). Select + L1 / R1: chords instead. Select + L2: the arpeggio.", "how": "held", "essential": true}
+          ]
+        },
+        {
+          "id": "pads", "tab": "Pads", "title": "PLAY: pads (a drum track)", "slider": "play", "held": [], "shot": "maps-pads",
+          "note": "On a drum module the eight buttons are pads, whatever the note layout.",
+          "entries": [
+            {"control": "down", "label": "pad 1", "text": "Pad 1 (the kick, on most kits).", "essential": true},
+            {"control": "left", "label": "pad 2", "text": "Pad 2 (the snare)."},
+            {"control": "up", "label": "pad 3", "text": "Pad 3 (the closed hat)."},
+            {"control": "right", "label": "pad 4", "text": "Pad 4."},
+            {"control": "b", "label": "pad 5", "text": "Pad 5."},
+            {"control": "y", "label": "pad 6", "text": "Pad 6."},
+            {"control": "x", "label": "pad 7", "text": "Pad 7."},
+            {"control": "a", "label": "pad 8", "text": "Pad 8."},
+            {"control": "l1", "label": "pads 1-8", "text": "The first bank."},
+            {"control": "r1", "label": "pads 9-16", "text": "The second bank: pads 9 to 16.", "essential": true}
+          ]
+        },
+        {
+          "id": "chords", "tab": "Chords", "title": "PLAY: chords", "slider": "play", "held": [], "shot": "maps-chords",
+          "note": "Switched on with Select + L1 or R1. The buttons are the key's eight chords; the hint bar names each one as it would sound.",
+          "entries": [
+            {"control": "down", "label": "I", "text": "The first chord of the key (in C major: C).", "essential": true},
+            {"control": "left", "label": "ii", "text": "Dm."},
+            {"control": "up", "label": "iii", "text": "Em."},
+            {"control": "right", "label": "IV", "text": "F."},
+            {"control": "b", "label": "V", "text": "G."},
+            {"control": "y", "label": "vi", "text": "Am."},
+            {"control": "x", "label": "vii", "text": "Bdim."},
+            {"control": "a", "label": "I up", "text": "The first chord an octave up."},
+            {"control": "rs", "label": "bend (D-pad chords)", "text": "Held a way while a D-pad chord plays: up the key's 7, right a dominant 7, down flips major and minor, left sus4; the diagonals more.", "essential": true},
+            {"control": "ls", "label": "bend (face chords)", "text": "The same for the face buttons' chords."},
+            {"control": "l1", "label": "add 6", "text": "Held: add a 6."},
+            {"control": "r1", "label": "add 7", "text": "Held: add a minor seventh."},
+            {"control": "l2", "label": "add maj7", "text": "Held: add a major seventh."},
+            {"control": "r2", "label": "add 9", "text": "Held: add a ninth."},
+            {"control": "l3", "label": "voicing down", "text": "Move the chord's voicing a step down. L3 and R3 together: voice leading on or off."},
+            {"control": "r3", "label": "voicing up", "text": "A step up."}
+          ]
+        },
+        {
+          "id": "chords-select", "tab": "Chords, [Select] held", "title": "PLAY: chords, [Select] held", "slider": "play", "held": ["select"], "shot": "maps-chords-select",
+          "note": "The progression list: chords kept in order, to play back one per press in list mode.",
+          "entries": [
+            {"control": "left", "label": "list back", "text": "The list's place back."},
+            {"control": "right", "label": "list on", "text": "The list's place on."},
+            {"control": "down", "label": "sound it", "text": "Sound the chord at the place, while held."},
+            {"control": "up", "label": "list mode", "text": "Every button plays the list's next chord and steps on.", "essential": true},
+            {"control": "a", "label": "keep", "text": "Put the sounding chord (or the last) into the list after the place.", "essential": true},
+            {"control": "x", "label": "replace", "text": "Replace the chord at the place."},
+            {"control": "b", "label": "hold: delete", "text": "Delete the chord at the place: hold half a second.", "how": "hold"},
+            {"control": "y", "label": "latch", "text": "Chords keep sounding after the button is let go, until the next."},
+            {"control": "l1", "label": "keys", "text": "Back to single notes (R1 too)."},
+            {"control": "l2", "label": "arpeggio", "text": "The arpeggio on or off."},
+            {"control": "l3", "label": "octave down", "text": "Octave down."},
+            {"control": "r3", "label": "octave up", "text": "Octave up."}
+          ]
+        }
+      ]
+    }
+  ]
+}

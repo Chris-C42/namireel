@@ -1,0 +1,36 @@
+# Gallery: the studio open-reel deck, nami.clean (seven back from the first exhibit).
+#   nr_gallery --script scripts/gallery/gallery-clean.nrs --shots DIR
+# The presses are one frame each, so the deck appears on the frame it always did.
+
+tap L1 1                                # seven back from the first exhibit
+tap L1 1
+tap L1 1
+tap L1 1
+tap L1 1
+tap L1 1
+tap L1 1
+wait 8
+shot gallery-clean-start                # stopped at the start of the tape
+
+tap B                                   # jump to the middle
+tap Start                               # play at rate 1
+tap A                                   # levels on the meters
+wait 40
+shot gallery-clean-mid-play
+
+tap Y                                   # near the end, still playing
+wait 20
+shot gallery-clean-end
+
+tap Select                              # recording
+wait 10
+shot gallery-clean-rec
+tap Select
+
+tap Start                               # stop, then shuttle backwards
+tap A
+stick L -1 0
+wait 20
+shot gallery-clean-shuttle-back
+stick L 0 0
+wait 5

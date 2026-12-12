@@ -1,0 +1,77 @@
+# Gallery: Swell, the chorus, ensemble, phaser, and flanger (exhibit 9 of 12).
+#   nr_gallery --script scripts/gallery/gallery-swell.nrs --shots DIR
+# The effect runs for real on a Tide at its defaults, which while sounding plays a chord of one
+# to four notes every 30 frames, held for 18. The swell rolls with the effect's own LFO.
+
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 10
+shot gallery-swell-rest                 # defaults (chorus), silent
+
+# Mid settings: all four to zero, then both sticks push all four up for 37 frames (about 0.49).
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+tap A                                   # start sounding
+wait 34
+shot gallery-swell-mid-sound
+wait 20
+shot gallery-swell-mid-later            # a third of a second on: the swell has rolled
+
+tap X                                   # all four main values at 0
+wait 25
+shot gallery-swell-zero
+tap Y                                   # all four at 1
+wait 25
+shot gallery-swell-one
+
+# The second row: defaults, 0, mid (ensemble, 1 bar), phaser, and 1 (flanger, 4 bars).
+tap B
+down R2
+wait 22
+shot gallery-swell-alt
+tap X
+wait 25
+shot gallery-swell-alt-zero
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+wait 6
+shot gallery-swell-alt-mid
+stick L 1 0
+wait 15
+stick L 0 0
+wait 6
+shot gallery-swell-alt-phaser
+tap Y
+wait 25
+shot gallery-swell-alt-one
+tap B
+up R2
+
+# A stick being moved: its element is drawn bold.
+stick L 0 0.2
+wait 18
+shot gallery-swell-touch-green
+stick L 0 0
+
+# Silent again, then everything at 1 and at 0: nothing should be left moving.
+tap A
+wait 90
+tap Y
+wait 2
+shot gallery-swell-one-rest
+tap X
+wait 2
+shot gallery-swell-zero-rest

@@ -1,0 +1,14 @@
+{
+ "format": 1,
+ "name": "buoy drum",
+ "tags": ["chiptune"],
+ "octave": -1,
+ "instrument": {
+  "id": "nami.arcade",
+  "params": {"wave": 0.5, "arp": 0.0, "slide": 0.75, "raw": 0.9, "sweep": 0.0, "speed": 0.2, "time": 0.4147, "detune": 0.0, "attack": 0.0, "decay": 0.5129, "sustain": 0.0, "release": 0.2819, "mode": 0.0, "glide": 0.0, "velocity": 0.6, "volume": 0.9815, "vibrato": 0.0, "delay": 0.3, "rate": 0.5543, "frame": 0.0}
+ },
+ "fx": [
+  {"id": ""},
+  {"id": ""}
+ ]
+}

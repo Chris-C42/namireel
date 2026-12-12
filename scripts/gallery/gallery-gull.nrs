@@ -1,0 +1,84 @@
+# Gallery: Gull, the random source (exhibit 12 of 15).
+#   nr_gallery --script scripts/gallery/gallery-gull.nrs --shots DIR
+# The source runs for real, once a 64-frame block. The gull's height is its output, and its
+# flight over the last 2.7 s trails behind it.
+
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 120
+shot gallery-gull-rest                  # defaults: 4 steps a second, no glide, chance 100 %, no loop
+
+# Glide up: the same steps, flown in curves.
+stick L 0 1
+wait 60
+stick L 0 0
+wait 120
+shot gallery-gull-glide                 # glide about 80 %
+
+# Mid settings: all four to zero, then both sticks push all four up for 37 frames (about 0.49):
+# 1.2 steps a second, glide 49 %, chance 49 %, a loop of 6.
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+wait 150
+shot gallery-gull-mid
+
+tap X                                   # all four at 0: a step every 20 s, no glide, chance 0, no loop
+wait 40
+shot gallery-gull-zero
+tap Y                                   # all four at 1: 30 steps a second, full glide, chance 100 %, a loop of 32
+wait 90
+shot gallery-gull-one
+
+# A short loop: 4 steps, quick, so the lamp on the jetty goes round.
+tap B
+stick R 0 1
+wait 22
+stick R 0 0
+wait 100
+shot gallery-gull-loop-4
+
+# The second row: defaults, then 1 (synced to 1/32, key, unipolar, seed 64), then mid
+# (1/8 triplet, key, unipolar, seed 32), played and sounding so key trigger has notes.
+down R2
+wait 20
+shot gallery-gull-alt
+tap Y
+wait 25
+shot gallery-gull-alt-one
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+tap Start
+tap A
+wait 120
+shot gallery-gull-alt-mid-playing
+tap A
+tap Start
+up R2
+
+# A stick being moved: its element is drawn bold.
+stick R 0.2 0
+wait 18
+shot gallery-gull-touch-white
+stick R 0 0
+stick L 0 0.2
+wait 18
+shot gallery-gull-touch-green
+stick L 0 0
+wait 5

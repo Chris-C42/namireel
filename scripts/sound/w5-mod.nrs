@@ -1,0 +1,128 @@
+# NamiReel wave 5: two modulation sources. About 50 seconds.
+#   namireel --script scripts/sound/w5-mod.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# L3 is source A and R3 is source B: a tap latches depth mode for that source, a tap of the
+# other click switches, and a tap of the same click leaves. B can move A's own parameters.
+
+# --- MOD A, after FX 2: empty, then Buoy (an LFO) ---
+wait 20
+tap R1
+tap R1
+tap R1
+tap R1                          # engine, amp, fx 1, fx 2, mod a
+wait 4
+shot w5-mod-a-empty             # the socket, and the list's place: nothing yet
+down Select
+tap Up                          # Buoy
+up Select
+wait 120
+shot w5-mod-a-buoy              # the buoy riding its swell; the list says how to give it targets
+
+# --- MOD B: Gull (random steps) ---
+tap R1                          # mod b
+wait 4
+down Select
+tap Up
+tap Up                          # Gull
+up Select
+wait 160
+shot w5-mod-b-gull
+
+# --- depths for A: on Tide's engine page, tap L3, then both sticks ---
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1                          # engine
+wait 10
+shot w5-mod-engine-hints        # the hint bar: L3 depth a, R3 depth b
+tap L3
+wait 20
+stick L 0 0.8                   # green: cutoff
+stick R 0 -0.7                  # orange: sweep, downwards
+wait 24
+stick L 0 0
+stick R 0 0
+wait 4
+shot w5-mod-depth-a             # DEPTH A in a solid tag; tap l3: done, r3: depth b
+
+# --- R3 switches to B: the same cells, B's depths ---
+tap R3
+wait 20
+stick L 0 -0.8                  # green: cutoff, B the other way
+stick R 0.8 0                   # white: resonance
+wait 16
+stick L 0 0
+stick R 0 0
+wait 4
+shot w5-mod-depth-b             # DEPTH B; A's strips pale, B's bright
+tap R3                          # done
+wait 40
+shot w5-mod-marks               # cutoff wears both sweeps: A along the top, B along the bottom
+
+# --- a moment of A with L3 held: the right stick, no latch ---
+down L3
+wait 2
+stick R 0.8 0                   # white: resonance, A
+wait 12
+shot w5-mod-depth-a-held        # let go: done
+stick R 0 0
+wait 2
+up L3
+wait 30
+
+# --- B moves A: on MOD A, tap R3, and give A's rate a depth ---
+tap R1
+tap R1
+tap R1
+tap R1                          # mod a
+wait 4
+tap R3
+wait 4
+tap Up
+tap Up
+tap Up                          # blue (rate): +30 %
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+wait 4
+shot w5-mod-b-on-a              # DEPTH B, moving a: the cells are B's depths on A's parameters
+tap R3
+wait 150
+shot w5-mod-a-moved             # Buoy's swell lengthening and shortening as Gull moves its rate
+
+# --- B's list: the engine's parameters and A's rate ---
+tap R1                          # mod b
+wait 60
+shot w5-mod-b-list
+
+# --- played: the cutoff under both sources (L2 borrows PLAY) ---
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1                          # engine
+down L2
+wait 2
+down Down
+wait 60
+shot w5-mod-moving-a
+wait 31
+shot w5-mod-moving-b
+up Down
+up L2
+wait 30
+
+# --- a patch keeps both: X on PATCH, and the panel names both sources ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1                          # patch
+wait 4
+tap X
+wait 10
+shot w5-mod-patch-saved
+wait 30

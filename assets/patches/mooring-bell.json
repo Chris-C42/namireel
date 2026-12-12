@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "mooring bell",
+ "tags": ["lo-fi"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.4667, "depth": 0.26, "strike": 0.5, "fade": 0.7952, "algorithm": 0.7143, "feedback": 0.0, "detune": 0.15, "blend": 0.45, "attack": 0.0, "decay": 0.9363, "sustain": 0.0, "release": 0.8423, "mode": 0.0, "glide": 0.0, "velocity": 0.55, "volume": 0.8333, "touch": 0.5, "taper": 0.45, "swell": 0.0, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.7, "feedback": 0.35, "age": 0.3, "mix": 0.2, "sync": 0.5, "spread": 0.8, "lowcut": 0.6, "hold": 0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.6, "decay": 0.62, "tone": 0.4, "mix": 0.3, "kind": 0.6667, "predelay": 0.1, "motion": 0.4, "hold": 0}
+  }
+ ]
+}

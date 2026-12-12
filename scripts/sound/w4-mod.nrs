@@ -1,0 +1,123 @@
+# NamiReel wave 4: the modulation slot. About 40 seconds.
+#   namireel --script scripts/sound/w4-mod.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- the MOD page, after FX 2: empty, then Buoy (an LFO) ---
+wait 20
+tap R1
+tap R1
+tap R1
+tap R1                          # engine, amp, fx 1, fx 2, mod
+wait 4
+shot w4-mod-empty
+down Select
+wait 36
+shot w4-mod-pick                # the pick list: empty, then the sources
+tap Up                          # Buoy
+up Select
+wait 200                        # long enough to fill the trace
+shot w4-mod-buoy
+tap R2                          # the second row: sync, trigger, polarity, smooth
+wait 4
+stick L 1 0                     # sync: a step to 8 bars, then on to 1/4
+wait 90
+stick L 0 0
+wait 30
+shot w4-mod-buoy-sync           # the rate cell says the length it follows
+tap R2
+
+# --- a depth: on Tide's engine page, tap L3 (source A since wave 5) and push the left stick
+# up (green: cutoff) ---
+tap L1
+tap L1
+tap L1
+tap L1                          # engine
+wait 4
+shot w4-mod-engine-before
+tap L3
+wait 20
+stick L 0 0.7
+wait 30
+shot w4-mod-depth-setting       # the cells show depths; the banner says so
+wait 10
+stick L 0 0
+wait 2
+tap L3
+wait 30
+shot w4-mod-depth-set           # back to values: cutoff wears its sweep under the underline
+
+# --- the modulated cutoff moving under a held note (L2 borrows PLAY) ---
+down L2
+wait 2
+down Down
+wait 50
+shot w4-mod-moving-a
+wait 37
+shot w4-mod-moving-b
+up Down
+up L2
+wait 30
+
+# --- latched: tap L3, then the D-pad sets the last-touched depth; L3 again: done ---
+tap L3
+wait 4
+tap Right
+tap Right
+tap Up
+wait 4
+shot w4-mod-depth-latched
+tap L3
+wait 30
+
+# --- Gull: random steps, tempo-locked, while the tape plays ---
+tap R1
+tap R1
+tap R1
+tap R1                          # mod
+wait 4
+down Select
+tap Up                          # Gull
+up Select
+wait 4
+tap R2                          # the second row: sync is the last-touched (blue)
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right                       # 1/8
+tap R2
+wait 4
+tap Start
+wait 200
+shot w4-mod-gull                # stepping on the eighths, locked to the tape; rate says "1/8"
+tap Start
+
+# --- Wake: follows the track's loudness; notes played with L2 held ---
+down Select
+tap Up                          # Wake
+up Select
+wait 20
+down L2
+tap Down 20
+wait 20
+tap Left 20
+wait 10
+tap Up 40
+wait 10
+tap Right 12
+wait 6
+tap B 12
+up L2
+wait 20
+shot w4-mod-wake
+
+# --- a patch keeps it all: X on PATCH, and the panel names the source ---
+tap R1
+tap R1                          # past MOD B (wave 5) to PATCH
+wait 4
+tap X
+wait 10
+shot w4-mod-patch-saved
+wait 30

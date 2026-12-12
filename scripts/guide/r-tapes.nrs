@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "tapes": the tape browser: a new tape, a copy, a rename, and opening one.
+#   wsl-build.sh guide r-tapes
+
+wait 30
+# Set-up (the recipe's introduction says so): a two-bar chord on track 1, recorded live.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+
+# --- 1. The sheet: tapes, A: the browser ---
+tap Menu
+wait 8
+row tapes
+tap A
+wait 12
+shot r-tapes-01-browser
+
+# --- 2. X: a new tape ---
+tap X
+wait 30
+shot r-tapes-02-new
+
+# --- 3. Back to the browser; Up to the first tape, Y: a copy ---
+tap Menu
+wait 8
+row tapes
+tap A
+wait 12
+tap Up
+wait 6
+shot r-tapes-03-highlight
+tap Y
+wait 30
+shot r-tapes-04-copy
+
+# --- 4. Select + X: rename, on the keyboard ---
+down Select
+tap X
+up Select
+wait 12
+shot r-tapes-05-rename
+tap L1
+wait 10
+
+# --- 5. A: open the highlighted tape ---
+tap A
+wait 40
+shot r-tapes-06-open
+wait 10

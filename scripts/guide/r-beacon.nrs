@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "beacon": a short tour of Beacon, the FM synth, on track 1 of a new tape.
+# Beacon in the instrument slot (Select + Up three times), a chord with L2 held (PLAY borrowed),
+# the algorithm on row 2 (R2 tap), ratio and fade on the main row, then the starter patch
+# "lamplight keys" from the PATCH page (the filter "beacon", Down twice from the top).
+#   run-one.sh WORK r-beacon
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- 1. Select held, Up three times: Beacon ---
+down Select
+wait 4
+tap Up
+tap Up
+tap Up
+wait 20
+shot r-beacon-01-chosen
+up Select
+wait 30
+
+# --- 2. L2 held (PLAY borrowed), a chord: Down, Up, B ---
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 30
+shot r-beacon-02-playing
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 40
+
+# --- 3. R2 tap: row 2; the algorithm, blue, five pushes right: twin, stack, bass, keys, bell ---
+tap R2
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 3
+stick L 1 0
+wait 3
+stick L 0 0
+wait 3
+stick L 1 0
+wait 3
+stick L 0 0
+wait 3
+stick L 1 0
+wait 3
+stick L 0 0
+wait 3
+stick L 1 0
+wait 3
+stick L 0 0
+wait 12
+shot r-beacon-03-bell
+
+# --- 4. R2 tap: the main row; ratio one push right, fade up for a moment ---
+tap R2
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick R 0 1
+wait 14
+stick R 0 0
+wait 12
+shot r-beacon-04-ratio-fade
+
+# --- 5. L2 held, the chord again ---
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 40
+shot r-beacon-05-playing
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 30
+
+# --- 6. PATCH: seven pages on, the filter beacon, lamplight keys (two down from the top) ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 6
+tap Right
+wait 6
+tap Down
+tap Down
+wait 6
+tap A
+wait 12
+shot r-beacon-06-lamplight
+# (not in the recipe) the check for step 6's "why": L2 held plays the track on the PATCH page
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 40
+shot r-beacon-06b-try
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 30

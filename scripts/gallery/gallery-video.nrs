@@ -1,0 +1,34 @@
+# Gallery: the video recorder, nami.video (three back from the first exhibit).
+#   nr_gallery --script scripts/gallery/gallery-video.nrs --shots DIR
+
+tap L1 1                                # count back from the first exhibit
+tap L1 1
+tap L1 1
+wait 10
+shot gallery-video-start                # stopped at the start of the tape
+
+tap B                                   # jump to the middle
+tap Start                               # play at rate 1
+tap A                                   # levels on the display
+wait 40
+shot gallery-video-mid-play
+
+tap Y                                   # near the end, still playing
+wait 20
+shot gallery-video-end
+
+tap Select                              # recording
+wait 10
+shot gallery-video-rec
+tap Select
+
+tap Start                               # stop, then shuttle backwards
+tap A
+stick L -1 0
+wait 20
+shot gallery-video-shuttle-back
+stick L 1 0                             # and wind forwards
+wait 20
+shot gallery-video-shuttle-fwd
+stick L 0 0
+wait 5

@@ -1,0 +1,37 @@
+# Gallery: the 12-bit sampler, nami.twelve (two back from the first exhibit).
+#   nr_gallery --script scripts/gallery/gallery-twelve.nrs --shots DIR
+
+tap L1 1                                # count back from the first exhibit
+tap L1 1
+wait 10
+shot gallery-twelve-start               # stopped at the start of the tape
+
+tap B                                   # jump to the middle
+tap Start                               # play at rate 1
+tap A                                   # the wave grows with the level
+wait 40
+shot gallery-twelve-mid-play
+
+tap Y                                   # near the end, still playing
+wait 20
+shot gallery-twelve-end
+
+tap Select                              # recording
+wait 10
+shot gallery-twelve-rec
+tap Select
+
+tap Start                               # stop, then the tape at half speed: coarser steps
+stick L 0.25 0
+wait 30
+shot gallery-twelve-slow
+stick L 0 0
+tap A
+stick L -1 0
+wait 20
+shot gallery-twelve-shuttle-back
+stick L 1 0                             # and wind forwards
+wait 20
+shot gallery-twelve-shuttle-fwd
+stick L 0 0
+wait 5

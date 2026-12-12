@@ -1,0 +1,342 @@
+# Wave 9: help in the app. The welcome at the first start (no state.json: a scripted run's data
+# folder starts empty) and with a name, the system sheet's help rows, the controls card in every
+# room and slider position with each layer held (Select, R2, Menu), the PATCH page's, pads,
+# chords, the guide card, the welcome again from it, and a first-day tip in the status strip.
+#! welcome
+#! tips
+wait 20
+shot w9-welcome-plain                   # the first start: no welcome.txt, so no name
+tap A
+wait 10
+
+# --- the system sheet: controls and guide at the top, the sheet still opening on tempo ---
+tap Menu
+wait 8
+shot w9-sheet-help
+row tips
+wait 4
+shot w9-sheet-tips                      # the player's group ends with tips: on
+tap Menu
+wait 6
+
+# --- SOUND ---
+tap Menu
+wait 6
+row controls
+tap A
+wait 8
+shot w9-controls-sound-edit
+down Select
+wait 8
+shot w9-controls-sound-edit-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-sound-edit-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-sound-edit-menu
+up Menu
+wait 4
+slider play
+wait 6
+shot w9-controls-sound-play
+down Select
+wait 8
+shot w9-controls-sound-play-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-sound-play-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-sound-play-menu
+up Menu
+wait 4
+slider edit
+wait 4
+tap B                                   # closes the card and the sheet
+wait 6
+
+# --- TAPE ---
+down Menu
+tap Right
+up Menu
+wait 8
+tap Menu
+wait 6
+row controls
+tap A
+wait 8
+shot w9-controls-tape-edit
+down Select
+wait 8
+shot w9-controls-tape-edit-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-tape-edit-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-tape-edit-menu
+up Menu
+wait 4
+slider play
+wait 6
+shot w9-controls-tape-play
+down Select
+wait 8
+shot w9-controls-tape-play-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-tape-play-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-tape-play-menu
+up Menu
+wait 4
+slider edit
+wait 4
+tap B                                   # closes the card and the sheet
+wait 6
+
+# --- MIX ---
+down Menu
+tap Down
+up Menu
+wait 8
+tap Menu
+wait 6
+row controls
+tap A
+wait 8
+shot w9-controls-mix-edit
+down Select
+wait 8
+shot w9-controls-mix-edit-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-mix-edit-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-mix-edit-menu
+up Menu
+wait 4
+slider play
+wait 6
+shot w9-controls-mix-play
+down Select
+wait 8
+shot w9-controls-mix-play-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-mix-play-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-mix-play-menu
+up Menu
+wait 4
+slider edit
+wait 4
+tap B                                   # closes the card and the sheet
+wait 6
+
+# --- NOTES ---
+down Menu
+tap Left
+up Menu
+wait 8
+tap Menu
+wait 6
+row controls
+tap A
+wait 8
+shot w9-controls-notes-edit
+down Select
+wait 8
+shot w9-controls-notes-edit-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-notes-edit-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-notes-edit-menu
+up Menu
+wait 4
+slider play
+wait 6
+shot w9-controls-notes-play
+down Select
+wait 8
+shot w9-controls-notes-play-select
+up Select
+wait 4
+down R2
+wait 8
+shot w9-controls-notes-play-r2
+up R2
+wait 4
+down Menu
+wait 8
+shot w9-controls-notes-play-menu
+up Menu
+wait 4
+slider edit
+wait 4
+tap B                                   # closes the card and the sheet
+wait 6
+
+# --- SOUND's PATCH page has its own layer ---
+down Menu
+tap Up
+up Menu
+wait 6
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1                                  # the first page, whatever came before
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1                                  # the seventh: PATCH (Tide has ENGINE and AMP)
+wait 6
+tap Menu
+wait 6
+row controls
+tap A
+wait 8
+shot w9-controls-sound-edit-patch
+tap B
+wait 6
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 4
+
+# --- a drum track: PLAY is pads ---
+down Menu
+tap R1
+up Menu                                 # track 2
+down Select
+tap Down                                # the instrument: the last in the list, a drum module
+up Select
+wait 6
+slider play
+wait 4
+tap Menu
+wait 6
+row controls
+tap A
+wait 8
+shot w9-controls-sound-play-pads
+tap B
+wait 4
+slider edit
+wait 4
+
+# --- a synth track on the chord surface: PLAY is chords ---
+down Menu
+tap R1
+up Menu                                 # track 3, Tide
+slider play
+wait 4
+down Select
+tap R1
+up Select                               # chords instead of keys
+wait 30
+tap Menu
+wait 6
+row controls
+tap A
+wait 8
+shot w9-controls-sound-play-chords
+down Select
+wait 8
+shot w9-controls-sound-play-chords-select
+up Select
+wait 4
+tap B
+wait 4
+down Select
+tap L1
+up Select                               # keys again
+slider edit
+wait 4
+down Menu
+tap L1
+tap L1
+up Menu                                 # track 1
+wait 6
+
+# --- the guide card, and the welcome again from it ---
+tap Menu
+wait 6
+row guide
+wait 4
+shot w9-sheet-guide-row
+tap A
+wait 8
+shot w9-guide-card
+tap A
+wait 8
+shot w9-welcome-again                   # the welcome as it was, from the guide card
+tap A
+wait 6
+tap B
+wait 4
+tap B
+wait 6
+
+# --- the welcome with a name and a note (a made-up welcome.txt) ---
+welcome Sandy | Happy Christmas! A little studio for the long winter evenings. | | Start with the quick start: the song is called Low Tide. Love, all of us.
+wait 8
+shot w9-welcome-name
+tap A
+wait 6
+welcome Bartholomew Wolfeschlegelsteinhausenbergerdorff the Third of Somewhere Very Long | Thisnotehasnospacesatallandgoesonandonandonforeverwithoutstoppingtobreathe-it-must-be-broken-somewhere | line two | line three | line four | line five | line six | line seven | line eight
+wait 8
+shot w9-welcome-long                    # clipped, never spilling
+tap A
+wait 6
+
+# --- a first-day tip: five seconds without a press, in TAPE ---
+down Menu
+tap Right
+up Menu
+wait 330
+shot w9-tip-tape
+wait 600
+shot w9-tip-tape-gone                   # ten seconds at most, then it goes

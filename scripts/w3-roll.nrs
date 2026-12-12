@@ -1,0 +1,277 @@
+# NamiReel wave 3 tour: the piano roll, step entry, the drum grid, the longer system sheet,
+# and the outline on the parameter being edited. About 25 seconds.
+#   namireel --script scripts/w3-roll.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144. The roll starts on sixteenths, two bars across.
+
+# --- SOUND: the last-touched parameter wears an outline round its whole box ---
+wait 20
+stick R 0 0.6                   # the right stick moves orange: now that is the one the D-pad nudges
+wait 12
+stick R 0 0
+wait 2
+tap Up
+wait 4
+shot w3-outline-sound
+
+# --- NOTES: a phrase put down with the cursor. A places a note; it sounds as it lands ---
+down Menu
+tap Left
+up Menu
+wait 6
+shot w3-roll-empty              # nothing on the track yet: the cursor, its row and column, the box A would fill
+tap A                           # C4 on the first sixteenth
+tap Right
+tap Right
+tap Up
+tap Up
+tap A                           # E4
+tap Right
+tap Right
+tap Up
+tap Up
+tap A                           # G4
+tap Right
+tap Right
+tap Up
+tap A                           # A4
+tap Right
+tap Right
+tap Down
+tap A                           # G4, and with the cursor still on it:
+stick R 1 0                     # white makes that note longer
+wait 14
+stick R 0 0
+wait 2
+tap Right
+tap Right
+tap Right
+tap Right
+tap Down
+tap Down
+tap A                           # E4
+stick R 0 -1                    # orange makes that note softer: softer notes are drawn dimmer
+wait 20
+stick R 0 0
+wait 2
+tap Right
+tap Right
+tap Down
+tap A                           # D4
+tap Right
+tap Right
+tap Down
+tap A                           # C4 on the next bar line: the clip grows to take the bar in
+wait 14
+shot w3-roll-scale              # the cursor is on a note: length and velocity wear the outline
+
+# --- the view row (R2 held): position, rows, grid, bars ---
+down R2
+wait 4
+shot w3-roll-view
+stick L 0 1                     # green: rows are all twelve semitones
+wait 1
+stick L 0 0
+wait 2
+up R2
+wait 4
+tap Right
+tap Right
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap A                           # F#4: not in C major
+tap Right
+tap Right
+tap Up
+tap Up
+tap A                           # G#4
+wait 14
+shot w3-roll-twelve             # rows of the scale are lit, the others dark
+down R2
+wait 2
+stick L 0 -1                    # back to the scale's rows
+wait 1
+stick L 0 0
+wait 2
+up R2
+wait 6
+shot w3-roll-offscale           # the two notes off the scale sit between rows, thinner; the cursor is on one
+
+# --- a selection: hold Select and move; hold A to drag it; Y copies, Select + Y pastes ---
+down Select
+wait 2
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Down
+tap Down
+tap Down
+tap Down
+wait 2
+shot w3-roll-select             # the frame from where Select went down; the notes inside it turn white
+up Select
+wait 2
+down A
+wait 2
+tap Up
+tap Right
+wait 4
+shot w3-roll-drag               # the three notes move together; all four cells wear the outline
+up A
+wait 2
+tap Y                           # copy
+tap R1                          # a bar on
+down Select
+tap Y                           # paste: the copy is selected and the cursor stands after it
+up Select
+wait 8
+shot w3-roll-paste
+
+# --- step entry: slider at PLAY with the tape stopped. Keys write at the cursor ---
+slider play
+wait 4
+tap Down 6                      # C4
+tap Up 6                        # E4
+down Down                       # three keys together: a chord on one step
+down Up
+down B
+wait 6
+up Down
+up Up
+up B
+wait 2
+stick L 1 0                     # a rest: the left stick, right
+wait 1
+stick L 0 0
+wait 2
+tap Y 6                         # A4
+tap L2                          # tie: it is held through the next step
+wait 6
+shot w3-step-entry
+slider edit
+wait 4
+
+# --- the loop and the playhead, with the tape running ---
+down Menu
+tap Right
+up Menu                         # TAPE
+tap Left                        # to the start of this bar
+tap A                           # loop on: two bars from here
+down Menu
+tap Left
+up Menu                         # NOTES
+wait 4
+tap Start
+wait 60
+shot w3-roll-playing            # the loop over the ruler, the playhead crossing the notes
+tap Start
+wait 6
+
+# --- the drum grid: track 2 gets a drum module, and NOTES shows the sixteen pads ---
+down Menu
+tap R1
+up Menu                         # track 2
+down Menu
+tap Right
+up Menu                         # TAPE
+tap Left                        # back to the start of the bar, which is the loop's start
+down Menu
+tap Up
+up Menu                         # SOUND
+down Select
+tap Down                        # the last instrument in the list: a drum module
+up Select
+wait 4
+down Menu
+tap Left
+up Menu                         # NOTES
+wait 6
+tap A                           # pad 1 on the first step: the clip is made over the loop
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # and on the ninth
+tap Up
+tap Up                          # pad 3
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                           # on the fifth
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # and the thirteenth
+stick R 0 -1                    # orange: this hit is softer
+wait 18
+stick R 0 0
+wait 6
+shot w3-drum-edit               # (since wave 5 the drum grid is the piano roll with named pad rows)
+
+# PLAY with the tape stopped: the pads enter hits step by step, as keys enter notes
+slider play
+wait 4
+tap Right                       # pad 4 on the cursor's step (the D-pad is pads here), and the cursor moves on
+tap Down                        # pad 1
+tap Up                          # pad 3
+tap B                           # pad 5
+tap X                           # pad 7
+tap R1                          # the second bank: pads 9 to 16
+tap Down                        # pad 9
+tap L1
+wait 6
+shot w3-drum-play               # the diamonds are the pads and their bank
+tap Start                       # the beat plays, and the pads play along with it
+wait 40
+tap Y
+wait 20
+shot w3-drum-running
+tap Start
+slider edit
+wait 6
+
+# --- the system sheet: more rows than fit, so it scrolls ---
+tap Menu
+wait 4
+shot w3-sheet-top
+row count-in
+tap Right
+tap Right                       # 2 bars
+tap Down                        # count-in style
+tap Right                       # pre-roll
+tap Down                        # record quantize
+tap Right
+tap Right
+tap Right                       # 1/16 triplet
+tap Down                        # swing
+tap R1
+tap R1
+tap R1
+tap Right
+tap Right
+tap Right                       # 33 %
+tap Down                        # strength
+tap L1                          # 90 %
+wait 4
+shot w3-sheet-recording
+row quit                        # the end of the list
+wait 4
+shot w3-sheet-end
+tap Menu
+wait 10

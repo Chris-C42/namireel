@@ -1,0 +1,114 @@
+# NamiReel wave 7, sound straight to tape: the "record as" row of the system sheet, a take of
+# the track's own playing, a second take over it as an overdub, undo, a take for every pass of
+# the loop, and the microphone. About 35 seconds.
+#   namireel --script scripts/w7-takes.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+# --- track 2, the TAPE room ---
+wait 20
+down Menu
+tap R1
+up Menu                         # track 2
+down Menu
+tap Right
+up Menu                         # TAPE
+wait 6
+
+# --- the system sheet: record as ---
+tap Menu
+wait 6
+row record as                   # under record
+tap Right                       # track sound
+wait 6
+shot w7-takes-sheet             # record as: track sound
+tap Menu
+wait 6
+
+# --- a take of the track's own playing ---
+slider play
+wait 4
+tap F1                          # the tape starts; what track 2 plays goes onto it as audio
+wait 20
+tap Down 30
+wait 10
+tap Right 30
+wait 10
+down Up
+wait 20
+shot w7-takes-recording         # the red light, and "sound 0:02" at the right of the status strip
+wait 20
+up Up
+wait 40
+tap F1                          # the take goes down; the tape plays on
+wait 6
+tap Start
+slider edit
+wait 10
+shot w7-takes-take              # a region on track 2, where it sounded; no clip was made
+
+# --- over it again as an overdub: the record row is one up ---
+tap L3                          # the start of the tape
+tap Menu
+wait 4
+row record
+tap Right                       # overdub
+wait 4
+tap Menu
+wait 4
+slider play
+wait 4
+tap F1
+wait 50
+tap Left 30                     # a note where the first take was quiet
+wait 40
+tap Start                       # stops the recording and the tape
+slider edit
+wait 10
+shot w7-takes-overdub           # the new take carries the first inside it; the rest of the first follows it
+tap F2                          # undo: the first take is back, whole
+wait 6
+shot w7-takes-undo
+
+# --- round the loop: a take for every pass, each heard on the next ---
+tap L3
+tap A                           # the loop on at bar 1, two bars
+wait 4
+slider play
+wait 4
+tap F1
+wait 100
+tap Down 20
+wait 190                        # past the wrap (two bars are 288 frames)
+shot w7-takes-loop-pass         # the first pass is on the tape and playing
+tap Up 20
+wait 60
+tap Start
+slider edit
+wait 10
+shot w7-takes-loop              # the second pass, as far as it got, over the first
+tap A                           # loop off
+wait 4
+
+# --- the microphone, onto track 3 ---
+tap Menu
+wait 4
+row record as
+tap Right                       # microphone
+wait 4
+shot w7-takes-sheet-mic         # record as: microphone
+tap Menu
+wait 4
+down Menu
+tap R1
+up Menu                         # track 3
+tap L3
+slider play
+wait 4
+tap F1
+wait 150
+shot w7-takes-mic-recording     # "mic 0:02" (a scripted run's microphone hears a soft hum)
+tap Start
+slider edit
+wait 50                         # the take waits a moment for the microphone's last samples
+shot w7-takes-mic-take          # a region on track 3
+wait 30

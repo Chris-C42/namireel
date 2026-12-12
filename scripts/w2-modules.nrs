@@ -1,0 +1,106 @@
+# NamiReel wave 2: the new instruments and effects, each played once.
+# They show the plain dial screen until their scenes are drawn. About 9 seconds.
+#   namireel --script scripts/w2-modules.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- instruments: Select + D-pad up steps through the synths, then the drum modules ---
+wait 20
+down Select
+tap Up                          # Tide -> Halyard, the plucked string
+up Select
+wait 4
+slider play
+down Down
+wait 20
+shot w2-modules-halyard
+up Down
+wait 40
+slider edit
+wait 4
+
+down Select
+tap Up                          # -> Drift, the sampler, on its first shipped sample
+up Select
+wait 4
+slider play
+down Down
+wait 20
+shot w2-modules-drift
+up Down
+wait 40
+slider edit
+wait 4
+
+down Select
+tap Up                          # -> Beacon (wave 8: the synths after Drift are passed by)
+tap Up                          # -> Arcade
+tap Up                          # -> Shingle, the drum synth: the buttons become pads
+up Select
+wait 4
+slider play
+tap Down 4                      # pad 1
+wait 8
+tap B 4                         # pad 5
+wait 4
+shot w2-modules-shingle
+wait 30
+slider edit
+wait 4
+
+# --- effects: Shingle has one page of its own, so the next page is FX 1, which holds Cove ---
+# Select + D-pad up steps on: Grotto, Sluice, Swell, Barnacle, then the empty slot.
+tap R1
+wait 4
+down Select
+tap Up
+up Select
+wait 2
+down L2                         # borrow PLAY for one hit
+tap Down 4
+up L2
+wait 12
+shot w2-modules-fx-grotto
+wait 20
+
+down Select
+tap Up
+up Select
+wait 2
+down L2
+tap Down 4
+up L2
+wait 12
+shot w2-modules-fx-sluice
+wait 20
+
+down Select
+tap Up
+up Select
+wait 2
+down L2
+tap Down 4
+up L2
+wait 12
+shot w2-modules-fx-swell
+wait 20
+
+down Select
+tap Up
+up Select
+wait 2
+down L2
+tap Down 4
+up L2
+wait 12
+shot w2-modules-fx-barnacle
+wait 20
+
+down Select
+tap Up
+up Select
+wait 2
+down L2
+tap Down 4
+up L2
+wait 12
+shot w2-modules-fx-empty
+wait 40

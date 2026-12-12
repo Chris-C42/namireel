@@ -1,0 +1,55 @@
+# Gallery: Tide, ENGINE page (exhibit 1 of 12).
+#   nr_gallery --script scripts/gallery/gallery-tide.nrs --shots DIR
+# Fake notes are quarter notes at 120 bpm (one every 30 frames); the waits below put each
+# sounding shot a few frames after a note.
+
+wait 10
+shot gallery-tide-rest                  # defaults, silent
+
+# Mid settings: all four to zero, then both sticks push all four up for 37 frames (about 0.49).
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+tap A                                   # start sounding
+wait 34
+shot gallery-tide-mid-sound
+
+tap X                                   # all four main values at 0
+wait 25
+shot gallery-tide-zero
+tap Y                                   # all four at 1
+wait 25
+shot gallery-tide-one
+
+# The second row: defaults, then 0, then 1.
+tap B
+down R2
+wait 22
+shot gallery-tide-alt
+tap X
+wait 25
+shot gallery-tide-alt-zero
+tap Y
+wait 25
+shot gallery-tide-alt-one
+tap B
+up R2
+
+# A stick being moved: its element is drawn bold.
+stick R 0 0.2
+wait 18
+shot gallery-tide-touch-orange
+stick R 0 0
+
+# Silent again, then everything at 1 and at 0: nothing should be left moving.
+tap A
+wait 60
+tap Y
+wait 2
+shot gallery-tide-one-rest
+tap X
+wait 2
+shot gallery-tide-zero-rest

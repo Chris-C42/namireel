@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "bell buoy",
+ "tags": ["synth-pop"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.halyard",
+  "params": {"pluck": 0.7, "ring": 0.7, "tone": 0.72, "body": 0.25, "strings": 0.35, "stretch": 0.75, "mute": 0.3, "drive": 0.0, "attack": 0.0, "decay": 0.85, "sustain": 0.7, "release": 0.7, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.98}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.68, "feedback": 0.35, "age": 0.15, "mix": 0.25, "sync": 0.3333, "spread": 1.0, "lowcut": 0.6, "hold": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.5, "decay": 0.55, "tone": 0.65, "mix": 0.25, "kind": 0.3333, "predelay": 0.06, "motion": 0.3, "hold": 0.0}
+  }
+ ]
+}

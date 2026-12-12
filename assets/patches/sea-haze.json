@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "sea haze",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.3, "cutoff": 0.6231, "resonance": 0.1, "sweep": 0.15, "detune": 0.5, "sub": 0.2, "contour": 0.6674, "drive": 0.1, "attack": 0.7692, "decay": 0.8121, "sustain": 0.85, "release": 0.7731, "mode": 0.0, "glide": 0.0, "velocity": 0.3, "volume": 0.8333}
+ },
+ "fx": [
+  {
+   "id": "nami.spindrift",
+   "params": {"interval": 0.8182, "detune": 0.24, "shimmer": 0.75, "mix": 0.45, "decay": 0.75, "tone": 0.65, "rise": 0.6, "spread": 0.8}
+  },
+  {"id": ""}
+ ]
+}

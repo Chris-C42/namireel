@@ -1,0 +1,474 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The Recipes chapter: one job each, a page per recipe (recipes/ID.html). Each recipe's pictures
+# come from scripts/guide/r-ID.nrs, which presses exactly what each step says. Change a step here
+# and change the script with it. The format is in guide/README.md.
+
+page recipes
+title Recipes
+lede Short numbered recipes for one job each.
+
+== mic-sample | Record a sample with the microphone | record
+The Brick has a microphone. Drift, the sampler, can record straight from it and play the take across the keys: your voice, a mug, a door.
+
+- shot r-mic-sample-01-drift
+  press select:held up:x2
+  do On the first page of **SOUND**, hold [Select] and press [Up] twice: track 1 becomes **Drift**, the sampler.
+  why The blue cell is its sample. It starts on a short tine.
+
+- shot r-mic-sample-02-record
+  press up:x6
+  do Press [Up] six times. Each press jumps ten samples, to the end of the list: **record**.
+  why Your own samples join this list, so on a well-used Brick it takes a press or two more.
+
+- shot r-mic-sample-03-panel
+  press a
+  do Press [A]: the record panel opens and its meter listens.
+  why The four cells belong to the panel now: gain, threshold, start, and normalise.
+
+- shot r-mic-sample-04-take
+  press a
+  do Press [A] to record, make your sound, and press [A] again to stop. The take's outline appears.
+  why It stops by itself at 30 seconds. The hint bar's **A hear** plays it back; **L1** lets it go.
+
+- shot r-mic-sample-05-name
+  press r1
+  do Press [R1] to keep it. The keyboard offers a name of two seaside words.
+  why Type your own if you like: the D-pad moves, [A] types, [B] deletes.
+
+- shot r-mic-sample-06-kept
+  press r1
+  do Press [R1] again. The sample is kept under that name, at the end of the list, and Drift plays it now.
+  why It lives on the card with the other samples, ready for any track.
+
+- shot r-mic-sample-07-play
+  press slider:play down
+  gesture slider
+  do Flip the slider up to **PLAY** and play the keys: your sound, at every pitch.
+  why Gulls recorded this way sound just like gulls, only in tune.
+
+== mic-tape | Record the microphone straight to tape | record
+Like a four-track: [F1] can put sound itself on the tape, from the microphone or from what a track plays. Wear headphones: through the speaker, the tape and the click end up in the take too.
+
+- shot r-mic-tape-01-track-sound
+  press menu right
+  do Tap [Menu], go down to **record as**, and press [Right]: **track sound**.
+  why Track sound records what the focused track plays, as sound. Its effects stay live, so you can still change them.
+
+- shot r-mic-tape-02-microphone
+  press right
+  do Press [Right] once more: **microphone**.
+  why This row is yours, not the tape's: it stays on microphone until you set it back to **notes**.
+
+- shot r-mic-tape-03-recording
+  press b menu:held right f1
+  do [B] closes the sheet. Go to **TAPE** ([Menu] + [Right]) and press [F1]: the tape runs, and the take grows on track 1 in red.
+  why The status strip counts it: **mic 0:02**. Sing, play, or describe the weather.
+
+- shot r-mic-tape-04-take
+  press f1 start
+  do Press [F1] to stop recording, then [Start] to stop the tape. The take lies on track 1 as sound.
+  why The strip says how long it is. [F2] takes it off again, should it come out flat.
+
+- shot r-mic-tape-05-playing
+  press l3 start
+  do Press [L3] to go back to the start, and [Start] to hear it.
+  why It is a piece of tape now, like any other: cut it, copy it, loop it.
+
+== overdub | Overdub: add notes to a take | record
+A new take normally replaces what it lands on. Overdub adds to it instead, so a part can be built up pass by pass.
+
+- shot r-overdub-01-loop
+  press menu:held right l3 a
+  do In **TAPE** ([Menu] + [Right]), press [L3] to go to the start and [A] to turn the loop on: bars 1 and 2.
+  why The loop goes round while you record, so each pass lands on the same two bars.
+
+- shot r-overdub-02-first
+  press slider:play f1 down right
+  do Slider up to **PLAY**. Press [F1], play [Down] as bar 1 starts and [Right] as bar 2 starts, then press [F1] and [Start].
+  why A first take: two notes, C and F, in a clip of their own.
+
+- shot r-overdub-03-overdub
+  press menu right
+  do Tap [Menu], go down to **record**, and press [Right]: **overdub**.
+  why The record light at the top left gets a small plus: the next take adds, and cuts nothing.
+
+- shot r-overdub-04-recording
+  press l3 slider:play f1 up
+  do [B] closes the sheet. Slider down, [L3] back to the start, slider up again. Press [F1] and play [Up] on the third beat of each bar.
+  why The new notes go into the clip that is already there, alongside the old ones.
+
+- shot r-overdub-05-notes
+  press f1 start menu:held left
+  do Press [F1], then [Start]. Slider down, and go to **NOTES** ([Menu] + [Left]): one clip, both takes.
+  why Set **record** back to **replace** when you want a take to cut again.
+
+== chop | Sample a beat and chop it across the pads | beats
+Turn a bar of the tape into a sample, then cut it into sixteen slices on Flotsam's pads and play them in a new order. You need a beat on track 1, like the one in the quick start's recipe 4.
+
+- shot r-chop-01-selected
+  press menu:held right l3 select:held right
+  do In **TAPE**, press [L3] to go to the start. Hold [Select] and press [Right] once: bar 1, with the beat, is selected.
+  why At this zoom one press is one bar. The selected piece turns pale.
+
+- shot r-chop-02-name
+  press select:held b
+  do Hold [Select] and press [B]: what plays in the selection becomes a sample, and the keyboard offers it a name.
+  why It takes the tracks as you hear them, effects and all. The tape itself does not change.
+
+- shot r-chop-03-kept
+  press r1
+  do Press [R1] to keep it.
+  why A sample can be 30 seconds at most: sample a bar or two, not the whole song.
+
+- shot r-chop-04-flotsam
+  press menu:held r1 up select:held
+  do Hold [Menu] and press [R1], then [Up]: **SOUND** for track 2. Press [L1] back to the first page, then hold [Select] and press [Up] six times: **Flotsam**, the sample kit.
+  why Sixteen pads, each playing a sample or a stretch of one.
+
+- shot r-chop-05-sample
+  press x up left a
+  do Press [X] for the green cell, **sample**. Press [Up] until the list stops at **record**, then [Left] once: your new sample. Press [A] to put it on pad 1.
+  why Each sample plays on the pad as the highlight rests on it. Ears first, eyes second.
+
+- shot r-chop-06-chop
+  press r1:x2 x right:x2
+  do Press [R1] twice, to the **kit** page. Press [X] for **chop**, then [Right] twice: **16**. The beat is cut into sixteen slices across the pads.
+  why The cuts show in the wash over the sand. Each slice's start and end can still move on the pad page.
+
+- shot r-chop-07-play
+  press slider:play down left up right
+  gesture slider
+  do Flip the slider up to **PLAY** and play the pads: [Down] is slice 1, [Left] slice 2, [Up] slice 3, [Right] slice 4, then [B] [Y] [X] [A].
+  why [R1] reaches slices 9 to 16. Play them out of order: that is the whole fun.
+
+== pattern-tricks | Ratchets, chance, and locks | beats
+A step in a pattern can hold more than its hits: a ratchet (it plays two, three, or four times), a chance (it plays only some of the time), and a lock (a sound setting for that step alone). You need the quick start's beat (recipes 4 and 5): a pattern on track 1, in **NOTES**.
+
+- shot r-pattern-tricks-01-lock
+  press l3
+  do In **NOTES**, with the cursor in the pattern, tap [L3]: lock mode. The cells now belong to the cursor's step: {blue:chance} and {green:ratchet}.
+  why [L3] again leaves. Whatever you set in lock mode belongs to one step only.
+
+- shot r-pattern-tricks-02-ratchet
+  press left:x2 ls:up
+  gesture flick
+  do Press [Left] twice, round the loop to step 15. Push the left stick **up** twice: {green:ratchet} **3**.
+  why The hat on 15 now plays three times in its step: a little roll into the next bar.
+
+- shot r-pattern-tricks-03-chance
+  press left:x4 ls:left
+  do Press [Left] four times, to step 11. Push the left stick **left** and hold it until {blue:chance} reads about **50**.
+  why Half the time it plays, half it rests. It is the same each time the tape passes there, so the song stays the song.
+
+- shot r-pattern-tricks-04-tune
+  press r1 right:x2 ls:right
+  do Press [R1]: the kit's own page. Press [Right] twice, to step 13, and push the left stick **right** for a moment: {blue:tune} is locked on that step.
+  why Any of the sound's cells can be locked, step by step. The strip under the steps shows where.
+
+- shot r-pattern-tricks-05-playing
+  press l3 start
+  do Tap [L3] to leave lock mode, and press [Start] to hear it.
+  why A roll, a maybe, and a snare that jumps up a few semitones. Not bad for one bar.
+
+== chord-tricks | More from the chords: extensions, a progression, latch | play
+Under your thumbs, chords; under [Select], a second layer: a list of chords to keep, a mode that plays them in order, and latch. The shoulders add notes. Any synth track will do.
+
+- shot r-chord-tricks-01-chords
+  press slider:play select:held r1
+  do Slider up to **PLAY**. Hold [Select] and press [R1]: every button plays a chord of the key.
+  why The hint bar names them: C, Dm, Em, F, G, Am, Bdim, and C again.
+
+- shot r-chord-tricks-02-cmaj7
+  press l2:held down
+  do Hold [L2] and press [Down]: **Cmaj7**. Held shoulders add notes: [L1] a 6, [R1] a 7, [L2] a major 7, [R2] a 9.
+  why They stack: [R1] and [R2] together make a ninth chord, seventh included.
+
+- shot r-chord-tricks-03-keep
+  press select:held a
+  do Hold [Select] and press [A]: **keep**. The chord goes into the list: **1 / 1 CM7**.
+  why The list belongs to the tape and is saved with it.
+
+- shot r-chord-tricks-04-four
+  press r1:held y
+  do Keep three more the same way: [R1] + [Y] (**Am7**), [R1] + [R2] + [Left] (**Dm9**), [R1] + [B] (**G7**), each followed by [Select] + [A].
+  why Four chords. Plenty of songs have managed on fewer.
+
+- shot r-chord-tricks-05-list-mode
+  press select:held left:x3 up
+  do Still holding [Select], press [Left] three times, back to the start of the list, then [Up]: **list mode**.
+  why Now every button plays the list's next chord, whichever you press.
+
+- shot r-chord-tricks-06-next
+  press a:x2
+  do Let go of [Select] and press [A] twice: **CM7**, then **Am7**.
+  why Any button will do. The progression keeps its place.
+
+- shot r-chord-tricks-07-latched
+  press select:held y a
+  do Hold [Select] and press [Y]: latch. Let go and press [A]: **Dm9** rings on after you let go of it.
+  why [Select] + [Y] again turns latch off and lets the chord go.
+
+== arp | The arpeggio | play
+Hold some keys and the arpeggio plays them one at a time, in time with the tape. It lives on the perform page, under [Select] in **PLAY**.
+
+- shot r-arp-01-perform
+  press slider:play select:held
+  do Slider up to **PLAY** on a synth track, and hold [Select]: the cells show the perform page, with {blue:strum}, {green:speed}, {white:slop}, and {orange:octave}.
+  why Strum spreads a chord's notes out; slop makes them a little human. Both are for another day.
+
+- shot r-arp-02-arp-on
+  press select:held l2
+  do Still holding [Select], press [L2]: **arp up**. Strum and its speed turn grey, since the arpeggio wins over them.
+  why The hint bar's **L2 arp on/off** lights up while it is on.
+
+- shot r-arp-03-octaves
+  press select:held r2:held rs:right
+  do Hold [R2] as well: the arpeggio's own row. Push the right stick **right** once: {white:octaves} **2**.
+  why {blue:arp} is the pattern (up, down, random, as played), {green:rate} its speed, {orange:gate} how long each note lasts.
+
+- shot r-arp-04-keys
+  press down up b
+  do Let go, and hold [Down], [Up], and [B] together: the arpeggio plays C, E, and G one at a time, up through two octaves.
+  why With the tape running, its steps fall on the tape's grid. Stopped, it keeps the tempo.
+
+- shot r-arp-05-chord
+  press select:held r1 right
+  do It plays chords too: [Select] + [R1] for chords, then hold [Right]. The band says **arp up 1/16** and lights the note sounding now.
+  why Record with it on and the clip holds every note you heard, each on its grid line.
+
+== print-bounce | Print a clip, bounce the tracks | tape
+Printing turns a clip of notes into sound on the tape; bouncing mixes the other tracks down onto one. Both free the engine for more, and both come undone with one [F2]. You need a two-bar beat on track 1 and some notes on track 2.
+
+- shot r-print-bounce-01-printed
+  press l3 up x:hold
+  do In **TAPE**, press [L3] for the start and [Up] to track 1. Hold [X] for half a second: a ring fills, and the beat's clip becomes sound.
+  why A tap of [X] splits instead. Anything that takes work off the tape wants a hold.
+
+- shot r-print-bounce-02-track-3
+  press a down:x2
+  do Press [A] to turn the loop on over bars 1 and 2, then [Down] twice, to track 3, which is empty.
+  why With nothing selected, a bounce takes the loop.
+
+- shot r-print-bounce-03-bounced
+  press select:held x:hold
+  do Hold [Select], and hold [X] for half a second: what plays on the other tracks is mixed onto track 3. The strip says **bounce: 2 tracks muted**.
+  why Muted, not erased: see the M by tracks 1 and 2. One [F2] brings them back.
+
+- shot r-print-bounce-04-playing
+  press menu:held down start
+  do Go to **MIX** ([Menu] + [Down]) and press [Start]: tracks 1 and 2 are muted, and track 3 plays them both.
+  why Two tracks in one, and six left free. Room for a gull choir.
+
+== beacon | A tour of Beacon, the FM synth | sounds
+Beacon is four sine waves pushing each other into bells, electric pianos, and glass. Eight algorithms do the wiring; four cells do the rest. Its page in **Sounds** has every cell.
+
+- shot r-beacon-01-chosen
+  press select:held up:x3
+  do On the first page of **SOUND**, hold [Select] and press [Up] three times: **Beacon**.
+  why The list runs upwards from Tide: Halyard, Drift, then Beacon.
+
+- shot r-beacon-02-playing
+  press l2:held down up b
+  do Hold [L2] and play [Down], [Up], and [B]: a C chord. The lighthouse's beams reach as far as the sound is bright.
+  why [L2] held borrows PLAY without moving the slider: handy for trying a sound.
+
+- shot r-beacon-03-bell
+  press r2 ls:right
+  gesture flick
+  do Tap [R2] for row 2. Push the left stick **right** five times: {blue:algorithm} **bell**.
+  why Each algorithm is a whole recipe: pair, twin, stack, bass, keys, bell, glass, organ.
+
+- shot r-beacon-04-ratio-fade
+  press r2 ls:right rs:up
+  do Tap [R2] for the main row. Push the left stick **right** once ({blue:ratio} **1.41**) and the right stick **up** for a moment ({orange:fade} about **1300 ms**).
+  why Whole-number ratios sound in tune; 1.41, 2.5, and 3.5 ring like bells.
+
+- shot r-beacon-05-playing
+  press l2:held down up b
+  do Play the chord again with [L2] held: a long bell, still bright as it fades.
+  why Fade is how long each note's extra brightness takes to die away.
+
+- shot r-beacon-06-lamplight
+  press r1:x7 right down:x2 a
+  do Press [R1] seven times, to **PATCH**. [Right] sets the filter to **beacon**. Highlight **lamplight keys** ([Down] twice) and press [A].
+  why Nine starter patches use Beacon. Hold [L2] on this page to try one before you load it.
+
+== arcade | A tour of Arcade, the chip synth | sounds
+Arcade sounds like the machines at the end of the pier: pulses and noise, a fast arpeggio, notes that slide in like rockets, and a dial from clean to raw.
+
+- shot r-arcade-01-chosen
+  press select:held up:x4
+  do On the first page of **SOUND**, hold [Select] and press [Up] four times: **Arcade**.
+  why A new Arcade starts on a square wave, already a little raw.
+
+- shot r-arcade-02-arp
+  press ls:up l2:held down up b
+  gesture flick
+  do Push the left stick **up** once: {green:arp} **up**. Hold [L2] and play [Down], [Up], and [B]: one voice runs through the chord, very fast.
+  why The bulbs round the sign chase with it. Keys you add while it runs join in.
+
+- shot r-arcade-03-raw
+  press rs:up l2:held down up b
+  do Push the right stick **up** and keep it there until {orange:raw} reads **100**. Play the chord again: coarser and grittier.
+  why Raw takes the smoothing away, the way the old machines sounded through a television.
+
+- shot r-arcade-04-slide
+  press rs:right l2:held down
+  do Push the right stick **right** for a moment ({white:slide} about **40**) and play one note: it starts high and slides down onto the key.
+  why A rocket goes up over the pier for every note. Lasers, drops, and drum hits all start here.
+
+- shot r-arcade-05-gull-dive
+  press r1:x7 right down:x4 a
+  do Press [R1] seven times, to **PATCH**. [Right] sets the filter to **arcade**. Highlight **gull dive** ([Down] four times) and press [A].
+  why A square that dives three octaves onto the key. Named after a professional.
+
+== export | Export a song and take it to a computer | finish
+An export is a WAV file of the whole tape, ready for a computer, a phone, or a radio station that owes you a favour. With **export mix + tracks** you get each track as a file of its own too.
+
+- shot r-export-01-row
+  press menu down
+  do Tap [Menu] and go down to **export mix + tracks** (or **export mix** for the song alone).
+  why The tape saves itself as you go. An export is the copy you take away.
+
+- shot r-export-02-exporting
+  press a
+  do Press [A]. The sheet closes and the status strip counts up: **exporting 44 %**.
+  why Keep playing if you like: it exports the tape as it was when you pressed [A].
+
+- shot r-export-03-exported
+  do Done: **exported**, here with **1 track**. The files are in the **exports** folder on the card, named after the tape.
+  why Each file runs the length of the song, so they line up in any other program.
+
+after Then, on a computer
++ Leave NamiReel: hold [Select] and [Start] together for a second. The tape is saved as it closes.
++ Turn the Brick off and take out its memory card.
++ Put the card in a card reader on your computer and open the **NamiReel** folder, then **exports**. The song is the file with the tape's name ("jetty shoal.wav"); each track is its own file ("jetty shoal track 1.wav").
++ Copy them across: 48 kHz, 16-bit stereo WAV, which every audio program, phone, and DAW opens.
++ Going the other way, WAV files you copy into **NamiReel/samples** turn up in the samplers' lists. Then put the card back and turn the Brick on.
+
+== tapes | New tapes, copies, and names | tape
+Every song is a tape, saved on its own. The tape browser starts new ones, copies them, renames them, and opens them.
+
+- shot r-tapes-01-browser
+  press menu down a
+  do Tap [Menu], go down to **tapes**, and press [A]: the tape browser, with the tape that is open marked by a dot.
+  why New tapes get a name of two seaside words straight away, so nothing interrupts.
+
+- shot r-tapes-02-new
+  press x
+  do Press [X]: a new, empty tape opens, here **sandy shoal**.
+  why Eight empty tracks, fresh sand. The old tape waits on the shelf.
+
+- shot r-tapes-03-highlight
+  press menu down a up
+  do Open the browser again ([Menu], **tapes**, [A]) and highlight the first tape with [Up].
+  why [Up] and [Down] move the highlight; nothing opens until you press [A].
+
+- shot r-tapes-04-copy
+  press y
+  do Press [Y]: a copy, with a 2 on its name: **jetty shoal 2**.
+  why Copy before trying something drastic. Then be drastic.
+
+- shot r-tapes-05-rename
+  press select:held x
+  do Hold [Select] and press [X] to rename the highlighted tape on the keyboard. [L1] cancels, [R1] keeps the new name.
+  why Names are lower case, up to 24 letters, digits, spaces, and hyphens.
+
+- shot r-tapes-06-open
+  press l1 a
+  do Press [L1] to leave the keyboard, then [A] to open the highlighted tape: **opened jetty shoal**.
+  why The tape that is open always wears the dot.
+
+== patches | Keep your sound as a patch | sounds
+A patch is a whole track sound: the instrument and its settings, both effects, both modulators. Keep your own, name them, and find them again.
+
+- shot r-patches-01-changed
+  press ls:down
+  do Make a sound your own: on the first page of **SOUND**, push the left stick **down** for a moment. {green:cutoff} falls to about **200**: darker.
+  why Any change counts. This one makes Tide sound as if it is next door.
+
+- shot r-patches-02-page
+  press r1:x6
+  do Press [R1] six times, to the last page: **PATCH**.
+  why All the shipped patches are here, with the filter along the top.
+
+- shot r-patches-03-saved
+  press x
+  do Press [X]: the track's sound is kept as a new patch with a name of two seaside words, here **spray net**.
+  why It goes in your own folder on the card. The dot marks the track's patch.
+
+- shot r-patches-04-rename
+  press select:held x
+  do Hold [Select] and press [X]: the keyboard, to rename it.
+  why Only your own patches can be renamed or deleted. The shipped ones stay as they are.
+
+- shot r-patches-06-typed
+  press b:hold a
+  do Hold [B] to clear the name, then type a new one: the D-pad moves over the keys and [A] types the one lit. Here, **dusk**.
+  why Lower-case letters, digits, spaces, and hyphens, up to 24 of them.
+
+- shot r-patches-07-renamed
+  press r1
+  do Press [R1]: **renamed to dusk**.
+  why Every track whose sound came from it takes the new name too.
+
+- shot r-patches-08-mine
+  press right:x2
+  do Press [Right] twice: the filter **mine** shows your own patches alone. Highlight one and press [A] to load it on any track.
+  why [Left] and [Right] go round the filters: all, this instrument, mine, and four styles.
+
+== machine | Change the tape machine | tape
+The tape machine colours everything on the tape: wobble, hiss, saturation, a softened top. Every new tape starts on Pocket, a cassette; six more wait on the sheet.
+
+- shot r-machine-01-pocket
+  press menu:held right start
+  do In **TAPE**, with something playing, look at the machine at the top: **Pocket**, its cassette turning.
+  why Each machine has a picture of its own, and a page in **Sounds**.
+
+- shot r-machine-02-worn
+  press menu down right
+  do Tap [Menu], go down to **machine**, and press [Right]: **Worn**, a tired open-reel deck.
+  why You hear the change at once, while the tape plays.
+
+- shot r-machine-03-character
+  press down r1
+  do Press [Down] to **character** and [R1] once: **150 %**.
+  why Character is how strongly the machine is applied: 0 % is clean, 100 % the machine as built, 200 % everything stronger.
+
+- shot r-machine-04-tape
+  press b
+  do Press [B] to close the sheet: the TAPE room now shows Worn's reels.
+  why Prints and bounces bake in the machine. Pick it before you print, or print again after.
+
+== modulate | Make a parameter move by itself | sounds
+A modulator moves a parameter for you: a slow sway, a wobble, a pulse in time. Buoy is the simplest, a wave going up and down. You need something playing on the track, here a chord on a loop.
+
+- shot r-modulate-01-mod-a
+  press r1:x4
+  do In **SOUND**, press [R1] four times: **MOD A**, empty.
+  why Every track has two modulators, A and B, on these two pages.
+
+- shot r-modulate-02-buoy
+  press select:held up
+  do Hold [Select] and press [Up]: **Buoy**, a wave that goes up and down once a second.
+  why {blue:rate} is how fast; {green:shape} is the wave: sine, triangle, ramps, or square.
+
+- shot r-modulate-03-depth
+  press l1:x4 l3
+  do Press [L1] four times, back to the first page, and tap [L3]: **DEPTH A**. The cells now say how far Buoy moves each parameter.
+  why They all start at 0: Buoy moves nothing until you say so.
+
+- shot r-modulate-04-cutoff
+  press ls:up
+  do Push the left stick **up** a little: {green:cutoff} **+47**.
+  why Up to 100 % either way: how far the wave pushes the cutoff.
+
+- shot r-modulate-05-sway
+  press l3
+  do Tap [L3] to leave depth mode. The cutoff sways with the wave: the moon rises and sinks, and a band marks its cell.
+  why The band shows how far it swings; the ring on it, where it is now.
+
+- shot r-modulate-07-list
+  press r1:x4
+  do Back on **MOD A** ([R1] four times), Buoy lists what it moves: **cutoff +47 %**.
+  why Give any cell a depth, the effects' included, and it joins the list.

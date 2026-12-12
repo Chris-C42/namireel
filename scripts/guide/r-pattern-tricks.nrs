@@ -1,0 +1,197 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "pattern-tricks": a ratchet, chance, and a lock on the quick start's beat.
+# Set-up (the recipe's introduction says so): the quick start's recipes 1, 3, 4, and 5 as they
+# are there: 80 BPM, crate dust on track 1, the pattern (kicks 1, 8, 11; snares 5, 13; closed
+# hats on the odd steps), four repeats, the loop on over bars 1 to 4; then back to NOTES, where
+# the cursor comes to step 1. Then lock mode: the step page (a ratchet on 15, chance on 11), the
+# kit page (a tune lock on 13), and a listen.
+#   run-one.sh WORK r-pattern-tricks
+# At 80 BPM a beat is 45 frames and a bar 180.
+
+wait 30
+# --- set-up: 80 BPM ---
+tap Menu
+wait 8
+tap L1
+tap L1
+wait 4
+tap B
+wait 8
+# --- set-up: crate dust on track 1 (PATCH page, hip-hop, six down) ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap Left
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap A
+wait 8
+# --- set-up: NOTES, a new pattern: kicks, snares, hats on the odd steps ---
+down Menu
+tap Left
+up Menu
+wait 10
+down Select
+tap A
+up Select
+wait 8
+tap A                                   # kick 1
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 8
+tap Right
+tap Right
+tap Right
+tap A                                   # 11
+tap Up                                  # snare
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                                   # 5
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 13
+tap Up                                  # closed hat
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left                                # step 1
+tap A
+tap Right
+tap Right
+tap A                                   # 3
+tap Right
+tap Right
+tap A                                   # 5
+tap Right
+tap Right
+tap A                                   # 7
+tap Right
+tap Right
+tap A                                   # 9
+tap Right
+tap Right
+tap A                                   # 11
+tap Right
+tap Right
+tap A                                   # 13
+tap Right
+tap Right
+tap A                                   # 15
+wait 8
+# --- set-up: four repeats (R2 held, orange up three times) ---
+down R2
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 3
+stick R 0 1
+wait 3
+stick R 0 0
+wait 3
+stick R 0 1
+wait 3
+stick R 0 0
+wait 8
+up R2
+wait 6
+# --- set-up: TAPE, the start, loop 4 bars on, back to NOTES (the cursor comes to step 1) ---
+down Menu
+tap Right
+up Menu
+wait 10
+tap L3
+wait 4
+stick L 0 1
+wait 3
+stick L 0 0
+wait 6
+tap A
+wait 6
+down Menu
+tap Left
+up Menu
+wait 12
+shot r-pattern-tricks-00-start
+
+# --- 1. lock mode: the step page ---
+tap L3
+wait 10
+shot r-pattern-tricks-01-lock
+
+# --- 2. round to step 15; a ratchet: green, two pushes up ---
+tap Left
+tap Left
+wait 4
+stick L 0 1
+wait 3
+stick L 0 0
+wait 3
+stick L 0 1
+wait 3
+stick L 0 0
+wait 10
+shot r-pattern-tricks-02-ratchet
+
+# --- 3. chance on step 11: four steps back, blue left for a moment ---
+tap Left
+tap Left
+tap Left
+tap Left
+wait 4
+stick L -1 0
+wait 36
+stick L 0 0
+wait 10
+shot r-pattern-tricks-03-chance
+
+# --- 4. the kit page; a tune lock on step 13: two steps on, blue right for a moment ---
+tap R1
+wait 4
+tap Right
+tap Right
+wait 4
+stick L 1 0
+wait 20
+stick L 0 0
+wait 10
+shot r-pattern-tricks-04-tune
+
+# --- 5. lock mode off, and play ---
+tap L3
+wait 4
+tap Start
+wait 250
+shot r-pattern-tricks-05-playing
+tap Start
+wait 10

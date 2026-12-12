@@ -1,0 +1,215 @@
+# NamiReel wave 7 patterns II and the record mode: a step's chance and ratchet on lock mode's
+# step page, the step view showing them, copying a step and filling a run with it, R2's shape row
+# (step length, count, length in passes or bars), the pattern on the tape playing its dice, and
+# the record mode: replace or overdub in the system sheet, the plus by the record light, and
+# Select + F1. About 30 seconds.
+#   namireel --script scripts/w7-patterns.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+# --- track 2 gets the drum module; a pattern of sixteen steps in NOTES ---
+wait 20
+down Menu
+tap R1
+up Menu                         # track 2
+down Select
+tap Down                        # Shingle, the drum module
+up Select
+wait 4
+down Menu
+tap Left
+up Menu                         # NOTES
+wait 6
+down Select
+tap A
+up Select                       # a pattern at the start, on the room's grid: sixteenths
+wait 6
+tap A                           # kick on 1
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 5
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 9
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 13
+tap Up
+tap Up                          # pad 3, the closed hat
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left                        # step 1
+tap A                           # hats on every odd step: 1 ...
+tap Right
+tap Right
+tap A                           # 3
+tap Right
+tap Right
+tap A                           # 5
+tap Right
+tap Right
+tap A                           # 7
+tap Right
+tap Right
+tap A                           # 9
+tap Right
+tap Right
+tap A                           # 11
+tap Right
+tap Right
+tap A                           # 13
+tap Right
+tap Right
+tap A                           # 15
+wait 6
+
+# --- lock mode opens on the step page: blue chance, green ratchet ---
+tap L3
+wait 4
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left                        # step 3
+stick L -1 0                    # blue: the chance down, to about 60 %
+wait 30
+stick L 0 0
+wait 2
+tap Right
+tap Right
+tap Right
+tap Right                       # step 7
+stick L -1 0                    # to about 45 %
+wait 40
+stick L 0 0
+wait 2
+stick L 0 1                     # green: ratchet 2
+wait 2
+stick L 0 0
+wait 2
+stick L 0 1                     # ratchet 3
+wait 2
+stick L 0 0
+wait 2
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right                       # step 15
+stick L 0 1                     # ratchet 2
+wait 2
+stick L 0 0
+wait 6
+shot w7-step-page               # chance and ratchet in the cells; their rows in the strip below
+tap L3
+wait 6
+shot w7-pattern-chance          # out of lock mode: paler hats, a meter under 3 and 7, hats cut in two and three
+
+# --- copying a step: Y on step 7, Select + Y on step 8; a stretch filled ---
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left                        # step 7
+tap Y                           # copy step 7: its hat, chance 45 %, ratchet 3
+tap Right                       # step 8
+down Select
+tap Y                           # paste: step 8 the same; the cursor on to 9
+up Select
+wait 4
+tap Right                       # step 10
+down Select
+tap Right
+tap Right                       # stretched over 10 to 12
+tap Y                           # filled with copies
+wait 6
+shot w7-pattern-fill            # steps 8 and 10 to 12 hats like 7's; the filled ones selected
+up Select
+tap Select                      # let the selection go
+wait 4
+
+# --- R2 in a pattern: the step's length, the count, the length on the tape ---
+down R2
+wait 6
+shot w7-pattern-r2              # blue step 1/16, white 16 steps, orange 1 time
+stick R -1 0                    # white: four steps fewer, at a rate; the clip keeps its bar
+wait 20
+stick R 0 0
+wait 6
+shot w7-pattern-twelve          # 12 steps of three quarters of a bar: orange says 1 bar, the caption x 1.3
+stick R 0 1                     # orange: two passes
+wait 2
+stick R 0 0
+wait 4
+stick R 0 1                     # two bars
+wait 2
+stick R 0 0
+wait 6
+shot w7-pattern-shape           # 12 steps, 2 bars; the caption says x 2.7
+up R2
+wait 4
+tap Start
+wait 300                        # two bars of it: the chance steps rest some passes
+tap Start
+wait 4
+
+# --- TAPE: each pass shows the steps it plays ---
+down Menu
+tap Right
+up Menu
+wait 10
+shot w7-pattern-tape            # the passes differ where a step plays by chance
+
+# --- the record mode in the system sheet, and the plus by the record light ---
+tap Menu
+wait 6
+row record                      # under rec click
+wait 2
+tap Right                       # overdub
+wait 6
+shot w7-sheet-record            # record: overdub; a plus by the stop mark in the status strip
+tap Menu
+wait 6
+down Select
+wait 4
+shot w7-select-f1               # Select held: the hint bar's F1 says what one take the other way is: replace
+up Select
+wait 4
+slider play
+wait 4
+tap F1                          # an overdub take on track 2
+wait 30
+tap Down 8                      # pad 1
+wait 20
+shot w7-overdub-recording       # recording: the light and its plus in red
+tap F1
+tap Start
+slider edit
+wait 10

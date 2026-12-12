@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "arcade gulls",
+ "tags": ["chiptune"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.58, "decay": 0.4, "tone": 0.65, "punch": 0.6, "kit": 0.0, "snap": 0.5, "spread": 0.2, "volume": 0.85}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.5, "bits": 0.21, "wear": 0.3, "mix": 1.0, "kind": 0.0, "jitter": 0.0, "filter": 1.0, "gate": 0.1}
+  },
+  {"id": ""}
+ ]
+}

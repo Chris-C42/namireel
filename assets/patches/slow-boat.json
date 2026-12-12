@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "slow boat",
+ "tags": ["hip-hop"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.shingle",
+  "params": {"tune": 0.375, "decay": 0.7, "tone": 0.42, "punch": 0.6, "kit": 0.3333, "snap": 0.45, "spread": 0.35, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.sluice",
+   "params": {"cutoff": 0.68, "resonance": 0.1, "follow": 0.5, "drive": 0.4, "kind": 0.0, "speed": 0.4, "wobble": 0.0, "mix": 1.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.45, "decay": 0.42, "tone": 0.35, "mix": 0.18, "kind": 0.0, "predelay": 0.03, "motion": 0.2, "hold": 0.0}
+  }
+ ]
+}

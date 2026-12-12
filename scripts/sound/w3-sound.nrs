@@ -1,0 +1,93 @@
+# NamiReel wave 3: the SOUND room's lists and patches. About 25 seconds.
+#   namireel --script scripts/sound/w3-sound.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- the pick list: Select held alone, on the instrument page and on FX 1 ---
+wait 20
+down Select
+wait 36
+shot w3-sound-pick-instrument
+up Select
+wait 4
+tap R1
+tap R1                          # FX 1: the tape echo
+wait 4
+down Select
+wait 36
+shot w3-sound-pick-fx
+up Select
+wait 4
+tap L1
+tap L1
+wait 4
+
+# --- Drift: the SAMPLE cell names the sample; the list is up while it moves ---
+down Select
+tap Up                          # Halyard
+tap Up                          # Drift
+up Select
+wait 60
+stick L 1 0                     # blue: a step now and one more a quarter second on
+wait 18
+stick L 0 0
+wait 6
+shot w3-sound-samples
+wait 90
+shot w3-sound-sample-name       # the list has gone; the cell still says which sample
+down Select
+tap Down
+tap Down                        # back to Tide
+up Select
+wait 60
+
+# --- the PATCH page, after FX 2 and MOD A and B ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 4
+tap Down
+tap Down                        # the third patch
+wait 4
+shot w3-sound-patch-list
+tap A                           # load it: one undo step
+wait 6
+down L2                         # try it without leaving the page
+tap Down 12
+tap B 12
+up L2
+wait 30
+shot w3-sound-patch-loaded
+tap Right                       # filter: this instrument
+tap Right                       # mine: none yet
+wait 4
+shot w3-sound-patch-mine-empty
+tap Right                       # lo-fi and ambient
+wait 4
+shot w3-sound-patch-filter
+tap X                           # keep the sound: the list turns to the player's own
+wait 10
+shot w3-sound-patch-saved
+tap B                           # a tap only says that deleting takes a hold (w4-patch.nrs holds it)
+wait 4
+shot w3-sound-patch-delete-tap
+wait 100
+tap Left
+tap Left                        # back to all
+
+# --- the pick list names the track's patch; Select + right steps on, from it to the next ---
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 4
+down Select
+wait 6
+tap Right
+wait 30
+shot w3-sound-pick-patch
+up Select
+wait 30

@@ -1,0 +1,273 @@
+# NamiReel wave 5 NOTES tour: the drum grid as a piano roll with named pads and hits of
+# different lengths, step entry with the pads, a pattern clip in its step view with locks, lock
+# mode, and the pattern on the tape. About 35 seconds.
+#   namireel --script scripts/w5-notes.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144. The roll starts on sixteenths, two bars across.
+
+# --- track 2 gets the drum module, and NOTES shows its sixteen pads by name ---
+wait 20
+down Menu
+tap R1
+up Menu                         # track 2
+down Select
+tap Down                        # the last instrument in the list: Shingle, the drum module
+up Select
+wait 4
+down Menu
+tap Left
+up Menu                         # NOTES
+wait 6
+shot w5-drum-empty              # the pads named in the gutter: 1 kick, 2 snare, ...
+
+# --- hits as notes: A places, white sets the length ---
+tap A                           # kick on step 1
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # and on step 5
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 9
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 13
+tap Up                          # pad 2, the snare
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                           # snare on 5
+stick R 1 0                     # white: that hit is three steps long
+wait 12
+stick R 0 0
+wait 2
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # snare on 13
+tap Up                          # pad 3, the closed hat
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                           # hats on every second step: 1 ...
+tap Right
+tap Right
+tap A                           # 3
+tap Right
+tap Right
+tap A                           # 5
+tap Right
+tap Right
+tap A                           # 7
+stick R 0 -1                    # orange: this one softer
+wait 16
+stick R 0 0
+wait 2
+tap Up                          # pad 4, the open hat
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+stick R 1 0                     # white on empty tape: the next hit is three steps long
+wait 18
+stick R 0 0
+wait 2
+tap A                           # a long open hat on 14
+wait 14
+shot w5-drum-edit               # named rows; hits of one, two, and three steps; one softer
+
+# --- PLAY with the tape stopped: the pads enter hits step by step ---
+tap Up                          # off the open hat, onto an empty step,
+stick R -1 0                    # so white sets the next hit's length: one step again
+wait 18
+stick R 0 0
+wait 2
+tap R1                          # the next bar
+slider play
+wait 4
+tap Down 6                      # pad 1
+tap Up 6                        # pad 3
+down Down                       # pads 1, 3, and 5 together: one step
+down Up
+down B
+wait 6
+up Down
+up Up
+up B
+wait 2
+stick L 1 0                     # a rest
+wait 1
+stick L 0 0
+wait 2
+tap Left 6                      # pad 2
+tap L2                          # tie: held through the next step
+tap R1                          # the second bank: pads 9 to 16
+tap Down 6                      # pad 9
+wait 8
+shot w5-drum-step-entry         # the hint bar's diamonds are the pads, bank 2
+tap L1
+slider edit
+wait 4
+
+# --- a pattern clip: Select + A on empty tape makes one, sixteen steps ---
+tap R1
+tap R1                          # two bars on, past what is there
+down Select
+tap A
+up Select
+wait 6
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down                        # pad 1, the kick
+tap A                           # kick on 1
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 5
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 9
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 13
+tap Up
+tap Up                          # the closed hat
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Right
+tap Right
+tap A                           # 3
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 7
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 11
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # 15
+wait 10
+shot w5-pattern-steps           # the loop across the width, steps numbered, an empty lock strip
+
+# --- lock mode: the colours are the drum's page; moving one locks it on the step ---
+tap L3
+wait 2
+tap R1                          # past the step page (wave 7: chance and ratchet) to the drum's first
+wait 4
+tap Left
+tap Left                        # step 13
+stick L 1 0                     # blue, tune: up on this step
+wait 14
+stick L 0 0
+wait 2
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left                        # step 7
+stick R 0 1                     # orange, punch: up
+wait 20
+stick R 0 0
+stick L 0 -1                    # green, decay: short
+wait 16
+stick L 0 0
+wait 2
+tap Right
+tap Right                       # step 9
+stick R 1 0                     # white, tone: bright
+wait 16
+stick R 0 0
+wait 2
+down R2                         # the page's second row: kit, snap, spread, volume
+wait 2
+tap Right
+tap Right
+tap Right
+tap Right                       # step 13
+stick L 1 0                     # kit: on this step only, the next kit along
+wait 2
+stick L 0 0
+wait 6
+shot w5-pattern-lock-mode-r2    # the second row of the page; kit locked on step 13
+up R2
+wait 6
+shot w5-pattern-lock-mode       # the four locks of the main row under the steps, bars as high as the values
+tap L3
+wait 6
+shot w5-pattern-locks           # out of lock mode: dots over the steps that hold locks, the strip dimmer
+
+# --- R2: steps and repeats; the pattern plays four times ---
+down R2
+wait 2
+stick R 0 1                     # orange: repeats, one more each quarter second
+wait 40
+stick R 0 0
+wait 4
+shot w5-pattern-repeats
+up R2
+wait 4
+tap Start
+wait 70
+shot w5-pattern-playing         # the playhead goes round the loop as the pattern plays
+tap Start
+wait 4
+
+# --- TAPE: the pattern's repeats can be counted ---
+down Menu
+tap Right
+up Menu
+wait 10
+shot w5-pattern-tape            # the pattern on track 2: its repeats notched, the repeats' hits dimmer

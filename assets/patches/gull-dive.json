@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "gull dive",
+ "tags": ["chiptune"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.arcade",
+  "params": {"wave": 0.3333, "arp": 0.0, "slide": 0.875, "raw": 0.8, "sweep": 0.0, "speed": 0.2, "time": 0.5886, "detune": 0.0, "attack": 0.0, "decay": 0.5356, "sustain": 0.0, "release": 0.3368, "mode": 0.0, "glide": 0.0, "velocity": 0.3, "volume": 0.9444, "vibrato": 0.0, "delay": 0.3, "rate": 0.5543, "frame": 0.0}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.55, "feedback": 0.4, "age": 0.1, "mix": 0.2, "sync": 0.1667, "spread": 0.9, "lowcut": 0.6, "hold": 0}
+  },
+  {"id": ""}
+ ]
+}

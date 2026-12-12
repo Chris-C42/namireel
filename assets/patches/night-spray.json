@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "night spray",
+ "tags": ["chiptune"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.arcade",
+  "params": {"wave": 0.0, "arp": 0.25, "slide": 0.5, "raw": 0.55, "sweep": 0.0, "speed": 0.2, "time": 0.4002, "detune": 0.0, "attack": 0.0, "decay": 0.7039, "sustain": 0.6, "release": 0.461, "mode": 0.0, "glide": 0.0, "velocity": 0.2, "volume": 0.8148, "vibrato": 0.0, "delay": 0.3, "rate": 0.5543, "frame": 0.0}
+ },
+ "fx": [
+  {
+   "id": "nami.spindrift",
+   "params": {"interval": 0.9091, "detune": 0.16, "shimmer": 0.7, "mix": 0.35, "decay": 0.585, "tone": 0.7, "rise": 0.35, "spread": 0.9}
+  },
+  {"id": ""}
+ ]
+}

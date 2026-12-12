@@ -1,0 +1,316 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The quick start: one small lo-fi song, "Low Tide", from an empty tape.
+# Every step's picture comes from scripts/guide/quickstart.nrs, which presses exactly what the
+# step says. Change a step here and change the script with it. The format is in guide/README.md.
+
+page quickstart
+title Quick start: Low Tide
+lede Twelve short recipes, one small song. A beat, a bass line, four chords you play yourself, a little tape hiss, and a WAV file to keep. Around twenty minutes, from an empty tape.
+
+== tempo | Slow the tape down | tape
+Every new tape runs at 100 beats a minute. Lo-fi likes to stroll, so take it down to 80.
+
+- shot quickstart-01-sheet
+  press menu
+  do Tap [Menu]. The system sheet opens, with **tempo** picked.
+  why Menu tapped is the sheet. Menu held is the way round the rooms. Same button, two jobs.
+
+- shot quickstart-01-tempo-80
+  press l1 l1
+  do Press [L1] twice: 100, 90, **80**.
+  why On the tempo row the shoulders jump by ten; Left and Right go one at a time.
+
+- shot quickstart-01-closed
+  press b
+  do Press [B] to close the sheet.
+  why Everything you changed in there is one undo step, should you change your mind.
+
+== rooms | Find your way round | play
+NamiReel has four rooms. You will visit all of them before the song is done.
+
+- shot quickstart-02-compass
+  press menu:held
+  do Hold [Menu]. A compass shows the four rooms: up **SOUND**, right **TAPE**, down **MIX**, left **NOTES**.
+  why The numbers along the bottom are the eight tracks. Menu + L1 or R1 picks one.
+
+- shot quickstart-02-tape
+  press menu:held right
+  gesture menu-dir
+  do Still holding [Menu], press [Right], and let go: the **TAPE** room.
+  why A flick of either stick works too, if your thumb is already there.
+
+- shot quickstart-02-sound
+  press menu:held up
+  do [Menu] + [Up]: back in **SOUND**, on track 1.
+  why SOUND is where a track gets its instrument. Track 1 is about to become drums.
+
+== drums | A drum kit on track 1 | sounds
+Every track starts as a simple synth. A patch swaps in a whole sound in one go.
+
+- shot quickstart-03-patch-page
+  press r1:x6
+  do Press [R1] six times, to the last page: **PATCH**.
+  why L1 and R1 turn the pages in every room. The dots at the top say which page you are on.
+
+- shot quickstart-03-hiphop
+  press left
+  do Press [Left] once. The filter goes round to **hip-hop**.
+  why The green cell is the filter. Left and Right turn it, so does the left stick up and down.
+
+- shot quickstart-03-crate-dust
+  press down:x6
+  do Press [Down] six times, to **crate dust**.
+  why A drum machine that has been left in the rain, in the nicest way.
+
+- shot quickstart-03-loaded
+  press a
+  do Press [A] to load it. A dot marks the track's patch.
+  why Loading is one undo step. [F2] takes it back if you hate it.
+
+== beat | A beat | beats
+A pattern is a step sequencer that lives on the tape: sixteen steps, one bar.
+
+- shot quickstart-04-notes
+  press menu:held left
+  do Hold [Menu], press [Left]: the **NOTES** room. Nothing here yet.
+  why On a drum track the rows are pads: 1 kick at the bottom, then snare, then the hats.
+
+- shot quickstart-04-pattern
+  press select:held a
+  do Hold [Select] and press [A]: a new pattern of 16 steps.
+  why The cursor sits on step 1, on the kick row. [Left] and [Right] move a step, [Up] and [Down] a row.
+
+- shot quickstart-04-kick
+  press a right
+  do Kick: press [A] on steps **1**, **8**, and **11**. Use [Right] to move.
+  why Kicks off the beat give it that lazy lurch. Like a gull walking.
+
+- shot quickstart-04-snare
+  press up a
+  do Snare: [Up] once, then [A] on steps **5** and **13**.
+  why The snare lands on beats two and four, where your head nods.
+
+- shot quickstart-04-hats
+  press up a
+  do Closed hat: [Up] once more, then [A] on every odd step: **1, 3, 5 ... 15**.
+  why Eight hats a bar. Missed one? [B] deletes the hit under the cursor.
+
+- shot quickstart-04-playing
+  press start
+  do Press [Start] to hear it, and [Start] again to stop.
+  why Start plays from where the cursor is when the tape is stopped.
+
+== loop | Four bars, going round | tape
+The beat is one bar long. Stretch it to four, then tell the tape to go round.
+
+- shot quickstart-05-shape
+  press r2:held
+  do Hold [R2]: the cells change to the pattern's shape.
+  why In TAPE, MIX and NOTES, R2 held is a second row of cells. (In SOUND, a tap of R2 swaps rows.)
+
+- shot quickstart-05-repeats
+  press r2:held rs:up
+  gesture flick
+  do Still holding [R2], push the right stick **up** three times: **repeats 4**.
+  why Orange is the right stick's up and down, always. One push, one step.
+
+- shot quickstart-05-loop-4
+  press menu:held right l3 ls:up
+  do Go to **TAPE** ([Menu] + [Right]). Press [L3] to go to the start, then push the left stick **up** once: loop **4 bars**.
+  why L3 is pressing the left stick in, like a button. Green is the loop's length.
+
+- shot quickstart-05-loop-on
+  press a
+  do Press [A]: the loop is on, a green band over bars 1 to 4.
+  why Round and round, like a gull over a chip shop.
+
+- shot quickstart-05-going-round
+  press start
+  do Press [Start], listen for a while, press [Start] again. Then [L3] back to the start.
+  why The cassette's reels turn while it plays. The machine colours everything on the tape.
+
+== bass | A bass line | record
+Track 2 gets a bass, and you write its notes one step at a time, with the tape stopped.
+
+- shot quickstart-06-deep-keel
+  press menu:held r1 up a
+  do Hold [Menu] and press [R1] (track 2), then [Up] (SOUND). On the PATCH page, highlight **deep keel** with [Up], then [A].
+  why Menu + L1 / R1 hops between tracks. The status strip's T2 says where you are.
+
+- shot quickstart-06-notes
+  press menu:held left
+  do [Menu] + [Left]: **NOTES** for track 2.
+  why A synth's rows are the notes of the key: C major, unless you change it.
+
+- shot quickstart-06-grid-quarter
+  press r2:held rs:up rs:left
+  do Hold [R2]. Push the right stick **up** once (4 bars across), then **left** three times (grid **1/4**).
+  why White is the right stick's left and right. Each step is now a whole beat.
+
+- shot quickstart-06-play
+  press slider:play
+  gesture slider
+  do Flip the **slider** up to **PLAY**. The hint bar shows the note on every button.
+  why With the tape stopped, PLAY in NOTES writes what you play, then steps on.
+
+- shot quickstart-06-bar-1
+  press right l2 a
+  do Bar 1: [Right] (F), [L2] (hold it on), [A] (C), [L2].
+  why L2 is a tie: the note before carries on for another step.
+
+- shot quickstart-06-line
+  press up x left y down b l2
+  do Bars 2 to 4, each the same way: [Up] [L2] [X] [L2], then [Left] [L2] [Y] [L2], then [Down] [L2] [B] [L2]. Flip the slider back to **EDIT** and press [L1] four times to see it all.
+  why Root on the D-pad, the fifth on a face button. F, E, D, C: the bass walks downstairs.
+
+- shot quickstart-06-playing
+  press start
+  do Press [Start]. Drums and bass, going round. [Start] again to stop.
+  why If a note is wrong: EDIT, move the cursor onto it, [B] deletes it.
+
+== chords | Chords on track 3 | play
+Every button can play a whole chord of the key. Your thumbs do the music theory.
+
+- shot quickstart-07-keys
+  press menu:held r1 up a
+  do Track 3: hold [Menu], press [R1] then [Up]. Highlight **boathouse keys** ([Up] once) and press [A].
+  why A warm, slightly wonky electric piano. Like the one in the café on the pier.
+
+- shot quickstart-07-chords-on
+  press slider:play select:held r1
+  do Slider up to **PLAY**. Hold [Select] and press [R1]: chords instead of single notes.
+  why The hint bar now names a chord on every button. Select + R1 again goes back to single notes.
+
+- shot quickstart-07-f
+  press right
+  do Press [Right]: an **F** chord. The band at the bottom shows its notes.
+  why D-pad and face buttons are the key's eight chords. Right is the fourth: F.
+
+- shot quickstart-07-fmaj7
+  press rs:up right
+  do Now push the right stick **up** and hold it there, and press [Right]: **Fmaj7**.
+  why Up adds the key's own seventh. Instant lo-fi: just add sevenths.
+
+- shot quickstart-07-cmaj7
+  press rs:up up left down
+  do Keep the stick up and walk round: [Right] [Up] [Left] [Down]. **Fmaj7, Em7, Dm7, Cmaj7**.
+  why The same walk as the bass. The /E in the name is the note at the bottom: the chords lean on each other.
+
+== take | Record the chords | record
+Now play them onto the tape, in time, one chord a bar.
+
+- shot quickstart-08-count-in
+  press menu down right
+  do Tap [Menu], go down to **count-in** with [Down], and press [Right]: **1 bar**. [B] closes.
+  why A count-in clicks one bar before the tape starts. Time to get your thumbs ready.
+
+- shot quickstart-08-ready
+  press menu:held right slider:edit l3 slider:play
+  do Go to **TAPE**. Slider down, [L3] to the start, slider back up to **PLAY**.
+  why In PLAY, L3 is a chord control, so do the rewinding in EDIT.
+
+- shot quickstart-08-counting
+  press f1 rs:up
+  do Push the right stick up, keep it there, and press [F1]. Count along with the clicks.
+  why F1 is record, from any room. The light turns red.
+
+- shot quickstart-08-recording
+  press rs:up right
+  do On the first beat of each bar, play the next chord: [Right], [Up], [Left], [Down]. Hold each one for the whole bar.
+  why Early or late does not matter much. Lo-fi forgives everything except hurry.
+
+- shot quickstart-08-take
+  press f1
+  do After the fourth chord, press [F1] to stop recording, and [Start] to stop the tape.
+  why The take sits on track 3 as a clip of notes: still editable in NOTES.
+
+== space | Tape and space | finish
+The tape machine adds its wobble and hiss. A reverb and an echo add the room.
+
+- shot quickstart-09-character
+  press menu down r1
+  do Slider down to **EDIT**. Tap [Menu], go down to **character**, press [R1]: **150 %**.
+  why The machine here is Pocket: a cassette left in a warm car. Character is how warm the car was.
+
+- shot quickstart-09-mix
+  press b menu:held down
+  do [B] closes the sheet. [Menu] + [Down]: the **MIX** room.
+  why Eight faders, two effect returns (A is a reverb, B an echo), and the master.
+
+- shot quickstart-09-send-a
+  press down rs:right
+  do Press [Down] for the **sends**. Push the right stick **right** for a moment: track 3's send A.
+  why White is the third track on this page. A little reverb under the chords.
+
+- shot quickstart-09-send-b
+  press r2:held rs:right
+  do Hold [R2] and push the right stick **right** a little: send B, the echo.
+  why The echo is a tape echo too. Everything round here is made of tape.
+
+== mix | A quick mix | finish
+Four faders on each page, one per colour. Two sticks, four colours, four faders.
+
+- shot quickstart-10-levels
+  press up
+  do Press [Up], back to the **levels** of tracks 1 to 4.
+  why Blue is track 1, green track 2, white track 3, orange track 4. Same colours as the sticks.
+
+- shot quickstart-10-mixed
+  press ls:down rs:left
+  do Left stick **down** a little: the bass to about **-3 dB**. Right stick **left** a little: the chords too.
+  why Turn things down, not up. The drums stay where they are and suddenly sound bigger.
+
+- shot quickstart-10-playing
+  press start
+  do Press [Start] and listen. Adjust to taste, then [Start] to stop.
+  why The meters bounce. Nothing should be stuck at the top.
+
+== longer | Make it eight bars | tape
+Copy the four bars and drop them after themselves.
+
+- shot quickstart-11-selected
+  press menu:held right l3 up select:held down
+  do In **TAPE**: [L3], then [Up] [Up] to track 1. Hold [Select] and press [Down] twice: tracks 1 to 3 are selected.
+  why A selection over tracks takes in the pieces under the playhead: all four bars.
+
+- shot quickstart-11-copied
+  press y
+  do Press [Y] to copy. The corner says **in hand: 3 pieces**.
+  why Copying changes nothing on the tape. It just picks things up.
+
+- shot quickstart-11-bar-5
+  press select up r1
+  do Tap [Select] to let the selection go. [Up] [Up] back to track 1, then [R1] four times: the playhead to bar **5**.
+  why R1 and L1 move the playhead a bar at a time in TAPE.
+
+- shot quickstart-11-dropped
+  press select:held y
+  do Hold [Select] and press [Y]: dropped. Eight bars.
+  why A drop lands on free tape only, unless you hold it. Nothing gets overwritten by accident.
+
+- shot quickstart-11-zoom
+  press l3 a r2:held rs:right
+  do [L3] to the start and [A] to turn the loop off. Hold [R2] and push the right stick **right** once: 16 bars across.
+  why With the loop off, the song plays to its end and stops.
+
+== export | Keep it | finish
+Write the song as a WAV file, ready for a computer, a phone, or your grandmother.
+
+- shot quickstart-12-export-row
+  press menu down
+  do Tap [Menu] and go down to **export mix**.
+  why The tape saves itself as you go; the export is the copy you take away.
+
+- shot quickstart-12-exporting
+  press a
+  do Press [A]. The sheet closes and the status strip counts up.
+  why You can keep playing while it works. It exports the tape as it was when you pressed A.
+
+- shot quickstart-12-exported
+  do Done: **exported**. The file is in the **exports** folder on the card, named after the tape.
+  why On the Brick that is /mnt/SDCARD/NamiReel/exports. Your tape has a name of two seaside words.
+
+- shot quickstart-12-end
+  press start
+  do Press [Start] and listen to the whole thing. You made that.
+  why Next: the maps, for everything else each room can do.

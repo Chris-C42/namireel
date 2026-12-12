@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "signal flare",
+ "tags": ["chiptune"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.0667, "depth": 0.38, "strike": 0.4, "fade": 0.4358, "algorithm": 0.2857, "feedback": 0.3, "detune": 0.15, "blend": 0.2, "attack": 0.129, "decay": 0.6879, "sustain": 0.75, "release": 0.4698, "mode": 1.0, "glide": 0.4853, "velocity": 0.3, "volume": 0.8333, "touch": 0.4, "taper": 0.45, "swell": 0.0, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.6, "feedback": 0.35, "age": 0.1, "mix": 0.2, "sync": 0.5, "spread": 0.6, "lowcut": 0.6, "hold": 0}
+  },
+  {"id": ""}
+ ]
+}

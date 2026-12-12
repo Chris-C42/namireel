@@ -1,0 +1,58 @@
+# Gallery: Cove, the tape echo (exhibit 3 of 12).
+#   nr_gallery --script scripts/gallery/gallery-cove.nrs --shots DIR
+
+tap R1
+tap R1
+wait 10
+shot gallery-cove-rest                  # defaults, silent
+
+# Mid settings: all four to zero, then the sticks push all four up to about 0.49.
+tap X
+stick L 1 1
+stick R 1 1
+wait 37
+stick L 0 0
+stick R 0 0
+tap A                                   # start sounding
+wait 64
+shot gallery-cove-mid-sound
+
+tap X                                   # all four main values at 0
+wait 25
+shot gallery-cove-zero
+tap Y                                   # all four at 1
+wait 55
+shot gallery-cove-one
+
+# The second row: defaults, then 0, then 1 (sync 1/2, full spread, low cut, hold on).
+tap B
+down R2
+wait 22
+shot gallery-cove-alt
+tap X
+wait 25
+shot gallery-cove-alt-zero
+tap Y
+wait 25
+shot gallery-cove-alt-one
+tap B
+up R2
+
+# A stick being moved: its element is drawn bold.
+stick L 0 0.2
+wait 18
+shot gallery-cove-touch-green
+stick L 0 0
+
+# Sound stops: the echoes carry on and die away.
+tap A
+wait 12
+shot gallery-cove-tail
+# Once the echoes have died away: everything at 1 and at 0, silent.
+wait 240
+tap Y
+wait 2
+shot gallery-cove-one-rest
+tap X
+wait 2
+shot gallery-cove-zero-rest

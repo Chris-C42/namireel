@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "anchor chain",
+ "tags": ["lo-fi"],
+ "octave": -1,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.2667, "depth": 0.34, "strike": 0.55, "fade": 0.3536, "algorithm": 0.4286, "feedback": 0.4, "detune": 0.08, "blend": 0.55, "attack": 0.0, "decay": 0.6489, "sustain": 0.55, "release": 0.419, "mode": 0.5, "glide": 0.0, "velocity": 0.5, "volume": 0.8519, "touch": 0.5, "taper": 0.0, "swell": 0.0, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.8, "bits": 0.71, "wear": 0.4, "mix": 0.75, "kind": 0.5, "jitter": 0.1, "filter": 0.62, "gate": 0.0}
+  },
+  {"id": ""}
+ ]
+}

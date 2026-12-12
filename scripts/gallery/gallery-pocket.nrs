@@ -1,0 +1,35 @@
+# Gallery: the cassette multitracker, nami.pocket (six back from the first exhibit).
+#   nr_gallery --script scripts/gallery/gallery-pocket.nrs --shots DIR
+# The presses are one frame each, so the first picture lands on the frame it always did.
+
+tap L1 1                                # six back from the first exhibit
+tap L1 1
+tap L1 1
+tap L1 1
+tap L1 1
+tap L1 1
+wait 2
+shot gallery-pocket-start               # stopped at the start of the tape
+
+tap B                                   # jump to the middle
+tap Start                               # play at rate 1 (with the machine's wow)
+tap A                                   # levels on the ladders
+wait 40
+shot gallery-pocket-mid-play
+
+tap Y                                   # near the end, still playing
+wait 20
+shot gallery-pocket-end
+
+tap Select                              # recording
+wait 10
+shot gallery-pocket-rec
+tap Select
+
+tap Start                               # stop, then shuttle backwards
+tap A
+stick L -1 0
+wait 20
+shot gallery-pocket-shuttle-back
+stick L 0 0
+wait 5

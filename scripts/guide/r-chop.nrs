@@ -1,0 +1,190 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "chop": sample a one-bar beat from the tape (Select + B in TAPE), then chop
+# it across Flotsam's sixteen pads on track 2 and play the slices.
+# Every shot is a picture in the guide; every step here is what the guide tells the reader to
+# press. Change one, change the other.
+#   run-one.sh WORK r-chop
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- Set-up (the recipe's introduction says so): the quick start's beat on track 1, a crate
+# dust kit and a one-bar pattern of kick, snare, and closed hats. ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 6
+tap Left                                # the filter: hip-hop
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down                                # crate dust
+tap A
+wait 12
+down Menu
+tap Left
+up Menu
+wait 10
+down Select
+tap A                                   # a new pattern of sixteen steps
+up Select
+wait 6
+tap A                                   # kick on 1
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 8
+tap Right
+tap Right
+tap Right
+tap A                                   # 11
+tap Up                                  # snare
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                                   # 5
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                                   # 13
+tap Up                                  # closed hat
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap A                                   # 1
+tap Right
+tap Right
+tap A                                   # 3
+tap Right
+tap Right
+tap A                                   # 5
+tap Right
+tap Right
+tap A                                   # 7
+tap Right
+tap Right
+tap A                                   # 9
+tap Right
+tap Right
+tap A                                   # 11
+tap Right
+tap Right
+tap A                                   # 13
+tap Right
+tap Right
+tap A                                   # 15
+wait 10
+# (The SOUND room stays on the PATCH page, as it does at the end of the quick start's recipe 4.)
+
+# --- 1. TAPE: the start, then bar 1 selected (at eight bars across the grid is a bar) ---
+down Menu
+tap Right
+up Menu
+wait 10
+tap L3
+wait 4
+down Select
+tap Right
+up Select
+wait 10
+shot r-chop-01-selected
+
+# --- 2. Select + B: sample it; the keyboard offers a name ---
+down Select
+tap B
+up Select
+wait 12
+shot r-chop-02-name
+
+# --- 3. R1 keeps it ---
+tap R1
+wait 20
+shot r-chop-03-kept
+
+# --- 4. Track 2, SOUND, back to the first page, Flotsam (Select held, Up six times) ---
+down Menu
+tap R1
+tap Up
+up Menu
+wait 10
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 8
+down Select
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+up Select
+wait 20
+shot r-chop-04-flotsam
+
+# --- 5. The pad page's green sample cell: to the record row, back one, A uses it ---
+tap X
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Left
+wait 20
+tap A
+wait 12
+shot r-chop-05-sample
+
+# --- 6. The kit page: chop 16 ---
+tap R1
+tap R1
+wait 10
+tap X
+tap Right
+tap Right
+wait 12
+shot r-chop-06-chop
+
+# --- 7. PLAY: the slices on the pads ---
+slider play
+wait 6
+tap Down
+wait 10
+tap Left
+wait 10
+tap Up
+wait 10
+down Right
+wait 10
+shot r-chop-07-play
+up Right
+wait 30

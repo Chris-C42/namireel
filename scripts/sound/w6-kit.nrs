@@ -1,0 +1,147 @@
+# NamiReel wave 6: Flotsam, the sample kit, and Drift's library-wide sample list. About 30 s.
+#   namireel --script scripts/sound/w6-kit.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- Flotsam on track 1: Select + up through the instruments (Halyard, Drift, Shingle, Flotsam) ---
+wait 20
+down Select
+tap Up
+tap Up
+tap Up
+tap Up
+up Select
+wait 40
+shot w6-kit-pad
+# play a few pads: the finds light, and the pages follow the pad last hit
+slider play
+tap Down 6
+wait 4
+tap Up 6
+wait 4
+tap B 6
+wait 2
+shot w6-kit-pads-lit
+wait 30
+slider edit
+wait 10
+# the green cell picks the pad's sample from the whole library
+stick L 0 1
+wait 14
+stick L 0 0
+wait 4
+shot w6-kit-samples
+tap A                           # wave 7: A chooses the list's highlight
+wait 90
+# the stretch: white (start) and orange (end) on the right stick
+stick R 0.6 0
+wait 20
+stick R 0 -0.5
+wait 20
+stick R 0 0
+wait 4
+shot w6-kit-stretch
+tap R2
+wait 4
+shot w6-kit-pad-row2
+tap R2
+# --- lo-fi: rate and bits ---
+tap R1
+wait 4
+stick L 0.7 0
+wait 24
+stick L 0 1
+wait 30
+stick L 0 0
+wait 4
+shot w6-kit-lofi
+# --- the kit page: the kit folder, and chop the pad's sample into 16 ---
+tap R1
+wait 4
+shot w6-kit-kit
+stick L 0 1
+wait 30
+stick L 0 0
+wait 4
+shot w6-kit-chop16
+slider play
+tap Down 6
+tap Left 6
+tap Up 6
+tap Right 6
+wait 2
+shot w6-kit-chop-played
+slider edit
+wait 30
+# --- NOTES: the pad rows are named by the samples on them ---
+down Menu
+tap Left
+up Menu
+wait 20
+shot w6-kit-notes-rows
+down Menu
+tap Up
+up Menu
+wait 10
+# --- Drift: the sample list runs through the whole library, then "record" ---
+down Select
+tap Down
+tap Down
+up Select
+wait 30
+tap L1
+tap L1
+wait 4
+stick L 1 0
+wait 40
+stick L 0 0
+wait 4
+shot w6-drift-samples
+# on past the last sample (D-pad up: ten at a time): the "record" row
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+wait 4
+shot w6-drift-record-row
+# --- the microphone: A opens the panel, A records, A stops, the keyboard names it ---
+tap A
+wait 30
+shot w6-mic-panel
+tap A
+wait 90
+shot w6-mic-recording
+tap A
+wait 6
+tap R1                          # wave 7: the take waits to be trimmed; R1 keeps it
+wait 6
+shot w6-mic-name
+tap R1
+wait 10
+shot w6-mic-kept
+slider play
+tap Down 40
+wait 20
+slider edit
+wait 10
+# --- Drift's SAMPLE page (after AMP): a sustain loop and lo-fi ---
+tap R1
+tap R1
+wait 4
+stick L 0.6 0
+wait 30
+stick L 0 1
+wait 10
+stick L 0 0
+stick R 0.5 0.6
+wait 30
+stick R 0 0
+wait 4
+shot w6-drift-sample-page
+slider play
+tap Down 60
+wait 30
+slider edit
+wait 30

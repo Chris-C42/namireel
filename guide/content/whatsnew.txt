@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# "What is new" (whatsnew.html): the newest version first. Add a block at the top for each release:
+#   == VERSION | WHEN | one line
+#   - a change, in a sentence ([A] chips, **bold**, and {blue:colour} chips work as in recipes)
+#   > link | where the guide shows it (a page of the site)
+
+== 0.8 | December 2026 | The first version on your Brick
+- Eight tracks of tape, four rooms (SOUND, TAPE, MIX, NOTES), and a slider that flips the buttons between playing and editing.
+> start.html | Meet the Brick
+- Seven instruments, each a drawn scene that moves with the sound: Tide, Halyard, Drift, Beacon (FM), Arcade (chip), Shingle, and Flotsam.
+> sounds/index.html | Sounds
+- Seven effects, among them Breaker, a drive from warm to fuzz, and Spindrift, pitch-shifted voices with a climbing shimmer.
+> sounds/index.html#effect | Effects
+- Three modulators (Buoy, Gull, Wake), and seven tape machines with a character dial.
+> sounds/index.html#source | Modulation
+- Help in the app: a controls card for the room you are in, a card with the guide's address and its QR code, a welcome at first start, and first-day tips.
+> maps/sheet.html | The system sheet
+- Chords under your thumbs, with extensions, a progression list, latch, and an arpeggio.
+> recipes/chord-tricks.html | More from the chords
+- Patterns with chance, ratchets, and locks; a piano roll; step entry.
+> recipes/pattern-tricks.html | Ratchets, chance, and locks
+- Record notes, the track's own sound, or the microphone; sample the tape; chop a sample across sixteen pads.
+> recipes/mic-tape.html | Record the microphone straight to tape
+- Forty-six starter patches, and your own.
+> recipes/patches.html | Keep your sound as a patch
+- Updates over Wi-Fi, with the version you had kept to go back to.
+> updates.html | Updates

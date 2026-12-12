@@ -1,0 +1,18 @@
+# Wave 8: the card NamiReel shows at start when a newer version is out, with a scripted run's
+# made-up updater (src/update/scripted.h). The line below asks for the check at start that a
+# Brick Pro makes; nothing is downloaded, and 0.8.1 is made up from the running version.
+#! updates: offer at start
+wait 20
+shot w8-start-checking          # the check runs in the background: nothing shows yet
+wait 20
+shot w8-start-offer             # what is new in three lines; A installs, B leaves it for later
+tap Start                       # the card has the buttons: the tape does not start
+wait 4
+tap A
+wait 90
+shot w8-start-downloading
+wait 140
+shot w8-start-unpacking
+wait 70
+shot w8-start-ready             # in place and checked; on a Brick the app quits here and starts on it
+wait 10

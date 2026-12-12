@@ -1,0 +1,249 @@
+# NamiReel wave 4 tour: tape craft. A phrase is recorded, copied along the tape, cut, lifted,
+# and dropped; markers are set; a loop is bounced; then the tape browser, the keyboard that
+# renames, and an export. About 35 seconds.
+#   namireel --script scripts/w4-tape.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144. A hold takes 30 frames.
+
+# --- TAPE: a two-bar loop, recorded in PLAY on track 1 ---
+wait 20
+down Menu
+tap Right
+up Menu
+wait 4
+tap A                           # loop on at bar 1, two bars
+slider play
+down F1
+wait 2
+up F1
+wait 34
+tap Up 14
+wait 3
+tap Right 14
+wait 3
+tap B 30
+wait 5
+tap Up 14
+wait 3
+tap Left 14
+wait 3
+tap Down 30
+wait 150                        # the wrap merges the pass into a clip
+tap F1
+wait 6
+tap Start
+slider edit
+wait 4
+tap A                           # loop off: the song is laid out along the tape from here
+
+# --- copy the clip and drop it twice: drops follow one another ---
+down Select
+tap L1                          # no markers yet: to the start of the tape
+up Select
+wait 4
+tap Y                           # copy the piece under the playhead
+tap Right
+tap Right                       # two bars on
+down Select
+tap Y                           # drop: bars 3 and 4, and the playhead moves to bar 5
+up Select
+wait 2
+down Select
+tap Y                           # bars 5 and 6
+up Select
+wait 4
+
+# --- the same phrase on track 2, printed to audio there (X held) ---
+tap Down
+down Select
+tap L1
+up Select
+wait 2
+down Select
+tap Y
+up Select
+wait 2
+tap L1                          # back onto the clip
+down X
+wait 18
+shot w4-hold-print              # the ring fills while X is held: "print"
+wait 16
+up X
+wait 6
+
+# --- markers: Select + A drops one at the playhead ---
+tap R1                          # bar 3
+down Select
+tap A
+up Select
+tap R1
+tap R1                          # bar 5
+down Select
+tap A
+up Select
+wait 4
+shot w4-markers                 # two flags on the ruler, with their lines down the lanes
+
+# --- a selection: Select held, stretched over two bars and two tracks ---
+tap Left
+tap Left
+tap Left                        # bar 2
+tap Up                          # track 1
+down Select
+wait 2
+tap Right
+tap Right
+tap Down
+wait 6
+shot w4-select                  # Select held: bars 2 and 3 of tracks 1 and 2, and the Select layer in the hint bar
+up Select
+wait 6
+shot w4-selected                # it stays: A would loop it, a tap of Select lets it go
+
+# --- X cuts at the selection's edges, on every track it covers ---
+tap X
+wait 8
+shot w4-split                   # the clips and the audio are cut at bars 2 and 4
+
+# --- B held lifts: the ring fills, then the pieces are off the tape and in hand ---
+down B
+wait 19
+shot w4-hold-ring               # "lift", a little over half full
+wait 16
+up B
+wait 8
+shot w4-lift                    # a gap where the selection was; the caption says what is in hand
+
+# --- Select + Y drops what is in hand at the playhead, on the focused track and the one below ---
+tap Up
+tap R1
+tap R1
+tap R1                          # bar 7
+down Select
+tap Y
+up Select
+wait 8
+shot w4-drop                    # bars 7 and 8 of tracks 1 and 2; the playhead has moved on to bar 9
+
+# --- zoomed in, the grid is finer: beats at four bars across (R2 + white), and snap says so ---
+tap L1
+tap L1
+down R2
+wait 2
+stick R -1 0
+wait 1
+stick R 0 0
+wait 6
+shot w4-zoom-grid               # the second row: zoom 4 bars, snap "beat"
+up R2
+wait 2
+tap Right                       # one beat
+tap Right
+down Select
+tap Right
+tap Right
+wait 4
+shot w4-select-beats            # a selection of two beats
+up Select
+tap Select                      # let it go
+down R2
+wait 2
+stick R 1 0
+wait 1
+stick R 0 0
+up R2
+wait 4
+
+# --- bounce: the loop's other tracks onto track 3 (Select + X held); they are muted ---
+tap Down
+tap Down                        # track 3
+down Select
+tap L1                          # back from marker to marker,
+tap L1
+tap L1                          # and on to the start of the tape
+up Select
+wait 2
+tap A                           # loop on: bars 1 and 2
+down Select
+down X
+wait 18
+shot w4-hold-bounce
+wait 16
+up X
+up Select
+wait 8
+shot w4-bounce                  # audio on track 3; tracks 1 and 2 wear an M and are dimmed
+tap A                           # loop off again
+
+# --- the system sheet: tapes, and the export rows ---
+tap Menu
+row tapes
+wait 4
+shot w4-sheet
+tap A
+wait 6
+shot w4-tapes                   # one tape: its name, its length, when it was saved
+tap Y                           # a copy: the same name with a 2
+wait 6
+shot w4-tapes-two
+
+# --- rename: Select + X brings up the keyboard ---
+down Select
+wait 3
+shot w4-tapes-select            # Select held: rename, and (held) delete
+tap X
+up Select
+wait 6
+shot w4-keyboard
+down B
+wait 160                        # B held: it deletes on and on
+up B
+wait 2
+tap Down
+tap Right
+tap Right
+tap A                           # d
+tap Up
+tap A                           # e
+tap Down
+tap Down
+tap Right
+tap Right
+tap Right
+tap Right
+tap A                           # m
+tap Up
+tap Up
+tap Right
+tap Right
+tap A                           # o
+wait 4
+shot w4-keyboard-typed
+tap R1                          # done
+wait 6
+shot w4-tapes-renamed
+
+# --- delete wants a hold too: Select + B, on a tape that is not the open one ---
+tap Down                        # the copy
+down Select
+down B
+wait 19
+shot w4-tapes-delete
+tap Up                          # changed our mind: moving the highlight calls it off
+up B
+up Select
+wait 4
+tap B                           # back to the system sheet
+wait 4
+
+# --- export: the song as a WAV, with its progress in the status strip ---
+tap Down
+tap Down
+tap Down
+tap Down                        # from "tapes": samples, new tape, save now, export mix
+wait 2
+tap A
+wait 8
+shot w4-export                  # "exporting" and a percentage; nothing is locked
+wait 70
+shot w4-export-done             # "exported demo": the file is in the data folder's exports
+wait 20

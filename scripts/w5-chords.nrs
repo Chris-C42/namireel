@@ -1,0 +1,141 @@
+# NamiReel wave 5 tour: the chord surface (Play and Keep), the perform page, strum and
+# arpeggio, and the progression list. About 25 seconds.
+#   namireel --script scripts/w5-chords.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144. Track 1 is Tide.
+
+wait 20
+slider play
+wait 4
+# --- Select + R1: track 1 plays chords instead of keys ---
+down Select
+tap R1
+up Select
+wait 6
+shot w5-chords-surface          # the diamonds name the key's chords; nothing played yet
+
+tap Down 20                     # C
+down Right                      # F, led from C: C F A, which is F over C
+wait 24
+shot w5-chords-sounding         # the full name with its bass, the notes on the keyboard
+up Right
+wait 8
+
+# --- a bend: the right stick up-right is the ninth, on a D-pad chord ---
+stick R 0.7 0.7
+wait 6
+shot w5-chords-bend-held        # the D-pad's four are named as they would play now
+down Left                       # Dm9
+wait 24
+shot w5-chords-bend
+up Left
+stick R 0 0
+wait 8
+
+# --- extensions: R1 (a seventh) and R2 (a ninth) held, then a face-button chord ---
+down R1
+down R2
+wait 4
+shot w5-chords-ext-held
+down B                          # G9
+wait 24
+shot w5-chords-extensions
+up B
+up R1
+up R2
+wait 8
+
+# --- keep: C, Am, F, G into the progression list ---
+tap Down 12
+down Select
+tap A
+up Select
+tap Y 12
+down Select
+tap A
+up Select
+tap Right 12
+down Select
+tap A
+up Select
+tap B 12
+down Select
+tap A
+up Select
+wait 6
+shot w5-chords-list             # 4 / 4 G, and its neighbour
+down Select
+tap Left
+tap Left
+wait 4
+shot w5-chords-layer            # Select held: the diamonds are the second layer, the band the perform page
+up Select
+wait 4
+
+# --- list mode: any button plays the list in order, from the place shown (2 / 4, Am) ---
+down Select
+tap Up
+up Select
+tap A 16                        # Am
+tap Y 16                        # F
+down X                          # G
+wait 16
+shot w5-chords-list-mode        # 4 / 4 G sounding, next C: every cap names it
+up X
+wait 6
+down Select
+tap Up
+up Select
+wait 4
+
+# --- the perform page: a strum, then the arpeggio row with R2 ---
+down Select
+wait 4
+stick L 1 0                     # blue: strum up
+wait 1
+stick L 0 0
+wait 2
+stick L 0 1                     # green: slower
+wait 24
+stick L 0 0
+wait 4
+shot w5-chords-perform-strum
+up Select
+wait 4
+tap Down 30                     # the strum heard
+wait 10
+down Select
+down R2
+wait 4
+stick L 1 0                     # blue: arpeggio up
+wait 1
+stick L 0 0
+wait 2
+stick R 1 0                     # white: two octaves
+wait 1
+stick R 0 0
+wait 4
+shot w5-chords-perform-arp
+up R2
+up Select
+wait 4
+
+# --- the arpeggio with the tape running ---
+tap Start
+wait 10
+down Right
+wait 90
+shot w5-chords-arp              # the step sounding on the keyboard
+up Right
+tap Start
+wait 10
+
+# --- delete needs the hold: the ring fills by the list ---
+down Select
+wait 2
+down B
+wait 16
+shot w5-chords-delete
+wait 20
+up B
+up Select
+wait 20

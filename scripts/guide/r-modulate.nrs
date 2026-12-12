@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "modulate": Buoy in MOD A of track 1 (Tide), a depth on the cutoff from
+# depth mode (L3), and the cutoff swaying while a recorded chord plays.
+#   wsl-build.sh guide r-modulate
+
+wait 30
+# Set-up (the recipe's introduction says so): a two-bar chord on track 1, recorded live.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+# The loop on in TAPE, back to SOUND, the tape running (set-up)
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3
+tap A
+wait 6
+down Menu
+tap Up
+up Menu
+wait 6
+tap Start
+wait 20
+
+# --- 1. R1 four times: MOD A ---
+tap R1
+tap R1
+tap R1
+tap R1
+wait 12
+shot r-modulate-01-mod-a
+
+# --- 2. Select held, Up once: Buoy ---
+down Select
+tap Up
+wait 30
+shot r-modulate-02-buoy
+up Select
+wait 30
+
+# --- 3. L1 four times: back to ENGINE; L3: depth mode for A ---
+tap L1
+tap L1
+tap L1
+tap L1
+wait 6
+tap L3
+wait 12
+shot r-modulate-03-depth
+
+# --- 4. The left stick up a little: cutoff's depth ---
+stick L 0 1
+wait 18
+stick L 0 0
+wait 12
+shot r-modulate-04-cutoff
+
+# --- 5. L3: done; the cutoff sways ---
+tap L3
+wait 30
+shot r-modulate-05-sway
+wait 20
+shot r-modulate-06-sway
+
+# --- 6. R1 four times: MOD A lists what Buoy moves ---
+tap R1
+tap R1
+tap R1
+tap R1
+wait 20
+shot r-modulate-07-list
+tap Start
+wait 10

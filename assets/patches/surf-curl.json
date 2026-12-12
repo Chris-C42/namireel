@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "surf curl",
+ "tags": ["synth-pop"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.0667, "depth": 0.15, "strike": 0.25, "fade": 0.482, "algorithm": 0.0, "feedback": 0.0, "detune": 0.2, "blend": 0.2, "attack": 0.129, "decay": 0.7039, "sustain": 0.75, "release": 0.5, "mode": 1.0, "glide": 0.4235, "velocity": 0.5, "volume": 0.8333, "touch": 0.5, "taper": 0.4, "swell": 0.0, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.breaker",
+   "params": {"drive": 0.62, "tone": 0.55, "cabinet": 0.25, "mix": 0.9, "kind": 1.0, "tight": 0.3845, "size": 0.5, "bias": 0.25}
+  },
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.4, "depth": 0.35, "colour": 0.25, "mix": 0.3, "kind": 0.0, "spread": 0.7, "sync": 0.0, "stages": 0.4}
+  }
+ ]
+}

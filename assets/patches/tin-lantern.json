@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "tin lantern",
+ "tags": ["chiptune"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.667, "cutoff": 0.95, "resonance": 0.0, "sweep": 0.0, "detune": 0.0, "sub": 0.0, "contour": 0.3, "drive": 0.1, "attack": 0.0, "decay": 0.55, "sustain": 0.8, "release": 0.3, "mode": 0.5, "glide": 0.0, "velocity": 0.2, "volume": 0.8}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.62, "bits": 0.29, "wear": 0.2, "mix": 1.0, "kind": 0.0, "jitter": 0.0, "filter": 1.0, "gate": 0.0}
+  },
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.68, "feedback": 0.25, "age": 0.1, "mix": 0.2, "sync": 0.3333, "spread": 0.3, "lowcut": 0.5, "hold": 0.0}
+  }
+ ]
+}

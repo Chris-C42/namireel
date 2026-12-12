@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "mic-tape": the system sheet's record as row (track sound, then microphone),
+# then F1 in TAPE records the microphone straight onto track 1 as a region, and it is played.
+# A scripted run's microphone hears a soft hum (src/platform/capture_device.h).
+# Every shot is a picture in the guide; every step here is what the guide tells the reader to
+# press. Change one, change the other.
+#   run-one.sh WORK r-mic-tape
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- 1. The sheet's record as row, once to the right: track sound ---
+tap Menu
+wait 8
+row record as
+tap Right
+wait 10
+shot r-mic-tape-01-track-sound
+
+# --- 2. Once more: microphone ---
+tap Right
+wait 10
+shot r-mic-tape-02-microphone
+
+# --- 3. The sheet closed, TAPE, F1: recording the microphone ---
+tap B
+wait 6
+down Menu
+tap Right
+up Menu
+wait 10
+tap F1
+wait 150
+shot r-mic-tape-03-recording
+
+# --- 4. F1 stops recording after two bars, Start stops the tape ---
+wait 138
+tap F1
+wait 12
+tap Start
+wait 12
+shot r-mic-tape-04-take
+
+# --- 5. Back to the start, and play it ---
+tap L3
+wait 4
+tap Start
+wait 150
+shot r-mic-tape-05-playing
+tap Start
+wait 10

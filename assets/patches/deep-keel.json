@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "deep keel",
+ "tags": ["hip-hop"],
+ "octave": -2,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.05, "cutoff": 0.33, "resonance": 0.1, "sweep": 0.15, "detune": 0.0, "sub": 0.4, "contour": 0.5, "drive": 0.3, "attack": 0.2, "decay": 0.72, "sustain": 0.5, "release": 0.45, "mode": 0.5, "glide": 0.45, "velocity": 0.4, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.sluice",
+   "params": {"cutoff": 0.55, "resonance": 0.15, "follow": 0.5, "drive": 0.35, "kind": 0.0, "speed": 0.4, "wobble": 0.0, "mix": 1.0}
+  },
+  {"id": ""}
+ ]
+}

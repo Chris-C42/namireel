@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "overdub": a first take with F1 on a looped two bars (track 1, Tide, on a new
+# tape), then the system sheet's record row set to overdub and a second take that adds notes to
+# the same clip, seen in NOTES.
+# Every shot is a picture in the guide; every step here is what the guide tells the reader to
+# press. Change one, change the other.
+#   run-one.sh WORK r-overdub
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+
+# --- 1. TAPE: the start, the loop on over bars 1 and 2 ---
+down Menu
+tap Right
+up Menu
+wait 10
+tap L3
+tap A
+wait 10
+shot r-overdub-01-loop
+
+# --- 2. The first take: C as bar 1 starts, F as bar 2 starts ---
+slider play
+wait 6
+tap F1
+wait 2
+down Down                               # bar 1: C
+wait 60
+up Down
+wait 82
+down Right                              # bar 2: F
+wait 60
+up Right
+wait 20
+tap F1                                  # recording stops before the loop comes round
+wait 20
+tap Start
+wait 12
+shot r-overdub-02-first
+
+# --- 3. The sheet's record row: overdub ---
+tap Menu
+wait 8
+row record
+tap Right
+wait 10
+shot r-overdub-03-overdub
+
+# --- 4. The second take, from the start: E on the third beat of each bar ---
+tap B
+wait 8
+slider edit
+tap L3
+slider play
+wait 8
+tap F1
+wait 74
+down Up                                 # bar 1, beat 3: E
+wait 50
+shot r-overdub-04-recording
+wait 10
+up Up
+wait 84
+down Up                                 # bar 2, beat 3: E
+wait 60
+up Up
+wait 10
+
+# --- 5. Stopped; NOTES shows one clip with both takes ---
+tap F1
+wait 20
+tap Start
+wait 8
+slider edit
+wait 4
+down Menu
+tap Left
+up Menu
+wait 12
+shot r-overdub-05-notes

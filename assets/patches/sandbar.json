@@ -1,0 +1,14 @@
+{
+ "format": 1,
+ "name": "sandbar",
+ "tags": ["chiptune"],
+ "octave": -1,
+ "instrument": {
+  "id": "nami.arcade",
+  "params": {"wave": 0.5, "arp": 0.0, "slide": 0.5, "raw": 0.8, "sweep": 0.0, "speed": 0.2, "time": 0.4002, "detune": 0.0, "attack": 0.0, "decay": 0.6242, "sustain": 0.85, "release": 0.3368, "mode": 0.5, "glide": 0.3941, "velocity": 0.3, "volume": 0.8889, "vibrato": 0.0, "delay": 0.3, "rate": 0.5543, "frame": 0.0}
+ },
+ "fx": [
+  {"id": ""},
+  {"id": ""}
+ ]
+}

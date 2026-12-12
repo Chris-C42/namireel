@@ -1,0 +1,4 @@
+# Build trees and what the build wrapper and the guide tools make.
+/build/
+/dist/
+__pycache__/

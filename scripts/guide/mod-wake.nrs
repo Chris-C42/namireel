@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's page for Wake (guide/modules.json, "wake"): a modulation source, in MOD A of track 1 (Tide) on a new tape, moving the cutoff.
+# Each shot is one row of one page, with something sounding so the picture moves.
+#   wsl-build.sh guide mod-wake
+
+wait 30
+# Two bars of short chords on track 1, recorded live (F1), then the loop on in TAPE and the
+# tape running, so the picture moves while every page is photographed in EDIT.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+down Down
+down Up
+down B
+wait 16
+up Down
+up Up
+up B
+wait 20
+tap F1
+tap Start
+slider edit
+wait 10
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3                                  # the start of the tape
+tap A                                   # the loop on: bars 1 and 2
+wait 6
+down Menu
+tap Up
+up Menu
+wait 6
+tap Start
+# Tide's ENGINE, AMP, FX 1, FX 2, then MOD A
+tap R1
+tap R1
+tap R1
+tap R1
+wait 10
+# Select held, Up 3 times: Wake in MOD A (the list runs upwards: empty, Buoy, Gull, Wake)
+down Select
+tap Up
+tap Up
+tap Up
+up Select
+wait 60
+# Back to ENGINE. L3 tapped is depth mode for source A: the left stick up a little gives
+# the cutoff (green) a depth.
+tap L1
+tap L1
+tap L1
+tap L1
+wait 8
+tap L3
+wait 6
+stick L 0 1
+wait 18
+stick L 0 0
+wait 24
+shot mod-wake-depth
+tap L3                                  # depth mode off
+wait 6
+tap R1
+tap R1
+tap R1
+tap R1
+# WAKE, the main row
+wait 24
+shot mod-wake-wake-1
+tap R2                                  # the second row
+wait 24
+shot mod-wake-wake-2
+tap Start
+wait 10

@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "mic-sample": Drift on track 1, its sample cell past the last sample to the
+# record row, a take from the microphone, kept under the name offered, and played on the keys.
+# A scripted run's microphone hears a soft hum (src/platform/capture_device.h).
+# Every shot is a picture in the guide; every step here is what the guide tells the reader to
+# press. Change one, change the other.
+#   run-one.sh WORK r-mic-sample
+
+wait 30
+
+# --- 1. Drift on track 1: Select held, Up twice (the list runs upwards from Tide) ---
+down Select
+tap Up
+tap Up
+wait 30
+up Select
+wait 12
+shot r-mic-sample-01-drift
+
+# --- 2. The sample cell (blue, the last touched on a new page), ten a press: the record row ---
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+wait 10
+shot r-mic-sample-02-record
+
+# --- 3. A: the record panel, listening ---
+tap A
+wait 40
+shot r-mic-sample-03-panel
+
+# --- 4. A records, A stops: the take ---
+tap A
+wait 150
+tap A
+wait 20
+shot r-mic-sample-04-take
+
+# --- 5. R1: keep it; the keyboard offers a name ---
+tap R1
+wait 12
+shot r-mic-sample-05-name
+
+# --- 6. R1 again: kept, on Drift ---
+tap R1
+wait 20
+shot r-mic-sample-06-kept
+
+# --- 7. PLAY: the keys play it ---
+slider play
+wait 6
+down Down
+wait 30
+shot r-mic-sample-07-play
+up Down
+wait 30

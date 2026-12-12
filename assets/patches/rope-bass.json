@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "rope bass",
+ "tags": ["boom-bap", "hip-hop"],
+ "octave": -2,
+ "instrument": {
+  "id": "nami.halyard",
+  "params": {"pluck": 0.4, "ring": 0.62, "tone": 0.3, "body": 0.75, "strings": 0.0, "stretch": 0.05, "mute": 0.55, "drive": 0.25, "attack": 0.0, "decay": 0.75, "sustain": 0.9, "release": 0.35, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 1.0}
+ },
+ "fx": [
+  {
+   "id": "nami.sluice",
+   "params": {"cutoff": 0.58, "resonance": 0.2, "follow": 0.5, "drive": 0.45, "kind": 0.0, "speed": 0.4, "wobble": 0.0, "mix": 1.0}
+  },
+  {"id": ""}
+ ]
+}

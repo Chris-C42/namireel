@@ -1,0 +1,70 @@
+{
+  "_about": [
+    "The TrimUI Brick Pro as the guide draws it: one file for the shapes and for every control's place and name.",
+    "The guide's generator (guide/brick.py) draws every Brick from it, and the in-app controls card is meant to read it too.",
+    "Units are millimetres. Front view: x from the body's left edge, y down from its top edge, as the player sees it.",
+    "Measured on 2026-12-11 from the owner's own photo of the front, rectified with the screen's 4:3 picture, and checked against",
+    "review photos of the side, the back, and the shoulders. The body's size is the maker's (86.6 x 129.9 mm).",
+    "Shapes are the device's; the maker's wordmark and logo are left out on purpose."
+  ],
+  "version": 1,
+  "body": {"w": 86.6, "h": 129.9, "r_top": 2.5, "r_bottom": 5.0},
+  "glass": {"x": 1.5, "y": 1.0, "w": 83.6, "h": 65.4, "r": 1.5},
+  "screen": {"x": 3.8, "y": 3.6, "w": 79.0, "h": 59.3, "pixels": [1024, 768]},
+  "badge": {"x": 3.2, "y": 70.6, "w": 6.7, "h": 2.5, "r": 0.8},
+  "grilles": [
+    {"cx": 14.7, "cy": 122.3, "rows": [6, 7], "pitch": 1.45, "row_gap": 1.2, "dot_r": 0.38},
+    {"cx": 71.9, "cy": 122.3, "rows": [6, 7], "pitch": 1.45, "row_gap": 1.2, "dot_r": 0.38}
+  ],
+  "dpad": {"cx": 17.15, "cy": 81.65, "span": 20.7, "arm": 7.7, "r": 1.3},
+  "shoulder_view": {
+    "_about": "Seen from above the top edge, the player's front at the bottom of the drawing: left is the player's left. The thin part behind the screen is in front; the four shoulder buttons sit on the step behind it, where the body thickens, about level with the bottom of the screen.",
+    "w": 86.6, "front_depth": 12.0, "depth": 24.8
+  },
+  "controls": [
+    {"id": "up",     "name": "Up",     "group": "D-pad", "script": "Up",    "view": "front", "shape": "dpad-arm", "dir": "up", "callout": {"side": "left"}},
+    {"id": "down",   "name": "Down",   "group": "D-pad", "script": "Down",  "view": "front", "shape": "dpad-arm", "dir": "down", "callout": {"side": "left"}},
+    {"id": "left",   "name": "Left",   "group": "D-pad", "script": "Left",  "view": "front", "shape": "dpad-arm", "dir": "left", "callout": {"side": "left"}},
+    {"id": "right",  "name": "Right",  "group": "D-pad", "script": "Right", "view": "front", "shape": "dpad-arm", "dir": "right", "callout": {"side": "left", "via": [[26.4, 95.0]]}},
+
+    {"id": "x", "name": "X", "group": "face", "script": "X", "view": "front", "shape": "circle", "cx": 69.45, "cy": 74.05, "r": 3.55, "mark": "X", "colour": "green", "callout": {"side": "right"}},
+    {"id": "y", "name": "Y", "group": "face", "script": "Y", "view": "front", "shape": "circle", "cx": 61.85, "cy": 81.65, "r": 3.55, "mark": "Y", "colour": "blue", "callout": {"side": "right", "via": [[61.85, 95.3]]}},
+    {"id": "a", "name": "A", "group": "face", "script": "A", "view": "front", "shape": "circle", "cx": 77.05, "cy": 81.65, "r": 3.55, "mark": "A", "colour": "orange", "callout": {"side": "right"}},
+    {"id": "b", "name": "B", "group": "face", "script": "B", "view": "front", "shape": "circle", "cx": 69.45, "cy": 89.25, "r": 3.55, "mark": "B", "colour": "white", "callout": {"side": "right"}},
+
+    {"id": "f1", "name": "F1", "group": "system", "script": "F1", "view": "front", "shape": "pill", "cx": 37.1, "cy": 73.45, "w": 7.4, "h": 2.0, "mark": "none",
+     "look": "the left of the two grey bars under the screen", "callout": {"side": "left", "via": [[37.1, 68.6]]}},
+    {"id": "f2", "name": "F2", "group": "system", "script": "F2", "view": "front", "shape": "pill", "cx": 49.5, "cy": 73.45, "w": 7.4, "h": 2.0, "mark": "none",
+     "look": "the right of the two grey bars under the screen", "callout": {"side": "right", "via": [[49.5, 68.6]]}},
+
+    {"id": "ls", "name": "left stick",  "group": "stick", "view": "front", "shape": "stick", "cx": 24.9, "cy": 105.65, "r": 7.7, "cap_r": 6.0,
+     "axes": {"x": "blue", "y": "green"}, "callout": {"side": "left"}},
+    {"id": "rs", "name": "right stick", "group": "stick", "view": "front", "shape": "stick", "cx": 61.7, "cy": 105.65, "r": 7.7, "cap_r": 6.0,
+     "axes": {"x": "white", "y": "orange"}, "callout": {"side": "right"}},
+    {"id": "l3", "name": "L3", "group": "stick", "script": "L3", "view": "front", "shape": "stick-press", "of": "ls", "look": "press the left stick in"},
+    {"id": "r3", "name": "R3", "group": "stick", "script": "R3", "view": "front", "shape": "stick-press", "of": "rs", "look": "press the right stick in"},
+
+    {"id": "menu",   "name": "Menu",   "group": "system", "script": "Menu",   "view": "front", "shape": "circle", "cx": 33.2, "cy": 122.7, "r": 2.4, "mark": "dots",
+     "look": "the left of the three small round buttons at the bottom (the one with the maker's logo)", "callout": {"side": "left", "via": [[33.2, 127.4]]}},
+    {"id": "select", "name": "Select", "group": "system", "script": "Select", "view": "front", "shape": "circle", "cx": 43.3, "cy": 122.7, "r": 2.4, "mark": "square",
+     "look": "the middle one, with a square", "callout": {"side": "bottom"}},
+    {"id": "start",  "name": "Start",  "group": "system", "script": "Start",  "view": "front", "shape": "circle", "cx": 53.4, "cy": 122.7, "r": 2.4, "mark": "triangle",
+     "look": "the right one, with a triangle", "callout": {"side": "right", "via": [[53.4, 127.4]]}},
+
+    {"id": "slider", "name": "slider", "group": "side", "view": "side-right", "shape": "slider", "cy": 23.0, "len": 10.0, "out": 1.3,
+     "look": "the small switch on the right edge, above the power button: up is PLAY, down is EDIT", "callout": {"side": "right"}},
+    {"id": "power",  "name": "power",  "group": "side", "view": "side-right", "shape": "side-key", "cy": 39.6, "len": 6.0, "out": 1.0, "unused": true,
+     "look": "the round key on the right edge with a light behind it; the app does not use it", "callout": {"side": "right"}},
+
+    {"id": "l1", "name": "L1", "group": "shoulder", "script": "L1", "view": "shoulders", "shape": "shoulder", "x": 0.5,  "w": 18.3, "mark": "L1"},
+    {"id": "l2", "name": "L2", "group": "shoulder", "script": "L2", "view": "shoulders", "shape": "shoulder", "x": 19.2, "w": 11.9, "mark": "L2"},
+    {"id": "usb2", "name": "USB-C", "group": "port", "view": "shoulders", "shape": "port-block", "x": 31.4, "w": 23.8, "unused": true},
+    {"id": "r2", "name": "R2", "group": "shoulder", "script": "R2", "view": "shoulders", "shape": "shoulder", "x": 55.5, "w": 11.9, "mark": "R2"},
+    {"id": "r1", "name": "R1", "group": "shoulder", "script": "R1", "view": "shoulders", "shape": "shoulder", "x": 67.8, "w": 18.3, "mark": "R1"}
+  ],
+  "colours": {
+    "_about": "The app's four control colours (src/ui/theme.h), and its screen tones.",
+    "blue": "#5B8CFF", "green": "#2EE6A6", "white": "#F2EFE6", "orange": "#FF7A3D",
+    "screen_bg": "#0B0B0E", "screen_body": "#34324A", "screen_line": "#B9B4D0"
+  }
+}
