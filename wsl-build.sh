@@ -26,6 +26,11 @@
 #                      exports in dist/guide/tapes/SCRIPT/. NR_GUIDE_URL=https://... sets the
 #                      guide's own address
 #   guide-site         only rebuild the site from the last guide run's pictures
+#   demo-tapes         make the demo tapes again (tools/make_demo_tapes.cpp) into
+#                      packaging/demo-tapes/, then check them as the "demo_tapes" test does
+#   demo-tapes-show    open each demo tape in the app headless (scripts/demo/*.nrs): pictures
+#                      of its rooms and its "export mix" into dist/demo-tapes/ (shots/, wavs/);
+#                      fails if the app's save of a tape differs from the file it opened
 #   shots-check        run the test card's scripts three times: twice the same way and once
 #                      with --force-fbo. Fails unless the rerun is identical and the
 #                      off-screen pictures match to within rounding
@@ -231,6 +236,49 @@ guide|guide-site)
     done
     echo "the guide: $here/dist/guide/site/index.html"
     ;;
+demo-tapes)
+    configure_linux
+    cmake --build "$work/build/linux" --target nr_make_demo_tapes
+    "$work/build/linux/bin/nr_make_demo_tapes" "$src/assets" "$here/packaging/demo-tapes"
+    "$work/build/linux/bin/nr_make_demo_tapes" "$src/assets" --check "$here/packaging/demo-tapes"
+    ;;
+demo-tapes-show)
+    configure_linux
+    cmake --build "$work/build/linux" --target namireel
+    dwork=$work/demo-show
+    rm -rf "$dwork"
+    mkdir -p "$dwork/shots" "$dwork/wavs"
+    status=0
+    for dt in "$src"/packaging/demo-tapes/*/; do
+        dn=$(basename "$dt")
+        ds=$(echo "$dn" | tr ' ' '-')
+        for script in "$src"/scripts/demo/*.nrs; do
+            sn=$(basename "$script" .nrs)
+            echo "== $dn: $sn"
+            # A data folder of its own holding only this tape, opened at start.
+            ddata=$dwork/data/$ds-$sn
+            mkdir -p "$ddata/tapes" "$dwork/shots/$ds"
+            cp -r "$dt" "$ddata/tapes/$dn"
+            LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe SDL_VIDEODRIVER=x11 \
+                xvfb-run -a -s "-screen 0 1280x1024x24" \
+                "$work/build/linux/bin/namireel" --script "$script" --shots "$dwork/shots/$ds" \
+                --wav "$dwork/shots/$ds/$sn-heard.wav" --data "$ddata" --project "$ddata/tapes/$dn"
+            [ -f "$ddata/exports/$dn.wav" ] && cp "$ddata/exports/$dn.wav" "$dwork/wavs/"
+            # Opening and looking round must leave the tape as it was (a focus change is allowed).
+            if ! sed 's/"focusTrack": [0-9]*/"focusTrack": 0/' "$ddata/tapes/$dn/project.json" |
+                cmp -s - "$dt/project.json"; then
+                echo "DIFFERENT after the app saved it: $dn ($sn)"
+                status=1
+            fi
+        done
+    done
+    mkdir -p "$here/dist"
+    rm -rf "$here/dist/demo-tapes"
+    cp -r "$dwork" "$here/dist/demo-tapes"
+    rm -rf "$here/dist/demo-tapes/data"
+    echo "the demo tapes' pictures and exports: $here/dist/demo-tapes"
+    exit $status
+    ;;
 shots-check)
     configure_linux
     cmake --build "$work/build/linux" --target namireel_testcard
@@ -336,7 +384,7 @@ sh /src/packaging/check-device-binary.sh /build/stripped/*
     ;;
 *)
     echo "unknown command: $cmd" >&2
-    sed -n '2,37p' "$0" >&2
+    sed -n '2,42p' "$0" >&2
     exit 2
     ;;
 esac

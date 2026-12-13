@@ -59,6 +59,11 @@ Every new tape runs at 100 beats a minute. Lo-fi likes to stroll, so take it dow
   press menu
   do Tap [Menu]. The system sheet opens, with **tempo** picked.
   why Menu tapped is the sheet. Menu held is the way round the rooms.
+
+- shot quickstart-03-crate-dust
+  press down:x6
+  check track 1 patch crate dust
+  do Press [Down] until **crate dust** is highlighted.
 ```
 
 - `== id | title | task`: the id is the anchor (`quickstart.html#tempo`); the task is one of play, record, beats, sounds, tape, finish (the Recipes page sorts by it). The lines after it, up to the first step, are the introduction.
@@ -66,9 +71,12 @@ Every new tape runs at 100 beats a minute. Lo-fi likes to stroll, so take it dow
 - `press`: what to light on the drawing, by `brick.json` id: `a`, `menu`, `l1`, `up`, `select:held` (a layer held while the rest is pressed), `b:hold` (a hold of half a second), `r1:x6` (six presses), `y=blue` (lit in a control colour), `ls:up` and `rs:left` (a stick pushed: the arrow takes the axis's colour), `slider:play`. Controls are lit in ink unless the step is about a colour, so that blue, green, white, and orange keep meaning the four cells.
 - `gesture`: a small loop where a still is not enough: `flick`, `slider`, `menu-dir` (holds always animate their ring).
 - `do`: one instruction. `why`: one sentence, said by the gull.
+- `check`: what the tape the recipe's script left at its end must hold, so the step's words and the script's presses cannot drift apart (below). One per line, as many as needed: `check track 1 patch crate dust` (the track's sound came from that patch, or was renamed to it), `check track 2 instrument Flotsam` (also `fx1`, `fx2`, `mod-a`, `mod-b`; modules by their names in `modules.json`), `check track 1 sample recorded` (Drift's sample, or a kit's pad 1: a name, or `recorded` for one the run itself recorded), `check machine Worn`.
 - In `do`, `why`, and introductions: `[A]`, `[Menu]`, `[L1]`, `[Up]` ... become key chips (Menu, Select, Start, F1, and F2 always with their shapes, since the Brick prints no words on them); `**bold**`; `{blue:position}` a colour chip.
 
 **Every step must be true of the app.** Add the step to the recipe's script too: press exactly what the step says, then `shot NAME`. Run `wsl-build.sh guide SCRIPT`, look at the pictures, and fix the words or the script until they agree. To pick a system sheet row, scripts use `row LABEL` (`row export mix`), never a count of Down presses: rows are added as the app grows.
+
+**Name what to stop at; never count presses to it.** A patch, sample, module, page, or list entry is reached "until" it shows: "press [Down] until **crate dust** is highlighted", "hold [Select] and press [Up] until the list reaches **Drift**", "press [R1] until it stops at the last page". Lists grow (wave 9's storm bass moved crate dust one place down, and the printed card cannot be corrected), so the words give a count only where nothing can move (steps of a pattern, bars, a value's own numbers). The script still presses a fixed number of times, so give the step a `check` naming what it reached: when the list moves, the build stops with the step's words and what the tape holds instead, and the script's count is what to fix. The build also checks that each module page's script (`mod-ID.nrs`) left that module on track 1 or as the tape's machine. The tapes are read from each run's data folder (`--data`; by default `data` beside `--shots`, where `wsl-build.sh guide` keeps them).
 
 A new recipe in `quickstart.txt` or `recipes.txt` needs nothing else (a recipe in `recipes.txt` gets its own page and a card on the Recipes page, under its task). A new recipe file needs a page for it in `build.py` (see `quickstart_page`, `recipe_page`).
 
@@ -87,7 +95,7 @@ The pictures come from `scripts/guide/mod-ID.nrs`, one shot per row: `mod-ID-PAG
 **A new effect** needs exactly two things:
 
 1. An entry in `modules.json`, among the effects (copy Cove's, at `"id": "cove"`): its `id`, `module` (as registered), `name`, `group: "effect"`, `kind: "effect"`, `short`, `blurb`, `about`, `picture`, `gull`, and its `pages` (the page name as in the code's `PageInfo`, row 1 and row 2, each colour's `name`, `values`, `does`, `picture`).
-2. A script, `scripts/guide/mod-ID.nrs`: copy `mod-barnacle.nrs`, change the comments and the shot names to the new id and page name, and set the number of `tap Up` presses with Select held that brings it into FX 1 from Cove (a new tape's FX 1 holds Cove; the list runs empty, Cove, Grotto, Sluice, Swell, Barnacle, and an effect registered after Barnacle is one Up further each). Run `wsl-build.sh guide mod-ID`, and look at both pictures: the caption at the top left must name the new effect.
+2. A script, `scripts/guide/mod-ID.nrs`: copy `mod-barnacle.nrs`, change the comments and the shot names to the new id and page name, and set the number of `tap Up` presses with Select held that brings it into FX 1 from Cove (a new tape's FX 1 holds Cove; the list runs empty, Cove, Grotto, Sluice, Swell, Barnacle, and an effect registered after Barnacle is one Up further each). Run `wsl-build.sh guide mod-ID`, and look at both pictures: the caption at the top left must name the new effect. (The build stops if the run's tape does not hold it.)
 
 Instruments, sources, and machines work the same way (copy a script of the same kind: `mod-arcade.nrs`, `mod-buoy.nrs`, `mod-disc.nrs`).
 

@@ -7,6 +7,8 @@
 --shots   the PNG screenshots the guide scripts took (scripts/guide/*.nrs; wsl-build.sh guide)
 --out     where the site goes (dist/guide/site)
 --url     the guide's own address, for the card and the footer (the QR code slot); optional
+--data    the scripts' data folders, whose tapes the steps' `check` lines are checked against
+          (default: data beside --shots, as wsl-build.sh guide leaves them)
 
 Standard library only. Screenshots are made smaller with ImageMagick's `convert` when it is
 there (the trimui-dev distro has it); without it they are copied as they are.
@@ -105,15 +107,17 @@ def inline(text):
     """Running text: **bold**, [Key] chips, {colour:words} colour chips. Everything else escaped."""
     out = []
     pos = 0
-    pattern = re.compile(r"\*\*(.+?)\*\*|\[([A-Za-z0-9 ]{1,8})\]|\{(blue|green|white|orange):([^}]+)\}")
+    # A chip keeps the punctuation after it on its line ("[R1]:" never leaves the colon alone).
+    pattern = re.compile(r"\*\*(.+?)\*\*|\[([A-Za-z0-9 ]{1,8})\]([.,:;)]?)|\{(blue|green|white|orange):([^}]+)\}")
     for m in pattern.finditer(text):
         out.append(esc(text[pos:m.start()]))
         if m.group(1) is not None:
             out.append("<strong>%s</strong>" % esc(m.group(1)))
         elif m.group(2) is not None:
-            out.append(key_chip(m.group(2)))
+            chip = key_chip(m.group(2))
+            out.append('<span class="nb">%s%s</span>' % (chip, esc(m.group(3))) if m.group(3) else chip)
         else:
-            out.append('<span class="cchip c-%s">%s</span>' % (m.group(3), esc(m.group(4))))
+            out.append('<span class="cchip c-%s">%s</span>' % (m.group(4), esc(m.group(5))))
         pos = m.end()
     out.append(esc(text[pos:]))
     return "".join(out)
@@ -159,12 +163,14 @@ def parse_content(path):
             recipe["after"].append(raw[2:].strip())
             continue
         if raw.startswith("- "):
-            step = {"shot": "", "press": "", "gesture": "", "do": "", "why": ""}
+            step = {"shot": "", "press": "", "gesture": "", "do": "", "why": "", "check": []}
             recipe["steps"].append(step)
             raw = "  " + raw[2:]
         if raw.startswith("  ") and step is not None:
             key, _, value = raw.strip().partition(" ")
-            if key in step:
+            if key == "check":
+                step["check"].append(value.strip())
+            elif key in step:
                 step[key] = (step[key] + " " + value).strip() if step[key] and key in ("do", "why") else value
             else:
                 raise SystemExit("%s: unknown step field %r" % (path, key))
@@ -245,6 +251,98 @@ def shoulder_counts(counts):
         out.append('<text x="%s" y="%s" font-size="2.8" font-weight="600" text-anchor="middle" fill="%s">&#215;%d</text>' % (
             brick.fmt(x), brick.fmt(top + v["depth"] - v["front_depth"] - 1.4), brick.INK, n))
     return "".join(out)
+
+
+# ---------------------------------------------------------------------------------------
+# Checks: each run ended where the words say
+# ---------------------------------------------------------------------------------------
+# The words name what to stop at ("press Down until crate dust is highlighted"); the script
+# presses a fixed number of times. A step's `check` line says what the tape the script's run
+# left must hold, so a patch, sample, or module added earlier in a list stops the build instead of
+# quietly loading something else (guide/README.md, "A recipe"). Each module page's script is
+# checked the same way: the tape it left must hold that module.
+
+def load_tape(data, script):
+    """The tape a guide script's run left open, and that run's data folder."""
+    folder = os.path.join(data, script)
+    try:
+        with open(os.path.join(folder, "state.json"), encoding="utf-8") as f:
+            name = json.load(f)["lastTape"]
+        with open(os.path.join(folder, "tapes", name, "project.json"), encoding="utf-8") as f:
+            return json.load(f), folder
+    except (OSError, KeyError, ValueError) as e:
+        raise SystemExit("guide: no tape left by the run of %s in %s (%s); run wsl-build.sh guide %s" % (script, data, e, script))
+
+
+def sound_slots(sound):
+    fx = (sound.get("fx") or []) + [{}, {}]
+    return {"instrument": sound.get("instrument") or {}, "fx1": fx[0] or {}, "fx2": fx[1] or {},
+            "mod-a": sound.get("mod") or {}, "mod-b": sound.get("modB") or {}}
+
+
+def check_step(spec, project, folder, module_ids):
+    """One check line against a tape: None if it holds, else what is wrong.
+
+    track N patch NAME          the track's sound came from the patch NAME (or was renamed to it)
+    track N SLOT MODULE         SLOT is instrument, fx1, fx2, mod-a, or mod-b; MODULE as the guide names it
+    track N sample NAME         Drift's sample, or a kit's pad 1; "recorded": one this run recorded
+    machine MODULE              the tape's machine
+    """
+    w = spec.split()
+    if len(w) >= 2 and w[0] == "machine":
+        want = " ".join(w[1:])
+        got = project["arrangement"].get("machine", "")
+        return None if module_ids.get(want.lower()) == got else "the machine is %r, not %s" % (got, want)
+    if len(w) < 4 or w[0] != "track" or not w[1].isdigit() or not 1 <= int(w[1]) <= len(project["sounds"]):
+        raise SystemExit("guide: cannot read the check %r" % spec)
+    n, what, want = int(w[1]), w[2], " ".join(w[3:])
+    sound = project["sounds"][n - 1]
+    if what == "patch":
+        got = sound.get("name", "")
+        return None if got == want else "track %d's sound is %r, not %r" % (n, got, want)
+    if what in ("instrument", "fx1", "fx2", "mod-a", "mod-b"):
+        if want.lower() not in module_ids:
+            raise SystemExit("guide: no module named %r (check %r)" % (want, spec))
+        got = sound_slots(sound)[what].get("id", "")
+        return None if got == module_ids[want.lower()] else "track %d's %s is %r, not %s" % (n, what, got, want)
+    if what == "sample":
+        ins = sound.get("instrument") or {}
+        kit = ins.get("kit")
+        got = kit["pads"][0].get("sample", "") if kit else ins.get("sample", "")
+        if want == "recorded":
+            ok = bool(got) and os.path.isfile(os.path.join(folder, "samples", got + ".wav"))
+            return None if ok else "track %d's sample is %r, not one the run recorded" % (n, got)
+        return None if got == want else "track %d's sample is %r, not %r" % (n, got, want)
+    raise SystemExit("guide: cannot read the check %r" % spec)
+
+
+def check_runs(pages, mdoc, data):
+    """Every step's checks and every module page's tape; the build stops on any failure."""
+    module_ids = {}
+    for m in mdoc["modules"]:
+        module_ids[m["name"].lower()] = m["module"]
+        module_ids[m["module"]] = m["module"]
+    failures, count = [], 0
+    for page in pages:
+        for r in page["recipes"]:
+            for st in r["steps"]:
+                if not st["check"]:
+                    continue
+                script = re.match(r"(.+?)-\d\d", st["shot"]).group(1)
+                project, folder = load_tape(data, script)
+                for spec in st["check"]:
+                    count += 1
+                    bad = check_step(spec, project, folder, module_ids)
+                    if bad:
+                        failures.append("%s, %s (%s): %s, but the step says: %s" % (page["id"], r["id"], st["shot"], bad, plain(st["do"])))
+    for m in mdoc["modules"]:
+        project, _ = load_tape(data, "mod-" + m["id"])
+        held = {v.get("id") for v in sound_slots(project["sounds"][0]).values()} | {project["arrangement"].get("machine")}
+        count += 1
+        if m["module"] not in held:
+            failures.append("sounds/%s.html: the run of mod-%s left no %s on track 1 or as the machine (it has %s)" % (
+                m["id"], m["id"], m["module"], ", ".join(sorted(i for i in held if i))))
+    return failures, count
 
 
 # ---------------------------------------------------------------------------------------
@@ -404,11 +502,14 @@ def quickstart_page(page, images, url, index):
 </div>
 <nav class="toc" aria-label="The recipes"><ol>%(toc)s</ol></nav>
 <p class="hint-line">Every picture is the real screen after that step. Tap one to see it large.</p>
+<p class="hint-line">%(fresh)s <a href="index.html#tapes">About the demo tapes</a></p>
 <div class="recipes-wrap">
   <div class="stage" aria-hidden="true"><div class="stage-fig"></div><p class="stage-cap"></p></div>
   <div class="recipes">%(recipes)s</div>
 </div>
-""" % {"lede": inline(page["lede"]), "toc": toc, "recipes": recipes, "gull": gull.gull_svg("point", cls="head-gull")}
+""" % {"lede": inline(page["lede"]), "toc": toc, "recipes": recipes, "gull": gull.gull_svg("point", cls="head-gull"),
+       "fresh": inline("Start on a new, empty tape: NamiReel opens one the first time it starts. Been listening to a demo tape? "
+                       "Tap [Menu], go down to **tapes**, press [A], then [X].")}
     return page_html("Quick start: Low Tide - NamiReel guide", body, rel, "quickstart", url, "page-steps",
                      "Make a small lo-fi song on NamiReel, step by step.")
 
@@ -655,7 +756,7 @@ def map_layer_html(m, layer, images, rel, index, page_url):
         rows.append('<tr class="%s"><th>%s%s%s</th><td><strong>%s</strong> %s</td></tr>' % (
             "ess" if e.get("essential") else "", combo, control_chip(e["control"]), how_html, esc(e["label"]), inline(e["text"])))
         index.append({"t": "%s: %s" % (m["name"], e["label"]), "u": "%s#%s" % (page_url, lid),
-                      "k": "%s %s %s %s" % (layer["title"], control_name(e["control"]), e["label"], plain(e["text"])), "g": "Map"})
+                      "k": "%s %s %s %s" % (plain(layer["title"]), control_name(e["control"]), e["label"], plain(e["text"])), "g": "Map"})
     fig = map_figure(layer, images, rel, "%s, %s" % (m["name"], layer["title"]))
     note = '<p class="layer-note">%s</p>' % inline(layer["note"]) if layer.get("note") else ""
     return """<section class="layer" id="%(lid)s">
@@ -938,7 +1039,7 @@ def sounds_index_page(doc, images, url):
 # Home, Meet the Brick, How do I, search
 # ---------------------------------------------------------------------------------------
 
-def home_page(qs, url):
+def home_page(qs, images, url, index):
     rel = ""
     fig = brick.brick_svg(SPEC, screen=("img/s/quickstart-12-end.webp", "img/full/quickstart-12-end.webp"),
                           slider="edit", title="The Brick Pro with NamiReel", cls="brick brick-home")
@@ -954,6 +1055,26 @@ def home_page(qs, url):
     ]
     cards = "".join('<a class="card" href="%s"><span class="cn">%d</span><h2>%s</h2><p>%s</p></a>' % (h, i, esc(t), esc(d))
                     for i, (h, t, d) in enumerate(chapters, 1))
+    # The demo tapes that come on a Brick given with NamiReel on it (a download has none). Words
+    # only: the tapes themselves are not in the guide's runs, so the picture is the browser's.
+    gift_steps = [
+        "Tap [Menu], go down to **tapes**, and press [A]: the tape browser.",
+        "Highlight **driftwood radio** or **pier arcade** with [Up] and [Down], and press [A] to open it.",
+        "Press [Start] to hear it ([L3] in **TAPE** goes back to the start). Look round: hold [Menu] and press a direction "
+        "for each room; [Menu] + [L1] or [R1] steps through the tracks.",
+        "Ready for the quick start? A new tape: [Menu], **tapes**, [A], then [X]. A new, empty tape opens.",
+    ]
+    browser = images.get("r-tapes-01-browser", rel)
+    browser_fig = ('<figure class="gift-fig"><a class="shot" href="%s"><img src="%s" width="560" height="420" alt="The tape browser" loading="lazy"></a>'
+                   '<figcaption>The tape browser, here with a test run\'s tapes.</figcaption></figure>' % (esc(browser[1]), esc(browser[0]))) if browser else ""
+    gift = """<section class="after gift" id="tapes">
+  <h2>Did your Brick come with tapes?</h2>
+  <p>A Brick that came with NamiReel on it may have brought two demo tapes as well: <strong>driftwood radio</strong>, a lo-fi tune, and <strong>pier arcade</strong>, a chip tune. NamiReel opens a new, empty tape the first time it starts; the demo tapes wait in the tape browser.</p>
+  <div class="gift-body"><ol>%s</ol>%s</div>
+  <p class="why">%s<span>The tape saves itself as you go, changes and all. To take a demo apart and keep the original, copy it first: %s in the tape browser.</span></p>
+</section>""" % ("".join("<li>%s</li>" % inline(s) for s in gift_steps), browser_fig, gull.gull_svg("stand", cls="why-gull"), key_chip("Y"))
+    index.append({"t": "Demo tapes that came with your Brick", "u": "index.html#tapes",
+                  "k": "demo tapes driftwood radio pier arcade open listen tape browser new tape copy " + " ".join(plain(s) for s in gift_steps), "g": "Start"})
     body = """
 <section class="hero">
   <div class="hero-text">
@@ -965,8 +1086,10 @@ def home_page(qs, url):
   </div>
   <figure class="hero-fig">%(fig)s%(perched)s</figure>
 </section>
+%(gift)s
 <div class="cards chapters">%(cards)s</div>
-""" % {"fig": fig, "cards": cards, "gull": gull.gull_svg("stand", cls="why-gull"), "perched": gull.gull_svg("stand", cls="perched")}
+""" % {"fig": fig, "cards": cards, "gull": gull.gull_svg("stand", cls="why-gull"), "perched": gull.gull_svg("stand", cls="perched"),
+       "gift": gift}
     return page_html("NamiReel guide", body, rel, "home", url, "page-home", "How to use NamiReel, the tape studio for the TrimUI Brick Pro.")
 
 
@@ -1083,19 +1206,27 @@ def search_page(url):
 def card_page(qs, maps, images, url):
     """Two Letter pages: the control map, and the quick-start song. Rendered to PDF by render.sh."""
     rel = "../"
+    # The drawing prints at about 0.9 of these millimetres (card.css fits it to 6.6 in high), so the
+    # labels come out near 8 pt and their second lines near 6.6 pt, darkened in card.css so a
+    # black-and-white printer keeps them. The four colours are swatches as well as words, for the
+    # same printer.
     labels = {
-        "f1": ("F1", "record"), "f2": ("F2", "undo   Select+F2: redo"), "menu": ("Menu", "tap: sheet  hold+D-pad: rooms"),
+        "f1": ("F1", "record"), "f2": ("F2", "undo · Select+F2: redo"), "menu": ("Menu", "tap: sheet · hold: rooms"),
         "select": ("Select", "shift"), "start": ("Start", "play / stop"),
-        "slider": ("slider", "up PLAY, down EDIT"), "ls": ("left stick", "↔ blue  ↕ green"),
-        "rs": ("right stick", "↔ white  ↕ orange"),
-        "up": ("D-pad", "move, or play"), "x": ("X", "green's button"), "y": ("Y", "blue's button"),
-        "a": ("A", "orange's button"), "b": ("B", "white's button"),
+        "slider": ("slider", "up PLAY, down EDIT"),
+        "ls": [(None, "left stick"), ("blue", "↔ blue"), ("green", "↕ green")],
+        "rs": [(None, "right stick"), ("white", "↔ white"), ("orange", "↕ orange")],
+        "up": ("D-pad", "move, or play"), "x": [(None, "X"), ("green", "green's button")], "y": [(None, "Y"), ("blue", "blue's button")],
+        "a": [(None, "A"), ("orange", "orange's button")], "b": [(None, "B"), ("white", "white's button")],
     }
-    layer = brick.label_layer(SPEC, labels, left_x=-5.0, font=2.9, min_gap=4.9, sub_font=2.25)
+    layer = brick.label_layer(SPEC, labels, left_x=-5.0, font=3.1, min_gap=4.9, sub_font=2.6)
     top = -(SPEC["shoulder_view"]["depth"] + 7.0)
-    sh = brick.shoulder_labels(SPEC, {"l1": ("L1", "page / octave"), "l2": ("L2", "borrow PLAY"), "r2": ("R2", "row 2"),
-                                      "r1": ("R1", "page / octave")}, top - 3.0, font=2.7)
-    fig = brick.brick_svg(SPEC, screen=images.get("quickstart-07-fmaj7", rel), slider="edit", shoulders=True,
+    sh = brick.shoulder_labels(SPEC, {"l1": ("L1", "page / bar / octave"), "l2": ("L2", "hold: borrow PLAY"), "r2": ("R2", "row 2"),
+                                      "r1": ("R1", "page / bar / octave")}, top - 3.0, font=3.0)
+    # Paper has no links, so the screen is the picture alone. With the link to the full-size
+    # picture, the PDF also carried the address of the file it was printed from.
+    shot = images.get("quickstart-07-fmaj7", rel)
+    fig = brick.brick_svg(SPEC, screen=shot[0] if shot else None, slider="edit", shoulders=True,
                           margin=(38, 44, 15, 11), label_layer=layer, extra=sh, title="The Brick Pro's controls", cls="brick")
     rooms_fig = ('<div class="compass"><span class="c-n">&#8593; SOUND</span><span class="c-w">NOTES &#8592;</span>'
                  '<span class="c-m">hold %s<br>+ D-pad</span><span class="c-e">&#8594; TAPE</span><span class="c-s">&#8595; MIX</span></div>' % key_chip("Menu"))
@@ -1118,6 +1249,9 @@ def card_page(qs, maps, images, url):
     <div class="box"><h2>Layers</h2><p>Hold %(select)s or %(r2)s and the other buttons change jobs. The hint bar at the bottom of the screen always says what each does now.</p>
     <p>Anything that removes work from the tape wants a <strong>hold</strong>: a ring fills, let go early to call it off.</p></div>
   </div>
+  <div class="box wide"><h2>The four colours</h2>
+  <p>The four cells along the bottom of the screen, one per stick direction: %(blue)s left &#8596;, %(green)s left &#8597;, %(white)s right &#8596;, %(orange)s right &#8597;. Push further to go faster. In SOUND and MIX, hold a cell's button (%(y)s %(x)s %(b)s %(a)s) and press the D-pad for one step.
+  <strong>To leave</strong>, hold %(select)s and %(start)s together for a second: the tape saves itself.</p></div>
   <p class="fold" aria-hidden="true"></p>
 </section>
 <section class="sheet side-b">
@@ -1128,6 +1262,9 @@ def card_page(qs, maps, images, url):
 </body></html>
 """ % {"rel": rel, "fig": fig, "rooms": rooms_fig, "steps": "".join(steps), "qr": code, "addr": addr,
        "menu": key_chip("Menu"), "l1": key_chip("L1"), "r1": key_chip("R1"), "select": key_chip("Select"), "r2": key_chip("R2"),
+       "start": key_chip("Start"), "a": key_chip("A"), "b": key_chip("B"), "x": key_chip("X"), "y": key_chip("Y"),
+       "blue": '<span class="cchip c-blue">blue</span>', "green": '<span class="cchip c-green">green</span>',
+       "white": '<span class="cchip c-white">white</span>', "orange": '<span class="cchip c-orange">orange</span>',
        "gull": gull.gull_svg("point", cls="card-gull"), "gull2": gull.gull_svg("stand", cls="card-gull")}
 
 
@@ -1138,8 +1275,10 @@ def main():
     ap.add_argument("--shots", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--url", default="")
+    ap.add_argument("--data", default="", help="the runs' data folders, one per script (default: data beside --shots)")
     args = ap.parse_args()
     out = args.out
+    data = args.data or os.path.join(os.path.dirname(os.path.abspath(args.shots)), "data")
     if args.url:
         # The code every page and the card carry: checked here (finders, timing, format bits, the
         # drawing) so a broken one never ships. Decoded with two decoders when it was set up (NOTES.md).
@@ -1160,7 +1299,7 @@ def main():
 
     qs = parse_content(os.path.join(HERE, "content", "quickstart.txt"))
     maps = load_maps()
-    write(out, "index.html", home_page(qs, args.url))
+    write(out, "index.html", home_page(qs, images, args.url, index))
     write(out, "start.html", start_page(images, args.url, index))
     write(out, "quickstart.html", quickstart_page(qs, images, args.url, index))
     more = parse_content(os.path.join(HERE, "content", "recipes.txt"))
@@ -1179,7 +1318,8 @@ def main():
     write(out, "sounds/amp.html", module_page(amp, images, args.url, index, patches))
     for m in mdoc["modules"]:
         write(out, "sounds/%s.html" % m["id"], module_page(m, images, args.url, index, patches))
-    write(out, "updates.html", updates_page(parse_content(os.path.join(HERE, "content", "updates.txt")), images, args.url, index))
+    upd = parse_content(os.path.join(HERE, "content", "updates.txt"))
+    write(out, "updates.html", updates_page(upd, images, args.url, index))
     write(out, "whatsnew.html", whatsnew_page(args.url, index))
     write(out, "howto.html", howto_page(args.url, index))
     write(out, "search.html", search_page(args.url))
@@ -1189,6 +1329,13 @@ def main():
     if images.missing:
         print("guide: no screenshot for: " + ", ".join(sorted(set(images.missing))), file=sys.stderr)
         sys.exit(1)
+    failures, checks = check_runs([qs, more, upd], mdoc, data)
+    if failures:
+        print("guide: a script did not end where the words say (fix the script's presses, or the words):", file=sys.stderr)
+        for f in failures:
+            print("  " + f, file=sys.stderr)
+        sys.exit(1)
+    print("guide: %d checks of the runs' tapes hold" % checks)
     pages = sum(1 for _, _, files in os.walk(out) for f in files if f.endswith(".html")) - 1
     print("guide: %d pages, %d pictures, %d search entries in %s" % (
         pages, len([v for v in images.done.values() if v]), len(index), out))

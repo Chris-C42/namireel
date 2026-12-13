@@ -89,6 +89,8 @@ No answer (Wi-Fi off, a wrong clock that makes the certificate check fail, the s
 
 Copy the staged `dist/brick/NamiReel/` folder (or the release archive's `NamiReel/` folder) to `/mnt/SDCARD/Apps/` on its card. The stock menu lists a new app only after a reboot. Everything else (updates, the versions kept, going back) needs nothing more on the card.
 
+**A Brick you give to someone**: `tools/gift_card.py` makes the whole card's folder on a Windows PC from the release archive: the app checked against its MANIFEST, the demo tapes, and a `welcome.txt` that greets the new owner by name, checked against what the card can show. Copied to the card in Explorer, it gives a first start with the welcome, fresh first-day tips, and the stable lane. See [gift-card.md](gift-card.md).
+
 ## On the device
 
 | Path | What |

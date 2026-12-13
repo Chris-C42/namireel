@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A demo tape opened in the app (wsl-build.sh demo-tapes-show opens each with --project): the
+# SOUND room of track 1; the TAPE room zoomed out to 32 bars, at the second marker (the
+# playhead sits mid-screen, so that shows the first 30 bars) and at the fourth; then the NOTES
+# room of track 1 (the drums) and of track 4 (the tune) a bar into the A part.
+wait 30
+shot rooms-sound-1
+down Menu
+tap Right
+up Menu
+wait 10
+down R2                                 # zoom out: R2 and white, twice
+wait 4
+stick R 1 0
+wait 3
+stick R 0 0
+wait 3
+stick R 1 0
+wait 3
+stick R 0 0
+wait 6
+up R2
+wait 8
+down Select
+tap R1
+tap R1                                  # the second marker
+up Select
+tap Select                              # no selection
+wait 8
+shot rooms-tape
+down Select
+tap R1
+tap R1                                  # the fourth marker
+up Select
+tap Select
+wait 8
+shot rooms-tape-end
+tap L3                                  # the start of the tape
+down Select
+tap R1                                  # the first marker: the A part
+up Select
+tap Select
+tap Right                               # a bar on
+wait 8
+down Menu
+tap Left
+up Menu
+wait 10
+shot rooms-notes-1
+down Menu
+tap R1
+tap R1
+tap R1                                  # track 4, the tune
+up Menu
+wait 10
+shot rooms-notes-4

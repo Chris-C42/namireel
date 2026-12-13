@@ -4,6 +4,14 @@
 #   - a change, in a sentence ([A] chips, **bold**, and {blue:colour} chips work as in recipes)
 #   > link | where the guide shows it (a page of the site)
 
+== 0.8.2 | December 2026 | Steps that stay true
+- The guide's steps name the patch, sample, or instrument to stop at ("press [Down] until **crate dust** is highlighted") instead of counting presses, so a new patch in the list can never send you to the wrong one. The printed card says it the same way.
+> quickstart.html#drums | A drum kit on track 1
+- The Beacon tour's last step loads **lamplight keys** again, as it says; a newer patch had nudged it down the list.
+> recipes/beacon.html | A tour of Beacon
+- A Brick that came with NamiReel on it may bring two demo tapes, **driftwood radio** and **pier arcade**: how to open them, and how to get back to a new tape.
+> index.html#tapes | Did your Brick come with tapes?
+
 == 0.8 | December 2026 | The first version on your Brick
 - Eight tracks of tape, four rooms (SOUND, TAPE, MIX, NOTES), and a slider that flips the buttons between playing and editing.
 > start.html | Meet the Brick
@@ -21,7 +29,7 @@
 > recipes/pattern-tricks.html | Ratchets, chance, and locks
 - Record notes, the track's own sound, or the microphone; sample the tape; chop a sample across sixteen pads.
 > recipes/mic-tape.html | Record the microphone straight to tape
-- Forty-six starter patches, and your own.
+- Fifty-six starter patches, and your own.
 > recipes/patches.html | Keep your sound as a patch
 - Updates over Wi-Fi, with the version you had kept to go back to.
 > updates.html | Updates

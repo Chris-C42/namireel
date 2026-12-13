@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 # The app's version: this line is the one place it is set. The program reports it (--version, the
 # log, the updates card), the package and the release tool read it from here, and an update is
 # offered only to a lower one. Raise it for every build that goes out, test builds included.
-project(namireel VERSION 0.8.1 LANGUAGES C CXX)
+project(namireel VERSION 0.8.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

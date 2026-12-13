@@ -49,17 +49,18 @@ Every track starts as a simple synth. A patch swaps in a whole sound in one go.
 
 - shot quickstart-03-patch-page
   press r1:x6
-  do Press [R1] six times, to the last page: **PATCH**.
+  do Press [R1] until it stops at the last page: **PATCH**.
   why L1 and R1 turn the pages in every room. The dots at the top say which page you are on.
 
 - shot quickstart-03-hiphop
   press left
-  do Press [Left] once. The filter goes round to **hip-hop**.
+  do Press [Left] until the filter at the top says **hip-hop**: it goes round, back from **all**.
   why The green cell is the filter. Left and Right turn it, so does the left stick up and down.
 
 - shot quickstart-03-crate-dust
   press down:x6
-  do Press [Down] six times, to **crate dust**.
+  check track 1 patch crate dust
+  do Press [Down] until **crate dust** is highlighted.
   why A drum machine that has been left in the rain, in the nicest way.
 
 - shot quickstart-03-loaded
@@ -134,7 +135,8 @@ Track 2 gets a bass, and you write its notes one step at a time, with the tape s
 
 - shot quickstart-06-deep-keel
   press menu:held r1 up a
-  do Hold [Menu] and press [R1] (track 2), then [Up] (SOUND). On the PATCH page, highlight **deep keel** with [Up], then [A].
+  check track 2 patch deep keel
+  do Hold [Menu] and press [R1] (track 2), then [Up] (SOUND). On the PATCH page, press [Up] until **deep keel** is highlighted, then [A].
   why Menu + L1 / R1 hops between tracks. The status strip's T2 says where you are.
 
 - shot quickstart-06-notes
@@ -144,7 +146,7 @@ Track 2 gets a bass, and you write its notes one step at a time, with the tape s
 
 - shot quickstart-06-grid-quarter
   press r2:held rs:up rs:left
-  do Hold [R2]. Push the right stick **up** once (4 bars across), then **left** three times (grid **1/4**).
+  do Hold [R2]. Push the right stick **up** once (**4** bars across), then **left**, a push at a time, until the grid says **1/4**.
   why White is the right stick's left and right. Each step is now a whole beat.
 
 - shot quickstart-06-play
@@ -173,7 +175,8 @@ Every button can play a whole chord of the key. Your thumbs do the music theory.
 
 - shot quickstart-07-keys
   press menu:held r1 up a
-  do Track 3: hold [Menu], press [R1] then [Up]. Highlight **boathouse keys** ([Up] once) and press [A].
+  check track 3 patch boathouse keys
+  do Track 3: hold [Menu], press [R1] then [Up]. Press [Up] until **boathouse keys** is highlighted, then [A].
   why A warm, slightly wonky electric piano. Like the one in the café on the pier.
 
 - shot quickstart-07-chords-on

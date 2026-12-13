@@ -51,6 +51,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; }
 .key-icon { padding-left: 2px; }
 .key .ki { width: 1.15em; height: 1.15em; flex: none; margin: -1px 0; }
 .key .ki-wide { width: 1.6em; }
+.nb { white-space: nowrap; }   /* a chip and the punctuation after it */
 .cchip { display: inline-block; font-size: 0.86em; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 12px; border: 1.3px solid var(--ink); white-space: nowrap; }
 .c-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
 .c-green { background: var(--green); color: var(--ink); border-color: var(--green); }
@@ -93,7 +94,7 @@ svg.brick a.bk-zoom { cursor: zoom-in; }
 .steps { list-style: none; padding: 0; margin: 0; }
 .step { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 18px 0; border-bottom: 1px dashed var(--rule); scroll-margin-top: 10px; }
 .step:last-child { border-bottom: 0; }
-.step .fig { width: 100%; max-width: 330px; margin: 0 auto; }
+.step .fig { width: 100%; max-width: 400px; margin: 0 auto; }   /* a phone's whole width: the screen in it as large as it goes */
 .do { font-size: 18px; margin: 0 0 8px; }
 .snum { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--ink); border-radius: 50%; font-size: 14px; font-weight: 600; margin-right: 8px; vertical-align: 1px; }
 .why { display: flex; gap: 10px; align-items: flex-start; margin: 0; color: var(--soft); font-size: 16px; }
@@ -134,6 +135,15 @@ svg.brick a.bk-zoom { cursor: zoom-in; }
 .after h2 { font-size: 21px; margin: 2px 0 6px; }
 .after ol { margin: 0; padding-left: 22px; }
 .after li { margin: 5px 0; }
+/* Home: the demo tapes a Brick may come with. */
+.gift { margin: 8px 0 22px; }
+.gift > p { margin: 6px 0; }
+.gift .why { margin-top: 10px; }
+.gift-body { display: grid; grid-template-columns: 1fr; gap: 6px 22px; align-items: start; }
+.gift-fig { margin: 4px 0 0; max-width: 360px; }
+.gift-fig img { width: 100%; height: auto; display: block; border-radius: 8px; background: #16151D; }
+.gift-fig figcaption { font-size: 14px; color: var(--soft); margin-top: 4px; }
+@media (min-width: 760px) { .gift-body { grid-template-columns: 1fr 300px; } }
 .soon { color: var(--grey); }
 
 /* --- maps --- */

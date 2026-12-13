@@ -2,7 +2,8 @@
 # The guide's recipe "beacon": a short tour of Beacon, the FM synth, on track 1 of a new tape.
 # Beacon in the instrument slot (Select + Up three times), a chord with L2 held (PLAY borrowed),
 # the algorithm on row 2 (R2 tap), ratio and fade on the main row, then the starter patch
-# "lamplight keys" from the PATCH page (the filter "beacon", Down twice from the top).
+# "lamplight keys" from the PATCH page (the filter "beacon", Down three times from the top).
+# The recipe names the patch; guide/build.py checks the tape ends on it (its check line).
 #   run-one.sh WORK r-beacon
 # At 100 BPM a beat is 36 frames and a bar 144.
 
@@ -87,7 +88,8 @@ wait 4
 up L2
 wait 30
 
-# --- 6. PATCH: seven pages on, the filter beacon, lamplight keys (two down from the top) ---
+# --- 6. PATCH: seven pages on, the filter beacon, lamplight keys (three down from the top since
+# wave 9's fathom came in above it) ---
 tap R1
 tap R1
 tap R1
@@ -98,6 +100,7 @@ tap R1
 wait 6
 tap Right
 wait 6
+tap Down
 tap Down
 tap Down
 wait 6

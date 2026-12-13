@@ -761,6 +761,10 @@ int runBench(const AppConfig& config, const std::vector<std::string>& args) {
         enableFlushToZero();   // as the audio thread has it
         return runHashes(registry);
     }
+    // A tape plays its sample kits from the shipped kit folders, as in the app, which loads
+    // them after the loose samples (app_core.cpp, loadSamples). Without them a kit's pads were
+    // silent here. Not before the hashes above, whose default kit stays as it always was.
+    if (!config.assetDir.empty()) sampleLibrary().loadKits(fs::join(config.assetDir, "samples"), true);
 
     Document doc;
     Project synthetic;

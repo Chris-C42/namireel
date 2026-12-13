@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A demo tape's mix exported from the app, exactly as the player would: the system sheet's
+# "export mix". wsl-build.sh demo-tapes-show opens each demo tape with --project and runs this;
+# the file lands in the data folder's exports/. Nothing is changed on the tape.
+# An export renders half a second of sound a frame in a scripted run: 240 frames is two minutes.
+wait 30
+tap Menu
+wait 8
+row export mix
+tap A
+wait 240

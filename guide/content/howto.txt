@@ -20,8 +20,8 @@ find out what a parameter does? | Every instrument, effect, machine, and modulat
 see what a starter patch is made of? | Each module's page in Sounds lists the shipped patches that use it. | sounds/index.html
 make a parameter move by itself? | Put Buoy in MOD A, then tap [L3] on the instrument's page and push a stick: a depth. | recipes/modulate.html
 keep my sound as a patch, and name it? | PATCH page: [X] keeps it, [Select] + [X] renames it. | recipes/patches.html
-try Beacon, the FM synth? | SOUND's first page: hold [Select], press [Up] three times. | recipes/beacon.html
-try Arcade, the chip synth? | SOUND's first page: hold [Select], press [Up] four times. | recipes/arcade.html
+try Beacon, the FM synth? | SOUND's first page: hold [Select] and press [Up] until the list reaches Beacon. | recipes/beacon.html
+try Arcade, the chip synth? | SOUND's first page: hold [Select] and press [Up] until the list reaches Arcade. | recipes/arcade.html
 change a track's instrument? | In SOUND, hold [Select] and press [Up] or [Down]. | maps/sound.html#sound-select
 load a patch? | SOUND, the last page (PATCH): highlight one, press [A]. | quickstart.html#drums
 save my sound as a patch? | On the PATCH page, press [X]. | maps/sound.html#sound-patch

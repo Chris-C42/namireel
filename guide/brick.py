@@ -146,7 +146,7 @@ def hold_ring(cx, cy, r, label="hold", side="right", font=1.9):
             tx, anchor = cx - rr - 0.8, "end"
         else:
             tx, anchor = cx, "middle"
-        ty = cy - rr - 0.6 if side == "top" else cy + font * 0.35
+        ty = {"top": cy - rr - 0.6, "bottom": cy + rr + font * 0.95}.get(side, cy + font * 0.35)
         out.append('<text x="%s" y="%s" font-size="%s" font-weight="600" letter-spacing="0.12" text-anchor="%s" fill="%s" '
                    'class="bk-word">%s</text>' % (fmt(tx), fmt(ty), fmt(font), anchor, INK, escape(label.upper())))
     return "".join(out)
@@ -383,6 +383,8 @@ def front_view(spec, lit, screen, slider, sticks, show_power=True, uid="b"):
             side = "left" if cx < spec["body"]["w"] / 2 else "right"
             if c["shape"] == "pill":
                 side = "top"
+            elif abs(cx - spec["body"]["w"] / 2) < 1.0:
+                side = "bottom"   # Select, between Menu and Start: a word either side would run into them
             out.append(hold_ring(cx, cy, r, st.get("word", "hold"), side=side))
         else:
             n = 8 if c["shape"] == "circle" else 6

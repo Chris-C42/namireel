@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; }
 body { font-family: Barlow, system-ui, sans-serif; color: #23212E; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.sheet { width: 8.5in; height: 11in; padding: 0.42in 0.5in 0.38in; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #FFFEFB; }
+.sheet { width: 8.5in; height: 11in; padding: 0.36in 0.5in 0.38in; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #FFFEFB; }
 .sheet:last-child { page-break-after: auto; break-after: auto; }
 .sheet header { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1.6px solid #23212E; padding-bottom: 6px; }
 .sheet h1 { font-size: 30pt; margin: 0; line-height: 1; letter-spacing: 0.5px; }
@@ -19,11 +19,15 @@ body { font-family: Barlow, system-ui, sans-serif; color: #23212E; -webkit-print
 
 /* Side A: the map. */
 .map { display: flex; justify-content: center; margin: 0.06in 0 0; }
-.map svg { width: 6.7in; height: auto; max-height: 7.05in; }
+.map svg { width: 6.7in; height: auto; max-height: 6.6in; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2in; margin-top: 0.08in; }
-.box { border: 1.3px solid #23212E; border-radius: 10px; padding: 7px 11px; font-size: 9.6pt; line-height: 1.35; }
+.box { border: 1.3px solid #23212E; border-radius: 10px; padding: 6px 11px; font-size: 9.6pt; line-height: 1.3; }
 .box h2 { font-size: 11.5pt; margin: 0 0 4px; }
 .box p { margin: 3px 0; }
+.box.wide { margin-top: 0.1in; }
+/* The drawing's second lines are a light grey on screen; on paper, and on a black-and-white
+   printer, they need to be darker. */
+.map svg text[fill="#8C8798"] { fill: #4F4C5A; }
 .compass { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto auto; gap: 2px 10px; align-items: center; justify-items: center; margin: 2px 0 6px; font-size: 9pt; font-weight: 600; letter-spacing: 1px; }
 .c-n { grid-column: 2; grid-row: 1; } .c-w { grid-column: 1; grid-row: 2; justify-self: end; } .c-m { grid-column: 2; grid-row: 2; font-weight: 400; letter-spacing: 0; color: #5B5868; text-align: center; }
 .c-e { grid-column: 3; grid-row: 2; justify-self: start; } .c-s { grid-column: 2; grid-row: 3; }
@@ -32,8 +36,8 @@ body { font-family: Barlow, system-ui, sans-serif; color: #23212E; -webkit-print
 .fold::before { left: 0.08in; } .fold::after { right: 0.08in; }
 
 /* Side B: the song. */
-.song { columns: 2; column-gap: 0.28in; margin-top: 0.1in; font-size: 8.25pt; line-height: 1.27; }
-.cr { break-inside: avoid; margin: 0 0 0.07in; }
+.song { columns: 2; column-gap: 0.28in; margin-top: 0.1in; font-size: 8.5pt; line-height: 1.25; }
+.cr { break-inside: avoid; margin: 0 0 0.06in; }
 .cr h3 { font-size: 10.6pt; margin: 0 0 2px; display: flex; gap: 6px; align-items: center; }
 .cr h3 span { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #23212E; color: #fff; font-size: 8pt; flex: none; }
 .cr ol { margin: 0; padding-left: 16px; }
@@ -51,8 +55,10 @@ body { font-family: Barlow, system-ui, sans-serif; color: #23212E; -webkit-print
 .key-click { border-radius: 50%; border-style: double; border-width: 2.5px; }
 .key .ki { width: 1.05em; height: 1.05em; }
 .key .ki-wide { width: 1.5em; }
+.nb { white-space: nowrap; }
 .cchip { font-weight: 600; padding: 0 4px; border-radius: 8px; }
-.c-blue { background: #5B8CFF; color: #fff; } .c-green { background: #2EE6A6; } .c-white { background: #F2EFE6; border: 1px solid #23212E; } .c-orange { background: #FF7A3D; }
+/* Ink on every colour, so the words stay readable when a black-and-white printer turns them grey. */
+.c-blue { background: #5B8CFF; } .c-green { background: #2EE6A6; } .c-white { background: #F2EFE6; border: 1px solid #23212E; } .c-orange { background: #FF7A3D; }
 .plus { margin: 0 2px; }
 
 /* Previews of one side (render.sh): card.html?side=a or ?side=b. */

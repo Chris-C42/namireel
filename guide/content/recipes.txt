@@ -12,13 +12,14 @@ The Brick has a microphone. Drift, the sampler, can record straight from it and 
 
 - shot r-mic-sample-01-drift
   press select:held up:x2
-  do On the first page of **SOUND**, hold [Select] and press [Up] twice: track 1 becomes **Drift**, the sampler.
-  why The blue cell is its sample. It starts on a short tine.
+  check track 1 instrument Drift
+  do On the first page of **SOUND**, hold [Select] and press [Up] until the list reaches **Drift**, the sampler.
+  why The list runs upwards from Tide: Halyard, then Drift. The blue cell is its sample, a short tine to start with.
 
 - shot r-mic-sample-02-record
   press up:x6
-  do Press [Up] six times. Each press jumps ten samples, to the end of the list: **record**.
-  why Your own samples join this list, so on a well-used Brick it takes a press or two more.
+  do Press [Up] until the list stops at its last row: **record**. Each press jumps ten samples.
+  why Your own samples join this list too, so the more you record, the longer the walk.
 
 - shot r-mic-sample-03-panel
   press a
@@ -37,6 +38,7 @@ The Brick has a microphone. Drift, the sampler, can record straight from it and 
 
 - shot r-mic-sample-06-kept
   press r1
+  check track 1 sample recorded
   do Press [R1] again. The sample is kept under that name, at the end of the list, and Drift plays it now.
   why It lives on the card with the other samples, ready for any track.
 
@@ -51,12 +53,12 @@ Like a four-track: [F1] can put sound itself on the tape, from the microphone or
 
 - shot r-mic-tape-01-track-sound
   press menu right
-  do Tap [Menu], go down to **record as**, and press [Right]: **track sound**.
+  do Tap [Menu], go down to **record as**, and press [Right] until it says **track sound**.
   why Track sound records what the focused track plays, as sound. Its effects stay live, so you can still change them.
 
 - shot r-mic-tape-02-microphone
   press right
-  do Press [Right] once more: **microphone**.
+  do Press [Right] again, until it says **microphone**.
   why This row is yours, not the tape's: it stays on microphone until you set it back to **notes**.
 
 - shot r-mic-tape-03-recording
@@ -89,7 +91,7 @@ A new take normally replaces what it lands on. Overdub adds to it instead, so a 
 
 - shot r-overdub-03-overdub
   press menu right
-  do Tap [Menu], go down to **record**, and press [Right]: **overdub**.
+  do Tap [Menu], go down to **record**, and press [Right] until it says **overdub**.
   why The record light at the top left gets a small plus: the next take adds, and cuts nothing.
 
 - shot r-overdub-04-recording
@@ -107,6 +109,7 @@ Turn a bar of the tape into a sample, then cut it into sixteen slices on Flotsam
 
 - shot r-chop-01-selected
   press menu:held right l3 select:held right
+  check track 1 patch crate dust
   do In **TAPE**, press [L3] to go to the start. Hold [Select] and press [Right] once: bar 1, with the beat, is selected.
   why At this zoom one press is one bar. The selected piece turns pale.
 
@@ -122,17 +125,19 @@ Turn a bar of the tape into a sample, then cut it into sixteen slices on Flotsam
 
 - shot r-chop-04-flotsam
   press menu:held r1 up select:held
-  do Hold [Menu] and press [R1], then [Up]: **SOUND** for track 2. Press [L1] back to the first page, then hold [Select] and press [Up] six times: **Flotsam**, the sample kit.
+  check track 2 instrument Flotsam
+  do Hold [Menu] and press [R1], then [Up]: **SOUND** for track 2. Press [L1] until it stops at the first page, then hold [Select] and press [Up] until the list reaches **Flotsam**, the sample kit.
   why Sixteen pads, each playing a sample or a stretch of one.
 
 - shot r-chop-05-sample
   press x up left a
-  do Press [X] for the green cell, **sample**. Press [Up] until the list stops at **record**, then [Left] once: your new sample. Press [A] to put it on pad 1.
+  check track 2 sample recorded
+  do Press [X] for the green cell, **sample**. Press [Up] until the list stops at **record**, then [Left] once, back to the sample you just kept. Press [A] to put it on pad 1.
   why Each sample plays on the pad as the highlight rests on it. Ears first, eyes second.
 
 - shot r-chop-06-chop
   press r1:x2 x right:x2
-  do Press [R1] twice, to the **kit** page. Press [X] for **chop**, then [Right] twice: **16**. The beat is cut into sixteen slices across the pads.
+  do Press [R1] until you reach the **kit** page. Press [X] for **chop**, then [Right] until it says **16**. The beat is cut into sixteen slices across the pads.
   why The cuts show in the wash over the sand. Each slice's start and end can still move on the pad page.
 
 - shot r-chop-07-play
@@ -146,6 +151,7 @@ A step in a pattern can hold more than its hits: a ratchet (it plays two, three,
 
 - shot r-pattern-tricks-01-lock
   press l3
+  check track 1 patch crate dust
   do In **NOTES**, with the cursor in the pattern, tap [L3]: lock mode. The cells now belong to the cursor's step: {blue:chance} and {green:ratchet}.
   why [L3] again leaves. Whatever you set in lock mode belongs to one step only.
 
@@ -264,7 +270,8 @@ Beacon is four sine waves pushing each other into bells, electric pianos, and gl
 
 - shot r-beacon-01-chosen
   press select:held up:x3
-  do On the first page of **SOUND**, hold [Select] and press [Up] three times: **Beacon**.
+  check track 1 instrument Beacon
+  do On the first page of **SOUND**, hold [Select] and press [Up] until the list reaches **Beacon**.
   why The list runs upwards from Tide: Halyard, Drift, then Beacon.
 
 - shot r-beacon-02-playing
@@ -275,7 +282,7 @@ Beacon is four sine waves pushing each other into bells, electric pianos, and gl
 - shot r-beacon-03-bell
   press r2 ls:right
   gesture flick
-  do Tap [R2] for row 2. Push the left stick **right** five times: {blue:algorithm} **bell**.
+  do Tap [R2] for row 2. Push the left stick **right**, a push at a time, until {blue:algorithm} says **bell**.
   why Each algorithm is a whole recipe: pair, twin, stack, bass, keys, bell, glass, organ.
 
 - shot r-beacon-04-ratio-fade
@@ -289,16 +296,18 @@ Beacon is four sine waves pushing each other into bells, electric pianos, and gl
   why Fade is how long each note's extra brightness takes to die away.
 
 - shot r-beacon-06-lamplight
-  press r1:x7 right down:x2 a
-  do Press [R1] seven times, to **PATCH**. [Right] sets the filter to **beacon**. Highlight **lamplight keys** ([Down] twice) and press [A].
-  why Nine starter patches use Beacon. Hold [L2] on this page to try one before you load it.
+  press r1:x7 right down:x3 a
+  check track 1 patch lamplight keys
+  do Press [R1] until it stops at the last page, **PATCH**. Press [Right] until the filter says **beacon**. Press [Down] until **lamplight keys** is highlighted, and press [A].
+  why The beacon filter shows every starter patch made with Beacon. Hold [L2] on this page to try one before you load it.
 
 == arcade | A tour of Arcade, the chip synth | sounds
 Arcade sounds like the machines at the end of the pier: pulses and noise, a fast arpeggio, notes that slide in like rockets, and a dial from clean to raw.
 
 - shot r-arcade-01-chosen
   press select:held up:x4
-  do On the first page of **SOUND**, hold [Select] and press [Up] four times: **Arcade**.
+  check track 1 instrument Arcade
+  do On the first page of **SOUND**, hold [Select] and press [Up] until the list reaches **Arcade**.
   why A new Arcade starts on a square wave, already a little raw.
 
 - shot r-arcade-02-arp
@@ -319,7 +328,8 @@ Arcade sounds like the machines at the end of the pier: pulses and noise, a fast
 
 - shot r-arcade-05-gull-dive
   press r1:x7 right down:x4 a
-  do Press [R1] seven times, to **PATCH**. [Right] sets the filter to **arcade**. Highlight **gull dive** ([Down] four times) and press [A].
+  check track 1 patch gull dive
+  do Press [R1] until it stops at the last page, **PATCH**. Press [Right] until the filter says **arcade**. Press [Down] until **gull dive** is highlighted, and press [A].
   why A square that dives three octaves onto the key. Named after a professional.
 
 == export | Export a song and take it to a computer | finish
@@ -389,7 +399,7 @@ A patch is a whole track sound: the instrument and its settings, both effects, b
 
 - shot r-patches-02-page
   press r1:x6
-  do Press [R1] six times, to the last page: **PATCH**.
+  do Press [R1] until it stops at the last page: **PATCH**.
   why All the shipped patches are here, with the filter along the top.
 
 - shot r-patches-03-saved
@@ -409,12 +419,13 @@ A patch is a whole track sound: the instrument and its settings, both effects, b
 
 - shot r-patches-07-renamed
   press r1
+  check track 1 patch dusk
   do Press [R1]: **renamed to dusk**.
   why Every track whose sound came from it takes the new name too.
 
 - shot r-patches-08-mine
   press right:x2
-  do Press [Right] twice: the filter **mine** shows your own patches alone. Highlight one and press [A] to load it on any track.
+  do Press [Right] until the filter says **mine**: your own patches alone. Highlight one and press [A] to load it on any track.
   why [Left] and [Right] go round the filters: all, this instrument, mine, and four styles.
 
 == machine | Change the tape machine | tape
@@ -427,7 +438,8 @@ The tape machine colours everything on the tape: wobble, hiss, saturation, a sof
 
 - shot r-machine-02-worn
   press menu down right
-  do Tap [Menu], go down to **machine**, and press [Right]: **Worn**, a tired open-reel deck.
+  check machine Worn
+  do Tap [Menu], go down to **machine**, and press [Right] until it says **Worn**, a tired open-reel deck.
   why You hear the change at once, while the tape plays.
 
 - shot r-machine-03-character
@@ -445,17 +457,18 @@ A modulator moves a parameter for you: a slow sway, a wobble, a pulse in time. B
 
 - shot r-modulate-01-mod-a
   press r1:x4
-  do In **SOUND**, press [R1] four times: **MOD A**, empty.
+  do In **SOUND**, press [R1] until you reach **MOD A**, empty.
   why Every track has two modulators, A and B, on these two pages.
 
 - shot r-modulate-02-buoy
   press select:held up
-  do Hold [Select] and press [Up]: **Buoy**, a wave that goes up and down once a second.
+  check track 1 mod-a Buoy
+  do Hold [Select] and press [Up] until the list reaches **Buoy**, a wave that goes up and down once a second.
   why {blue:rate} is how fast; {green:shape} is the wave: sine, triangle, ramps, or square.
 
 - shot r-modulate-03-depth
   press l1:x4 l3
-  do Press [L1] four times, back to the first page, and tap [L3]: **DEPTH A**. The cells now say how far Buoy moves each parameter.
+  do Press [L1] until it stops at the first page, and tap [L3]: **DEPTH A**. The cells now say how far Buoy moves each parameter.
   why They all start at 0: Buoy moves nothing until you say so.
 
 - shot r-modulate-04-cutoff
@@ -470,5 +483,5 @@ A modulator moves a parameter for you: a slow sway, a wobble, a pulse in time. B
 
 - shot r-modulate-07-list
   press r1:x4
-  do Back on **MOD A** ([R1] four times), Buoy lists what it moves: **cutoff +47 %**.
+  do Back on **MOD A** ([R1] until you reach it), Buoy lists what it moves: **cutoff +47 %**.
   why Give any cell a depth, the effects' included, and it joins the list.
