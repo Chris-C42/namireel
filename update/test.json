@@ -3,14 +3,14 @@
   "app": "namireel",
   "platform": "brick",
   "lane": "test",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "notes": [
-    "two effects: Breaker (drive) and Spindrift (shimmer)",
-    "help in the app: a controls card, the guide, first-day tips",
-    "the guide online: a page per sound, and fifteen more recipes"
+    "the guide's steps now name the patch to stop at",
+    "the Beacon tour loads lamplight keys again",
+    "a new Brick can come with two demo tapes"
   ],
-  "url": "https://github.com/Chris-C42/namireel/releases/download/v0.8.1/namireel-0.8.1-brick.tar.gz",
-  "size": 3962944,
-  "sha256": "7a526ba788051ef9d5d386882f7770d291c91daf21e895a6068cb81c10dd1c47",
+  "url": "https://github.com/Chris-C42/namireel/releases/download/v0.8.2/namireel-0.8.2-brick.tar.gz",
+  "size": 3963312,
+  "sha256": "731cb17e849d364ad696ef1857a48e0854bfd994bb57eee7be42cd9a6821df1e",
   "unpacked_size": 7653658
 }
