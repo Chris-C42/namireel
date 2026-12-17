@@ -3,14 +3,14 @@
   "app": "namireel",
   "platform": "brick",
   "lane": "test",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "notes": [
-    "the guide's steps now name the patch to stop at",
-    "the Beacon tour loads lamplight keys again",
-    "a new Brick can come with two demo tapes"
+    "plays through Bluetooth headphones",
+    "connect them in the Brick's settings first",
+    "wired ones stay best for playing in time"
   ],
-  "url": "https://github.com/Chris-C42/namireel/releases/download/v0.8.2/namireel-0.8.2-brick.tar.gz",
-  "size": 3963312,
-  "sha256": "731cb17e849d364ad696ef1857a48e0854bfd994bb57eee7be42cd9a6821df1e",
-  "unpacked_size": 7653658
+  "url": "https://github.com/Chris-C42/namireel/releases/download/v0.8.3/namireel-0.8.3-brick.tar.gz",
+  "size": 3978477,
+  "sha256": "3347f56a5948e1775f8bc47d7f40437662fb409f7eb4ee90db2b7f07adf8c80c",
+  "unpacked_size": 7686542
 }
