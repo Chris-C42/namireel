@@ -73,6 +73,10 @@ struct AudioHealth {
     bool outputTimed = false;
     double outputFramesAtZero = 0.0;
     uint32_t outputRestarts = 0;   // times the output stream has stopped and started again
+    // The sound moved to a Bluetooth headset or back (platform/audio_device.h): how often
+    // since the start, and where it is now.
+    uint32_t routeChanges = 0;
+    bool bluetooth = false;
 };
 
 class App {

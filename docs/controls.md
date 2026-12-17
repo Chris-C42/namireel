@@ -33,6 +33,13 @@ A flick is one room per push: the stick acts when it passes 0.6 of its travel on
 
 **The load figure.** When the sound engine is working hard, "LOAD 62%" shows at the right of the status strip: the longest the engine took over one buffer in the last second or two, against the time it had (it appears above 50% and brightens above 85%). If the engine ran out of time, or the sound output ran dry, the figure flashes red for two seconds. Nothing that plays is changed or dropped: printing or bouncing a track makes room.
 
+### Where the sound goes
+
+- **The speaker, or wired headphones:** the Brick's own output, 16 ms behind what is pressed. The volume keys work as everywhere.
+- **Bluetooth headphones** connected in the Brick's own settings: the sound goes to them a second or so after the start, and the strip says "sound: bluetooth headset (a little late)". If they go away while NamiReel runs, the sound returns to the Brick's own output ("sound: the brick's own"); if the Brick connects them again, it follows them.
+- Bluetooth is late by the radio link and by the headphones' own buffer, which NamiReel cannot shorten: good for listening, arranging, and mixing, not for playing in time.
+- The microphone stays the Brick's own. `--audio-bluetooth off` in `args.txt` keeps the sound on the Brick.
+
 ## PLAY: the keys
 
 On a synth the eight buttons are degrees of the tape's scale, the eighth being the octave. The system sheet's **note layout** says which button plays which degree:

@@ -26,6 +26,7 @@ struct Options {
     // Sound. Empty or 0 means "not given"; finishOptions() fills in the defaults.
     std::string audio;         // --audio sdl|alsa         (alsa: Linux builds; the device default)
     std::string audioDevice;   // --audio-device NAME      an ALSA PCM instead of the usual chain
+    std::string audioBluetooth; // --audio-bluetooth FILE|off  where the system names a connected Bluetooth headset
     int audioPeriod = 0;       // --audio-period N         frames per period (NR_AUDIO_PERIOD)
     int audioPeriods = 0;      // --audio-periods N        periods in the ALSA buffer
     int audioPriority = -1;    // --audio-priority N       SCHED_FIFO priority, 0 = none

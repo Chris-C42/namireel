@@ -49,6 +49,10 @@ public:
         (void)restarts;
         return false;
     }
+    // A backend that can move the sound while it plays (ALSA: to a Bluetooth headset and back)
+    // counts the moves here; latencyFrames() and onBluetooth() are then worth asking again.
+    virtual uint32_t routeChanges() const { return 0; }
+    virtual bool onBluetooth() const { return false; }
 };
 
 std::unique_ptr<AudioDevice> makeSdlAudioDevice();
@@ -66,6 +70,19 @@ struct AlsaSettings {
     // room should take to appear plus this many milliseconds, then looks for itself. -1: wait
     // for the device however long it takes (as before wave 7).
     int ownClockMs = 1;
+    // Bluetooth headsets (platform/bt_route.h). The file in which the system names the headset
+    // (/tmp/btdev_addr on the Brick Pro); "" = never look. While it names one and that one is
+    // connected, the sound goes to it instead of `device` or the codec: from just after the
+    // start, and when the headset comes or goes while the app runs. If its output cannot be
+    // opened or breaks, the sound stays on or returns to the other, and the headset is looked
+    // for again.
+    std::string bluetoothMarker;
+    // The headset's PCM; "" = the bluealsa PCM for the address in the marker. (The tests name
+    // one that needs no headset.)
+    std::string bluetoothPcm;
+    // The headset's buffer, in periods of its own (10 ms each with bluealsa). Larger than the
+    // codec's: Bluetooth is late by far more than this anyway, and a dropout there is long.
+    int bluetoothPeriods = 4;
 };
 std::unique_ptr<AudioDevice> makeAlsaAudioDevice(const AlsaSettings& settings);
 

@@ -4,6 +4,11 @@
 #   - a change, in a sentence ([A] chips, **bold**, and {blue:colour} chips work as in recipes)
 #   > link | where the guide shows it (a page of the site)
 
+== 0.8.3 | December 2026 | Bluetooth headphones
+- NamiReel plays through Bluetooth headphones: connect them in the Brick's own settings, then start NamiReel. The strip at the bottom says when the sound goes to them.
+- Bluetooth is late by its nature, so what you press is heard a moment after. It is fine for listening, arranging, and mixing; for playing in time, plug in wired headphones or use the speaker.
+> howto.html | How do I...?
+
 == 0.8.2 | December 2026 | Steps that stay true
 - The guide's steps name the patch, sample, or instrument to stop at ("press [Down] until **crate dust** is highlighted") instead of counting presses, so a new patch in the list can never send you to the wrong one. The printed card says it the same way.
 > quickstart.html#drums | A drum kit on track 1

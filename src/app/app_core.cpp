@@ -635,6 +635,12 @@ AppCore::AudioMark AppCore::audioMark() const {
 // of seconds and leaves a line in the log (one a second at most). Nothing that plays changes.
 void AppCore::watchOverload() {
     Studio& s = *studio_;
+    // The sound moved to a Bluetooth headset, or back: say so once. A headset is late by its
+    // own radio and decoder, a fifth of a second or so, which playing in time can feel.
+    if (health_.bluetooth != toldBluetooth_) {
+        toldBluetooth_ = health_.bluetooth;
+        s.say(toldBluetooth_ ? "sound: bluetooth headset (a little late)" : "sound: the brick's own", 3.0);
+    }
     const uint32_t late = s.live.callbacksLate - seenLate_;
     const uint64_t under = health_.underruns >= seenUnderruns_ ? health_.underruns - seenUnderruns_ : 0;
     seenLate_ = s.live.callbacksLate;

@@ -379,6 +379,7 @@ private:
     // The overload warning: what has been seen, and what is still to be logged.
     uint32_t seenLate_ = 0;
     uint64_t seenUnderruns_ = 0;
+    bool toldBluetooth_ = false;   // the strip has said that the sound is on a Bluetooth headset
     uint32_t unloggedLate_ = 0;
     uint64_t unloggedUnderruns_ = 0;
     std::chrono::steady_clock::time_point overloadLogged_;

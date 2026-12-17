@@ -14,6 +14,7 @@
 #                           # the extra two coming in when a tape needs them (up to 4 here)
 #--audio-device default     # use the system's mixer (dmix) instead of the codec itself
 #--audio sdl                # SDL's sound output instead of ALSA
+#--audio-bluetooth off      # never play to a Bluetooth headset, even when one is connected
 #
 # Controls
 #--slider-play-value 1      # which slider position means PLAY (default 0; 1 is the resting one)

@@ -85,6 +85,9 @@ const char* usageText() {
         "                          also NR_AUDIO_PERIOD)\n"
         "  --audio-periods N       periods in the alsa buffer, 2 to 16 (default 3)\n"
         "  --audio-device NAME     an ALSA PCM to use instead of the codec through softvol and its fallbacks\n"
+        "  --audio-bluetooth FILE  with alsa: the file in which the system names a connected Bluetooth headset;\n"
+        "                          while it does, the sound goes to the headset (default on the Brick Pro:\n"
+        "                          /tmp/btdev_addr; off: never)\n"
         "  --audio-priority N      SCHED_FIFO priority of the alsa thread, 1 to 99, or 0 for none (default 50)\n"
         "  --audio-cpu N           keep the alsa thread on CPU N (default: any)\n"
         "  --audio-threads N       threads that render sound, 1 to 8, or 0 for as many as suit the machine\n"
@@ -160,6 +163,7 @@ bool parseOptions(const std::vector<std::string>& args, Options& out, std::strin
         else if (a == "--wav") value = &out.wavFile;
         else if (a == "--audio") value = &out.audio;
         else if (a == "--audio-device") value = &out.audioDevice;
+        else if (a == "--audio-bluetooth") value = &out.audioBluetooth;
         else if (a == "--audio-cpus") value = &out.audioCpus;
         else if (a == "--input") value = &out.input;
         else if (a == "--input-device") value = &out.inputDevice;
@@ -277,6 +281,9 @@ bool finishOptions(Options& o, bool deviceBuild, std::string& error) {
     if (o.audioCpus.empty()) o.audioCpus = handheld ? "auto" : "any";
     if (o.audioStretchUs < 0) o.audioStretchUs = handheld ? 500 : 0;
     if (o.audioOwnClockMs < -1) o.audioOwnClockMs = 1;
+    // A Bluetooth headset takes the sound on the handheld, as it does for the stock programs,
+    // unless the command line names one output to use.
+    if (o.audioBluetooth.empty()) o.audioBluetooth = handheld && o.audio == "alsa" && o.audioDevice.empty() ? "/tmp/btdev_addr" : "off";
     if (o.micStandby < 0) o.micStandby = o.audio == "alsa" ? 1 : 0;
     // A scripted run pulls its sound on the UI thread in virtual time: extra threads would
     // gain it nothing, so it has them only when asked.

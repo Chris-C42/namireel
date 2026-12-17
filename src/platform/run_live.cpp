@@ -62,6 +62,7 @@ std::unique_ptr<AudioDevice> makeAudio(const Options& options, uint64_t cpus) {
         s.cpu = options.audioCpu;
         s.cpus = cpus;
         s.ownClockMs = options.audioOwnClockMs;
+        if (options.audioBluetooth != "off") s.bluetoothMarker = options.audioBluetooth;
         return makeAlsaAudioDevice(s);
     }
 #endif
@@ -128,6 +129,7 @@ int runLive(const Options& options, const AppConfig& config) {
     std::unique_ptr<PlatformCapture> mic = makeCapture(options.audio == "alsa");
     uint64_t micUnderrunsBefore = 0;
     double micOpenedAt = -1.0;
+    int latencyTold = -1;   // the output's latency as the app was last told it
     {
         App app(config);
         app.setCapture(mic.get());
@@ -141,7 +143,8 @@ int runLive(const Options& options, const AppConfig& config) {
         want.bufferFrames = options.audioPeriod > 0 ? options.audioPeriod : 512;
         if (audio->open(want, renderAudio, &app, error)) {
             const AudioFormat got = audio->format();
-            app.setOutputLatency(audio->latencyFrames());
+            latencyTold = audio->latencyFrames();
+            app.setOutputLatency(latencyTold);
             std::printf("namireel: sound through %s: %d Hz, %d channels, %d frames per buffer, latency %d frames (%.1f ms)\n",
                         audio->backendName(), got.sampleRate, got.channels, got.bufferFrames, audio->latencyFrames(),
                         double(audio->latencyFrames()) * 1000.0 / double(got.sampleRate));
@@ -203,6 +206,14 @@ int runLive(const Options& options, const AppConfig& config) {
                 health.underruns = audio->underruns();
                 health.lateWakes = audio->lateWakes();
                 health.outputTimed = audio->outputTiming(health.outputFramesAtZero, health.outputRestarts);
+                health.routeChanges = audio->routeChanges();
+                health.bluetooth = audio->onBluetooth();
+                // A headset is later than the codec, and says how much only once it plays.
+                const int latency = audio->latencyFrames();
+                if (latency != latencyTold) {
+                    latencyTold = latency;
+                    app.setOutputLatency(latency);
+                }
                 app.setAudioHealth(health);
             }
             app.input(frame);

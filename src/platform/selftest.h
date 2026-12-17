@@ -12,8 +12,14 @@ namespace plat {
 // and returns 0 when everything passed, 1 otherwise.
 int runInputSelfTest();
 
-// Float to 16-bit conversion, and (with ALSA) that alsa-lib accepts the softvol definition.
+// Float to 16-bit conversion, (with ALSA) that alsa-lib accepts the softvol definition, and the
+// rule for when the sound goes to a Bluetooth headset.
 int runAudioSelfTest();
+
+// With ALSA: the output moving to a headset and back while it plays, with alsa-lib's "null"
+// PCM for both and a temporary file for the firmware's marker. About ten seconds; for the
+// desktop test suite, not for the handheld. Without ALSA: nothing, and 0.
+int runAudioRouteSelfTest();
 
 }  // namespace plat
 }  // namespace nr

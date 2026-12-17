@@ -9,6 +9,7 @@ open the settings? | Tap [Menu]: the system sheet. | maps/sheet.html
 play notes instead of editing? | Slider up: PLAY. Down is EDIT. | start.html
 know what a button does right now? | Read the hint bar along the bottom of the screen; it changes as you hold buttons. | start.html
 leave the app? | Hold [Select] and [Start] together for a second. | maps/always.html#always-select
+use Bluetooth headphones? | Connect them in the Brick's own settings, then start NamiReel (0.8.3 or newer). They are a little late: for playing in time, use wired ones or the speaker. | whatsnew.html
 
 == Undo and safety
 undo? | [F2]. Hold [Select] and press [F2] to redo. | maps/always.html
