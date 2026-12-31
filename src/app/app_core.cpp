@@ -26,8 +26,9 @@ bool isAbsolute(const std::string& p) {
 }
 
 // Fills the samplers' library: the sounds shipped with the app first, so their slots never
-// move, then the player's own WAV files from <data>/samples, then the kit folders (shipped,
-// then the player's), after every loose sample so Drift's first 32 slots stay as they were.
+// move, then the player's own WAV files from <data>/samples, then the shipped textures (which
+// take no slot), then the kit folders (shipped, then the player's), so Drift's first 32 slots
+// stay as they were.
 // This runs before any instrument exists; afterwards the library only grows, on this thread
 // (engines/inst/sample_library.h).
 void loadSamples(const AppConfig& config, bool log) {
@@ -41,6 +42,7 @@ void loadSamples(const AppConfig& config, bool log) {
         fs::makeDirs(mine);
         own = library.loadFolder(mine);
     }
+    if (!assets.empty()) shipped += library.loadUnslotted(fs::join(config.assetDir, "textures"), true);
     if (!assets.empty()) shippedKits = library.loadKits(assets, true);
     if (!mine.empty()) ownKits = library.loadKits(mine, false);
     // The renames the player has made, so old names still find their samples (wave 7).
@@ -140,6 +142,7 @@ AppCore::AppCore(const AppConfig& config)
         }
     }
     studio_.reset(new Studio(doc_, *engine_, registry_, *this));
+    studio_->moves = &recorder_;   // F1 records what the sticks do to the sound, too
     desk_.reset(new Desk(*studio_));
     openAtStart();
     syncEngine();
@@ -528,6 +531,7 @@ void AppCore::update(double dt) {
 
     tickAudition();
     syncEngine();
+    recorder_.afterSync(s);
     engine_->collectGarbage();
     engine_->readLive(s.live);
     if (config_.virtualTime) s.live.load = s.live.loadWorst = 0.f;   // a real clock against made-up time: not shown

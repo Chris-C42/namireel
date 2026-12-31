@@ -1,0 +1,252 @@
+# NamiReel wave 11 tour: moves. A line of notes, the cutoff recorded over it from the left stick
+# in SOUND, the move in NOTES, points put and dragged, a second parameter drawn with X, a stretch
+# copied, a move on a pattern beside its locks, and the clip's move on the tape. About 75 seconds.
+#   namireel --script scripts/w11-automation.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+# --- a bar of eighths on track 1 (Tide), and the loop on it ---
+wait 20
+down Menu
+tap Left
+up Menu                         # NOTES
+wait 6
+stick R 1 0                     # notes two steps long
+wait 3
+stick R 0 0
+wait 2
+tap A
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap L1                          # a bar back: to the start
+wait 4
+down Menu
+tap Right
+up Menu                         # TAPE
+tap L3                          # the start of the tape
+tap A                           # the loop on this bar
+stick L 0 -1                    # one bar long
+wait 30
+stick L 0 0
+wait 4
+
+# --- recorded live: F1, and the left stick on the cutoff ---
+down Menu
+tap Up
+up Menu                         # SOUND, Tide's engine page
+wait 10
+tap F1
+wait 30
+stick L 0 -0.8                  # the cutoff down over most of the bar
+wait 26
+shot w11-record-sound           # the red dot by CUTOFF, "rec move: cutoff"
+wait 20
+stick L 0 0.9
+wait 40
+stick L 0 0
+wait 60                         # round the loop: it is laid down
+shot w11-played-sound           # the next pass plays it: the band and the ring on the cell
+wait 60
+tap F1
+wait 20
+tap Start
+wait 10
+
+# --- the editor ---
+down Menu
+tap Left
+up Menu
+wait 100
+shot w11-roll-moves             # the roll says how many moves the clip has
+tap L1                          # the cursor to the start
+tap R3
+wait 100
+shot w11-editor                 # the curve under the notes
+tap Right
+tap Right
+tap Right
+wait 60
+down A
+tap Up
+tap Up
+tap Up
+shot w11-drag                   # a point put and dragged up
+up A
+wait 4
+tap Right
+tap Right
+stick R 0 -1                    # orange: the curve bent where the cursor is
+wait 20
+stick R 0 0
+wait 4
+shot w11-bent
+
+# --- the second parameter: the effect's first dial, drawn ---
+tap R1
+tap R1
+wait 90
+shot w11-effect-page
+down X
+tap Up
+tap Right
+tap Up
+tap Right
+tap Up
+tap Right
+tap Up
+tap Right
+shot w11-draw                   # X held: drawing
+up X
+wait 4
+
+# --- a stretch selected, copied, and pasted ---
+tap Left
+tap Left
+tap Left
+tap Left
+down Select
+tap Right
+tap Right
+tap Right
+shot w11-select                 # the stretch, and what Select offers
+up Select
+tap Y
+tap Right
+down Select
+tap Y
+up Select
+wait 4
+shot w11-paste
+down Select
+wait 2
+down B
+wait 16
+shot w11-clear-ring             # held: the move goes when the ring is full
+up B
+up Select
+wait 4
+
+# --- heard: three passes ---
+tap Start
+wait 60
+shot w11-playing
+wait 380
+tap Start
+wait 10
+
+# --- on a pattern: a move beside the locks ---
+tap R3                          # moves off
+down Menu
+tap R1
+up Menu                         # track 2
+wait 10
+down Select
+tap A
+up Select                       # a new pattern of sixteen steps
+wait 6
+tap A
+tap Right
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap Right
+tap Right
+tap A
+tap L3                          # locks: the engine page
+tap R1
+wait 4
+stick L 0 1                     # the cutoff locked on this step
+wait 30
+stick L 0 0
+wait 4
+shot w11-locks
+tap R3                          # over to the moves
+stick R 1 0                     # white: on to the cutoff
+wait 2
+stick R 0 0
+wait 90
+down X
+tap Down
+tap Down
+tap Down
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Left
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+up X
+wait 4
+shot w11-pattern                # the loop's curve, and the lock that stands out of it
+tap R3
+wait 4
+
+# --- on the tape ---
+down Menu
+tap Right
+up Menu
+wait 100
+shot w11-tape                   # the moves behind the notes on both tracks
+tap Start
+wait 200
+tap Start
+wait 10
+
+# --- a module without its move: it sleeps ---
+down Menu
+tap L1
+up Menu                         # track 1
+down Menu
+tap Up
+up Menu                         # SOUND
+wait 4
+down Select
+tap Up                          # another instrument
+up Select
+wait 4
+down Menu
+tap Left
+up Menu
+wait 4
+tap R3
+tap L1
+tap L1
+tap L1
+tap L1
+stick R 1 0                     # white: the second dial, where the cutoff was
+wait 2
+stick R 0 0
+wait 90
+shot w11-asleep

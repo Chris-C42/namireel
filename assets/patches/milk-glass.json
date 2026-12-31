@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "milk glass",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.0667, "depth": 0.16, "strike": 0.35, "fade": 0.55, "algorithm": 0.5714, "feedback": 0.0, "detune": 0.3, "blend": 0.22, "attack": 0.02, "decay": 0.8, "sustain": 0.35, "release": 0.56, "mode": 0.0, "glide": 0.0, "velocity": 0.6, "volume": 0.8333, "touch": 0.65, "taper": 0.55, "swell": 0.0, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.6, "depth": 0.35, "colour": 0.15, "mix": 0.4, "kind": 0.0, "spread": 0.9, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.5, "decay": 0.4, "tone": 0.45, "mix": 0.24, "kind": 0.0, "predelay": 0.03, "motion": 0.25, "hold": 0.0}
+  }
+ ]
+}

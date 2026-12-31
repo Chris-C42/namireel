@@ -43,16 +43,31 @@
 //   - the take covers only bars inside the selection;
 //   - with the loop on, the tape goes round as usual and only notes inside the selection are
 //     kept, pass after pass, until F1 or Start.
+//
+// Moves (wave 11). While notes are recorded, what a hand does to the track's sound is recorded too:
+// a stick (or the D-pad) on a parameter in the SOUND room, the value stick on a move in NOTES, and
+// in PLAY the right stick's tone offset. The parameter is held where the hand has it
+// (AudioEngine::holdParam), over whatever the clip plays, the engine says where on the tape each
+// value took effect, and the pass lays the move into the clip with the notes, placed by the same
+// clock: the output latency and the reaction time earlier. The sound's own settings stay as they
+// were. What a move does to one that is there already is the record mode, as for notes:
+//   replace    from where the hand first moves it, the pass is the hand's: let go, the parameter
+//              stays where it was left until the loop comes round or the recording ends;
+//   overdub    only while it moves: kMoveRest after the hand is still, the old move is back.
+// The tone offset springs back by itself in either mode. What was not touched in a pass keeps the
+// move it had. A parameter moved during the count-in or a pre-roll starts the recording there.
 #pragma once
 
 #include <cstdint>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "ui/rooms/studio.h"
 
 namespace nr {
 
-class Recorder {
+class Recorder : public MoveTaker {
 public:
     // What a recording keeps. Notes: what is played, as notes in clips (everything above).
     // Sound: nothing here; the app's TakeRecorder (app/take_recorder.h) records audio straight
@@ -63,6 +78,7 @@ public:
     static constexpr int kReactionFrames = kSampleRate / 100;   // 10 ms
     static constexpr float kClickLevel = 0.5f;   // the click while recording when the tape's own is off
     static constexpr int kEarlyTicks = kPPQ / 8; // pre-roll: how early a note may be and still be kept
+    static constexpr double kMoveRest = 0.25;    // a hand still for this long (seconds) has let go
 
     bool on() const { return on_; }
     // The count-in or the pre-roll is still running: nothing is being recorded yet.
@@ -105,6 +121,15 @@ public:
     // Drops everything without writing (the tape is being replaced).
     void abort();
 
+    // ---- moves (MoveTaker) ----
+    bool takesMoves(int track) const override { return on_ && !stopping_ && what_ == What::Notes && track == track_; }
+    void moveParam(Studio& s, int slot, int index, float value, bool selector, bool spring) override;
+    void letMove(Studio& s, int slot, int index) override;
+    bool heldValue(int track, int slot, int index, float* value) const override;
+    // Once per frame, after the engine has been given the frame's snapshot: parameters whose move is
+    // in the clip now are handed back to it.
+    void afterSync(Studio& s);
+
     // The level the metronome should have right now: the tape's click level, or kClickLevel
     // in its place while recording with "click while recording" on and the click level at 0.
     // A pre-roll always clicks, as a count-in does.
@@ -122,6 +147,22 @@ private:
     void addNote(int64_t start, int64_t end, int pitch, uint8_t velocity);
     void quantize(const Studio& s);
     void mergePass(Studio& s);
+    bool layDown(Studio& s, int64_t from, int64_t to);
+
+    // A parameter under the hand.
+    struct Hand {
+        RecordedMove move;          // since it was taken up, or since the loop came round
+        bool open = false;          // `move` has begun: the engine has said where
+        bool spring = false;
+        bool letting = false;       // the engine has been asked to let go of it
+        float value = 0.f;          // where the hand has it now
+        float start = 0.f;          // where it was when the hand took it up: what was heard until then
+        double movedAt = 0.0;       // Studio::time of the last change
+    };
+    Hand* handOn(int slot, int index);
+    void handEvent(Studio& s, const EngineEvent& e);
+    void closeHand(Hand& h, int64_t endTick);
+    void letHands(Studio& s, int64_t endTick, bool wrapped);
 
     What what_ = What::Notes;
     int stops_ = 0;
@@ -152,6 +193,15 @@ private:
     Held held_[128];
     std::vector<Note> notes_;   // starts in absolute tape ticks
     std::vector<uint32_t> takeClips_;   // the clips this recording has made (recordTake)
+    std::vector<Hand> hands_;
+    std::vector<RecordedMove> moved_;   // this pass's finished moves
+    // Those of the passes before, in order: notes that replace the clip they were laid into would
+    // take them away with it, and are followed by laying them again. Forgotten when anything else
+    // (an undo) has changed the tape since the last pass.
+    std::vector<RecordedMove> movedBefore_;
+    uint64_t movedRevision_ = 0;
+    std::vector<std::pair<int, int>> handBack_;   // slot and index, for afterSync()
+    int handTrack_ = 0;
 };
 
 }  // namespace nr

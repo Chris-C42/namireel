@@ -9,7 +9,7 @@ Button names are the Brick Pro's: A is the right face button, B the bottom, X th
 | Up | **PLAY** | Eight keys, chords, or pads for the focused track | Bend, modulation, and a temporary tone offset; on chords, the quality bend |
 | Down | **EDIT** | Navigate and edit | The four parameters of the page |
 
-- In EDIT, hold **L2** to borrow PLAY for as long as it is held.
+- In EDIT, hold **L2** to borrow PLAY for as long as it is held. In SOUND the second row and depth mode stay in sight meanwhile.
 - In PLAY, hold **R2** to borrow EDIT (main parameter row only). The thirds note layout and the chord surface use R2 for their own (a shift, a ninth) instead, and with Select held it shows the perform page's second row.
 - In PLAY, **Select + L1 / R1** switches the focused synth track between keys and chords (see "PLAY: the chords").
 
@@ -18,7 +18,7 @@ Button names are the Brick Pro's: A is the right face button, B the bottom, X th
 | Control | Action |
 |---|---|
 | Start | Play / stop |
-| F1 | Record on / off on the focused track, in the record mode: replace or overdub (see "Recording" under TAPE). What it records is the system sheet's **record as** row: notes, the track's sound, or the microphone (see "Recording sound") |
+| F1 | Record on / off on the focused track, in the record mode: replace or overdub (see "Recording" under TAPE). What it records is the system sheet's **record as** row: notes, the track's sound, or the microphone (see "Recording sound"). With notes, what the sticks do to the sound is recorded too: see "Recording moves" |
 | Select + F1 | Record one take in the other mode; stopping is the same as F1 |
 | F2 | Undo. Select + F2: redo. The step's name flashes in the status strip. |
 | Menu (hold) + D-pad | Go to a room: up SOUND, right TAPE, down MIX, left NOTES |
@@ -57,10 +57,27 @@ On a synth the eight buttons are degrees of the tape's scale, the eighth being t
 - L1 / R1: octave down / up (three each way).
 - L2: sustain while held.
 - Left stick, left/right: pitch bend, two semitones each way. Left stick up: modulation.
-- Right stick: a temporary offset on the instrument's blue (left/right) and green (up/down) parameters. Letting go restores them.
+- Right stick: a temporary offset on the instrument's blue (left/right) and green (up/down) parameters. Letting go restores them. While F1 records notes the offset is recorded as a move, so the tape plays what was heard (see "Recording moves" under TAPE); while a move plays one of the two, the offset is laid on top of it.
 - In the NOTES room with the tape stopped, the keys also write what they play at the cursor: see "PLAY, piano roll" below.
 - **Select + L1 / R1**: the track plays chords instead (see "PLAY: the chords"). A short message says which surface is on. It is saved with the tape, per track, and is not an undo step.
-- **Select held**: the perform page in the parameter band (see "PLAY: the perform page"). **Select + L2** turns the arpeggio on and off. With an arpeggio on, the keys held are arpeggiated, in the order they were pressed for "as played"; a key added while it runs joins it without starting it again.
+- **Select held**: the track's patch slots on the eight buttons (see "Patch quick slots"), and the perform page in the parameter band (see "PLAY: the perform page"). **Select + L2** turns the arpeggio on and off. With an arpeggio on, the keys held are arpeggiated, in the order they were pressed for "as played"; a key added while it runs joins it without starting it again.
+
+### Patch quick slots
+
+Every track has eight quick slots, one behind each of the eight buttons, each holding a whole track sound. With the slider at PLAY (or L2 borrowing PLAY), in any room:
+
+| Control | Action |
+|---|---|
+| Select + a button | The slot behind it, in play order: Down 1, Left 2, Up 3, Right 4, B 5, Y 6, X 7, A 8. **Filled:** its sound goes on the track, on the press. **Empty:** it keeps the track's sound. |
+| Select + R2 + a button | The same on the chord surface, where Select alone has the progression list. |
+
+- While Select is held the slots are listed over the foot of the scene, each with its button, its patch's name, and its instrument; the one the track has now wears a dot. The diamonds in the hint bar show the slots' numbers.
+- **The PATCH page looks after them** (see PATCH): there a slot is replaced or emptied.
+- **What a slot holds** is what a patch holds: the instrument, both effects, both sources with their depths, the octave, and the name. Whether the track plays keys or chords, and its strum and arpeggio, stay as they are. It is the sound itself, not a patch's name, so changing or deleting the patch later changes nothing.
+- **Notes that sound** ring on when the slot has the same instrument, and take its settings. Another instrument replaces them: they end with a fade of a few milliseconds, held keys sound again when struck again, and a clip's notes from the next one on. A running arpeggio steps on in the new sound.
+- **Undo:** a run of switches is one step, named after the last ("undo slot 2: paper boat"): F2 goes back to the sound before the first. A sound changed since it came out of its slot (a knob turned) is never lost: the next switch starts a step of its own. Pressing the slot again puts back the sound as it was kept. Filling, replacing, and emptying slots are not undo steps.
+- The slots are saved with the tape, per track. A version of NamiReel before 0.9 opens such a tape and plays it the same, but has no slots and leaves them out when it saves.
+- A switch is not recorded on the tape: a track plays all its clips with the sound it has now.
 
 ## PLAY: the pads
 
@@ -73,7 +90,7 @@ When the focused track's instrument is a drum module, the eight buttons are pads
 - Pads 1 to 8 are MIDI notes 36 to 43. **R1** switches to the second bank, pads 9 to 16 (notes 44 to 51), and **L1** back. The hint bar shows the pad numbers and the bank.
 - L2 and the sticks work as on the keys.
 - In the NOTES room with the tape stopped, the pads enter hits at the cursor step by step, as the keys do on a synth track: see the NOTES sections below.
-- A drum track always plays pads, whatever its surface says; Select + L1 / R1 there are the banks as ever, and it has no perform page.
+- A drum track always plays pads, whatever its surface says; Select + L1 / R1 there are the banks as ever, and it has no perform page. Select + a pad's button is a patch slot (see "Patch quick slots").
 - On **Flotsam** (the sample kit), a pad hit in the SOUND room is the pad its pages show from then on ("the pad last hit"): see "SOUND: Flotsam".
 
 ## PLAY: the chords
@@ -135,7 +152,7 @@ While Select is held the diamonds say what the eight buttons do instead, and the
 | Select + L3 / R3 | Octave down / up (three each way); also the perform page's orange cell |
 | Select + L1 / R1 | Keys instead of chords |
 | Select + L2 | The arpeggio on / off (see "PLAY: the perform page") |
-| Select + R2 (held) | The perform page's second row |
+| Select + R2 (held) | The perform page's second row; the eight buttons are the track's patch slots (see "Patch quick slots") |
 | Select + F2 | Redo |
 
 - **The progression list** is the tape's: saved with it, and keeping, replacing, and deleting are each one undo step ("keep Dm7", "replace with G", "delete F"). It shows as its place and length with the chord there, "3 / 8  Dm7", the chords either side ("< C", "G >"), and in list mode the next chord to play.
@@ -195,6 +212,8 @@ Pages: the instrument's own pages (for Tide: ENGINE, AMP), then FX 1, then FX 2,
 | Select (hold) | After 0.4 s, the pick list: the modules that can go in the page's slot, the one in it marked, and the track's patch |
 | Select + D-pad up / down | Change the module in the page's slot (one undo step); the pick list comes up at once |
 | Select + D-pad left / right | Load the previous / next patch in the PATCH page's filter (one undo step, named after the patch) |
+| Select + R1 | **Roll** the page: new values for its cells, both rows (see "Rolling a page") |
+| Select + L1 | Back a roll |
 | L3 (tap) | Depth mode for source A: the cells show and set how far A moves each parameter, until L3 is tapped again (see "Depths" below) |
 | R3 (tap) | Depth mode for source B, the same way |
 | L3 or R3 (hold) | Depth mode for that source while it is held, for a quick change with the other stick |
@@ -208,9 +227,20 @@ Pages: the instrument's own pages (for Tide: ENGINE, AMP), then FX 1, then FX 2,
 | A | **Use it**: the sound takes the highlighted sample (like a knob, no undo step). On the record row, open the record panel |
 | X | Hear the highlighted sample again; while it plays, stop it |
 | B | Back: the highlight goes to the sound's own sample, nothing changed |
+| Y (tap) | Open the record panel at once, from anywhere in the list (its last row still does too). Held with the D-pad, Y is the blue cell's fine adjust as ever |
 
   Leaving the page, the track, or the room (or hitting another pad) lets the highlight go, as B does. While the list is not up, A, X, and B are the colour buttons as ever. Nothing is heard while recording.
 - A Drift sound keeps its sample **by name**, so it plays the same sample when your own samples change the library's order. Sounds made before wave 6 name none and play their slot as they always did, until their sample is picked again.
+
+### Rolling a page
+
+On any page of SOUND but PATCH, **Select + R1** gives the page's cells new values, both rows. Press again for another roll; **Select + L1** goes back, one roll at a time, to the values before the first ("roll 3", "back to roll 2", "before the rolls").
+
+- **What stays:** volume, velocity, tuning (tune, Arcade's slide), the sample, the play mode, glide, and the effects' hold. So a roll never jumps in level or key.
+- **What moves, moves within limits**: a filter is not closed, an echo does not run away, an attack is seldom long, a wet effect stays part dry. A selector (Beacon's ratio and algorithm, a reverb's kind) changes on some rolls only, and Beacon's ratio only to those in tune with the note.
+- **A knob turned between rolls** is remembered: going back returns to it.
+- **Undo:** a run of rolls on a page is one undo step ("roll"); F2 puts back the sound before the first. Rolling another page starts another run, and the way back belongs to the last page rolled. Loading a patch, a slot, or a module, or undoing, ends it.
+- Flotsam's pad and lo-fi pages have nothing to roll (they are one pad's), and depth mode has to be left first.
 
 ### Drift's SAMPLE page
 
@@ -285,6 +315,23 @@ The voices of old game consoles, of no machine in particular: pulses, a stepped 
 - **Depths and locks.** Slide, raw, sweep, slide time, detune, vibrato, delay, and rate can be moved by the modulation sources and locked on pattern steps; wave, arp, speed, and frame are selectors (depth mode shows "fixed"), and a pattern step can lock them: a step can change the wave, or turn the arpeggio on.
 - **The picture:** the amusement arcade at the end of the pier, at night, with the big wheel behind it. Engine: the game screen in the window draws one cycle of the sound (six for noise) in pixels (blue, wave), as fine as a line at clean and in coarse blocks at raw, its grid and frame showing how coarse (orange, raw); the bulbs round the sign, the arpeggio's notes as pips inside it with the sounding one large, and the lit bulbs chasing round a frame at a time (green, arp; with it off, a group lit for each sounding voice); a rocket over the pier at each note, falling for a slide down onto the key, rising for one up to it, its trail as long as the slide (white). Row 2: the pulse's width as a bar under the screen, with the widths it passes marked when it sweeps (blue); the chase's spacing in the same bulbs (green, speed); how long the rocket's trail hangs (white, slide time); a ghost of the picture beside it on the screen (orange, detune). Vibrato: the neon wave on the sign beside the door, as deep as the vibrato (blue), after a straight run as long as the delay (green); the big wheel, with as many cars as the vibrato is fast, turning while it sounds (white); the bulbs round the door, five a side at 50 Hz and six at 60 (orange). The screen brightens with the chip's volume, in its steps; the near water is the waveform; a car on the wheel lights for each sounding voice.
 
+### Silt, the granular synth
+
+One sample from the library played as a cloud of grains: short pieces, 10 ms to a second long, taken from one place in it, up to eight at once for each key. The key sets the pitch; where in the sample the grains come from is a control of its own. Pick it like any instrument (it comes after Arcade). Its sample is chosen, heard, kept by name, and recorded exactly as Drift's is (above). Pages: ENGINE, AMP (as every synth's), GRAINS.
+
+| Page | Blue | Green | White | Orange | Second row (R2) |
+|---|---|---|---|---|---|
+| **engine** | **sample**: any in the library | **position**: where in it the grains come from | **size**: a grain's length, 10 ms to 1 s | **density**: how many sound at once, 0.25 to 8. Turning the size keeps it, so the cloud stays as thick | **tune** (-24 to +24 semitones), **scan** (moves the place by itself, -100 to +100 % of the sample's own speed; the centre is frozen; past an end it goes round), **scatter** (how far round the place grains fall, up to 2 s; off at the bottom), **spread** (stereo) |
+| **grains** | **waver**: each grain's own detuning, up to 2 semitones | **reverse**: the share of grains read backwards | **shape**: the grain's window: flat, a bell (the centre), or a pluck | **tone**: a low-pass, 150 Hz to 20 kHz; off at the top | **interval** (some grains moved by -12, +12, both, +24, +7, +7 +12, +5 +12, or +12 +19), **share** (how many of them), **timing** (how uneven the time between grains is), **clock** (free, or a grain on every 1/4 to 1/32, triplets too) |
+
+- **A note starts with its cloud already full**, so the AMP page's attack alone says how it comes in, however long the grains are. With the clock on it starts with one grain, on the note.
+- **The clock** sets the time between grains, so density then does nothing; a size longer than the step overlaps the next (up to eight deep). Timing still pushes them off the grid; put it at 0 for a strict rhythm.
+- **The same place on the tape makes the same cloud** every time, live, printed, or exported. The same note elsewhere makes another; on a still tape every note is another.
+- **Even grains hum.** With timing at 0 and no scatter, grains of one frozen moment repeat at their own rate, which is heard as a tone or a beating. Timing or scatter smooths it.
+- **The stick's modulation** (left stick up in PLAY) stirs: the grains fall wider and waver a little.
+- **Depths and locks.** Everything but sample, tune, interval, and clock can be moved by the modulation sources; a pattern step can lock those too.
+- **The picture:** the sea floor by lamplight. Engine: the floor's profile is the sample's outline (blue), a lamp on a line hangs over the place (green), the silt it stirs up is the grains, each over the place it is reading, as bright as it is loud, with a short streak the way it reads (white), and a shoal has a fish for each grain at once (orange). Row 2: the water's surface (blue, tune), an arrow from the lamp, or a ring when frozen (green, scan), two stakes in the floor (white, scatter), two strings of bubbles (orange, spread). Grains: the kelp waves (blue, waver), some of the shoal swims back (green, reverse), a shell has the window's outline (white, shape), light falls from above (orange, tone). Row 2: rungs of bubbles by the lamp (blue, interval), how many are filled (green, share), a row of pebbles (white, timing), a bell on the lamp's line (orange, clock).
+
 ### Breaker, the drive
 
 Drive and distortion, from a warm overdrive to a hard fuzz, with a speaker cabinet's colour to blend in. Pick it like any effect (Select + up / down on FX 1 or FX 2; it comes after Barnacle, before Spindrift), or put it on a send bus or the master effect in MIX: the master's drive stage is Breaker in the master effect slot. One page, DRIVE.
@@ -346,18 +393,20 @@ On Drift's SAMPLE cell, or the pad page's sample cell, step past the last sample
 - Gain, threshold, start, and normalise are the player's, kept in `state.json`, not in the tape. Every take has its DC removed.
 - The microphone's stream is opened once when the app starts and kept open, so opening the panel does not touch the sound card and the output carries on without a click. What it hears is thrown away unless the panel is up or a microphone take is running. (`--mic-standby 0` in `args.txt` opens it only when it is wanted, as before wave 7.) With no microphone the panel does not open, and the status strip says "no microphone". On the Brick Pro the microphone is the left capture channel (MIC1).
 
+- **While a move plays a parameter** (see "Moves" under NOTES), its cell wears a band over how far the move goes and a ring where it is now, and the picture follows it. Turning the cell sets the sound's own value, heard again where no move plays; the status strip says so ("cutoff moves in the clip: f1 records over it").
 - **The last-touched parameter** is the one a stick last moved, a colour button last pressed, or fine adjust last stepped. It wears a rounded outline round its whole box, in its own colour. Before anything on a page has been touched it is blue.
 - **Swapping keeps settings.** The instrument list is every synth, then every drum module; an effect slot's list is "empty", then every effect; MOD A's and MOD B's are "empty", then every source. A module that comes back to a slot comes back as it was set when it left (its modulation depths too), per track and slot, including when it left or returned by undo or redo. This memory lasts while the tape stays open; it is not saved with the tape.
 
 ### MOD A and MOD B
 
-The two pages after FX 2 hold the track's two modulation sources, A and B. Each can move any of the instrument's and the two effects' parameters, each by its own depth, and **B can also move A's own parameters** (its rate, shape, and so on). A cannot move B, so nothing goes round in a loop. Hold Select on either page for its pick list: empty, Buoy, Gull, Wake. Choosing one is an undo step; its settings are knobs like any other.
+The two pages after FX 2 hold the track's two modulation sources, A and B. Each can move any of the instrument's and the two effects' parameters, each by its own depth, and **B can also move A's own parameters** (its rate, shape, and so on). A cannot move B, so nothing goes round in a loop. Hold Select on either page for its pick list: empty, Buoy, Gull, Wake, Tiller. Choosing one is an undo step; its settings are knobs like any other.
 
 | Source | Main row | Second row |
 |---|---|---|
 | **Buoy**, an LFO | rate (0.02 to 20 Hz), shape (sine, triangle, ramp up, ramp down, square), phase (0 to 360 degrees), fade (0 to 10 s) | sync, trigger, polarity, smooth (0 to 100 %) |
 | **Gull**, random values | rate (0.05 to 30 steps a second), glide (0 to 100 % of a step), chance (that a step takes a new value), loop (off, or a pattern of 2 to 32 steps) | sync, trigger, polarity, seed (1 to 64) |
 | **Wake**, an envelope follower | attack (0.5 to 500 ms), release (10 ms to 5 s), gain (-12 to +36 dB), floor (-72 to -12 dBFS: the level that reads as nothing) | listen (pre fx, post fx), hold (0 to 500 ms), polarity, mode (follow, gate) |
+| **Tiller**, stick motion | length (1/4 to 8 bars), smooth (0 to 100 %), start (0 to 100 % of the loop), steps (off, or held at 2 to 32 steps a loop) | axis (up & down, left & right, reach), trigger (free, key, once), polarity, way (forward, backward, there & back) |
 
 - **sync** is free, or a length from 8 bars down to 1/32 (with 1/4, 1/8, and 1/16 triplets; bars of 4/4). Synced, the rate cell shows the length instead of a rate. While the tape plays, a synced Buoy or Gull takes its place from the tape, so it does the same thing every time the tape passes the same place, through loops, locates, and prints. Stopped, it runs on at the tempo.
 - **trigger** key: Buoy starts its cycle again at each note the track starts (live or from a clip; a chord is one start), and the fade starts again too; Gull takes a new value at each note instead of on a clock.
@@ -368,6 +417,25 @@ The two pages after FX 2 hold the track's two modulation sources, A and B. Each 
   - **Buoy:** a buoy riding a swell whose profile is the LFO's shape, drawn over the last cycles; the buoy stands at the output now. Blue the swell's line (rate: its wavelength), green the topmark (shape: ball, cone, can), white the moon (phase: how full), orange the sun (fade: it rises with the fade-in). Second row: blue the marker posts of the tempo grid (sync), green a bell under the topmark (key trigger), white the datum line the swell rides about (polarity), orange the oil slick that calms the water (smooth).
   - **Gull:** a gull whose height is the output, its recent flight trailing behind it. Blue its wingbeat (one beat a step), green the flight path (glide), white the gusts (chance), orange the jetty posts, one a step of the pattern (loop). Second row: blue the harbour clock (sync), green a fishing boat it follows (key trigger), white the datum line (polarity), orange the signal flag (seed).
   - **Wake:** a boat whose wake behind it is the output over the last few seconds. Blue the bow wave (attack), green how far back the wake lasts (release), white the size of the boat (gain), orange the floor mark on the tide gauge, where the level now also shows. Second row: blue the lighthouse beam (listening after the effects), green the anchor (hold), white the datum line (polarity), orange the boom across the water (gate mode).
+  - **Tiller:** a small boat, seen from above, steered along the recorded course; it stands where the loop is now, its tiller over as far as the stick was. Blue the buoys, one a beat (length; one a bar for 8 bars), green the course (smooth), white a flag where the loop begins (start), orange the posts it is held at (steps). Second row: blue the compass (axis), green the bell (key and once), white the datum line (polarity), orange the chevrons (way). With nothing recorded the boat lies at its mooring.
+
+### Tiller: recording a stick motion
+
+On a MOD page that holds Tiller, L3 records a gesture of the left stick instead of setting depths.
+
+| Control | Action |
+|---|---|
+| L3 (click) | Arm it: "push the left stick". Nothing is recorded yet, so there is time to start the tape |
+| Left stick | The first push begins the recording. It runs for one loop (**length**, so set that first), is heard as it is made, and stops by itself |
+| L3 while it records | Stop here. The part of the loop not reached keeps the gesture it had |
+| L3 while armed | Give it up |
+| F2 | The gesture there was before (a recording is one undo step) |
+
+- **In time.** With the tape playing (and trigger on free) every moment is kept at the place in the loop where the tape was, so it does not matter when the first push comes. The loop is counted from the tape's start: 2 bars begin at bars 1, 3, 5. With the tape stopped, or trigger on key or once, the loop begins at the first push and runs at the tape's tempo.
+- While it is armed or recording neither stick turns a cell; when it ends, the left one does not until it has been let go.
+- Going to another page, track, room, or PLAY ends a recording there and keeps it, as L3 does. Recording puts **start** back to 0 and **way** to forward.
+- **Afterwards** the length plays the same gesture faster or slower, and the axis can be changed: both of the stick's are always recorded. **Unipolar** gives how far the stick was from the middle, either way.
+- The gesture is kept with the sound: in the tape and in a patch, and when another source is tried and Tiller comes back. A version before this one opens such a tape, shows the source as missing, and loses the gesture if it saves it.
 
 ### Depths
 
@@ -405,6 +473,10 @@ The last page of SOUND is the patch list. A patch is the whole track sound: the 
 | X | Keep the track's sound as a new patch in your folder |
 | B (hold) | Delete the highlighted patch: held for half a second, with a ring filling in its row. Only your own. A tap deletes nothing and says so. |
 | Select + X | Rename the highlighted patch on the keyboard (see "The keyboard" under the system sheet). Only your own. |
+| Select (held) | The track's eight quick slots, in place of the patch's details |
+| Select + D-pad up / down, or the white cell | Pick a slot |
+| Select + A | Keep the track's sound in the slot. Over a filled one: held for half a second, with a ring; a tap says so |
+| Select + B (hold) | Empty the slot: held for half a second, with a ring |
 | L2 (hold) | Borrow PLAY: try the sound without leaving the page |
 | Y + D-pad | Fine adjust of the highlight |
 | Select + Y | Highlight back to the top |
@@ -420,7 +492,7 @@ The last page of SOUND is the patch list. A patch is the whole track sound: the 
 
 ## TAPE
 
-The machine, a ruler with the bars and the markers, and the eight tracks under a fixed playhead. This is where a song is arranged: pieces of tape are selected, cut, lifted, copied, dropped, joined, printed, and bounced here. A **piece** is a clip (notes, drawn as an outline) or a region (audio, drawn solid).
+The machine, a ruler with the bars and the markers, and the eight tracks under a fixed playhead. This is where a song is arranged: pieces of tape are selected, cut, lifted, copied, dropped, joined, printed, and bounced here. A **piece** is a clip (notes, drawn as an outline) or a region (audio, drawn solid). A clip with moves shows the widest of them as a faint line behind its notes.
 
 | Parameter | Main row | Second row (R2 held) |
 |---|---|---|
@@ -486,7 +558,7 @@ There is no erase: a lift that is never dropped is one. Every edit is one undo s
 
 ### Print and bounce
 
-- **Print** (X held) turns the clip under the playhead into audio, through the machine's record stage. The clip's notes are gone from the tape afterwards (undo brings them back), which is why it wants the hold.
+- **Print** (X held) turns the clip under the playhead into audio, through the machine's record stage. The instrument's moves are in the audio; the effects' and the modulation sources' stay in a clip without notes over it, since those play live after a print. The clip's notes are gone from the tape afterwards (undo brings them back), which is why it wants the hold.
 - **Bounce** (Select + X held) mixes what is heard in the selection on every other track into audio on the focused track. With no selection it takes the loop.
   - It is the other tracks as they are heard: their effects, levels, pans, mutes, solos, and sends. The master's own stages and the machine's wobble and hiss are left out, since the new audio plays back through them; the machine's record stage is applied, as for a print.
   - **The tracks it mixed are muted, not erased.** One undo takes the bounce away and lets them be heard again.
@@ -534,6 +606,26 @@ F1 starts (and starts the tape if it is stopped). Play in PLAY, or hold L2 in ED
 - Patterns fold, loop passes layer, a punch limits it all to the selection (a clip does not grow past it), and audio is left alone, as in replace.
 
 The mode is the **record** row of the system sheet (the player's, kept between sessions). **Select + F1** starts a take in the other mode, for that take only; the next F1 records as set. While Select is held the hint bar's F1 says which ("replace" or "overdub"). In TAPE with a selection, Select + F1 punches into it in the other mode. A take's mode is fixed when it starts: changing the row meanwhile does not change it.
+
+#### Recording moves
+
+While F1 records notes, **anything a hand does to the track's sound is recorded as a move**: a curve for that parameter, kept in the clip (see "Moves" under NOTES for changing it afterwards).
+
+| Where | What to do |
+|---|---|
+| SOUND, slider at EDIT | Move any cell of the instrument, the effects, or MOD A and B with its stick (the D-pad and fine adjust work too) |
+| SOUND or any room at PLAY | The right stick's tone offset, while playing |
+| NOTES with the moves showing | The right stick, up and down, on the parameter in the strip |
+
+- What the hand does is heard at once, and the next pass of the loop plays it. The cell wears a **red dot** while the hand has it, and the status strip says "rec move: cutoff".
+- **In replace**, the pass is the hand's from the first touch: let go, and the parameter stays where it was left until the loop comes round (or recording stops). **In overdub** only the moment it moves is replaced: a quarter of a second after the hand is still, the move that was there is back. The tone offset springs back by itself in both.
+- What is not touched in a pass keeps the move it had, and the notes stay as they are. Several parameters may be moved in one pass, and each pass, notes and moves together, is one undo step.
+- **The sound's own settings do not change** while F1 records: the move is in the clip, and the sound is as it was wherever no move plays. (With F1 off, or with **record as** on track sound or microphone, a cell is a knob as ever. A stick still pushed when F1 stops does nothing more until it is let go.)
+- A parameter moved during a count-in or a pre-roll starts the take where it was put.
+- Where there is no clip, one is made over the bars of the move. It may hold no notes at all: over a printed region it moves the effects.
+- On a clip that loops, and on a pattern, a move lands in the loop where it was heard; of a long one, the last pass stays.
+- In replace, recording **notes** over a clip cuts away what the bars held, moves included, as tape does; the moves made in the same recording stay. Overdub keeps everything.
+- A move is placed like a note, earlier by the output's delay and the reaction time, and thinned to the few points that make its shape.
 
 **The record light** wears a small plus at its upper right whenever a take would be an overdub, or is one: beside the stop or play mark in the setting's mode, and in red beside the red light while an overdub is recording. In replace there is no plus. The F1 hint says "overdub" (or "punch over") instead of "rec" (or "punch").
 
@@ -645,7 +737,8 @@ The focused track's notes along the tape, with a cursor: a piano roll for a synt
 - **On a note** (or with notes selected), white and orange change those notes, and their two cells wear the outline. One turn of the stick is one undo step.
 - **On empty tape** they set what the next note placed will get, shown by the cursor's box (as long as the note will be) and the meter at the right edge. Shaping a note does not change what the next one gets.
 - **The picture:** the cursor's column is blue and its row green; its box is white; the velocity meter is orange. The tape outside every clip is dimmed, and a clip has a line along its top and at its ends. Bar numbers and the loop are on the ruler. The view scrolls, a bar and a row at a time, to keep the cursor in it.
-- **With the tape stopped the playhead follows the cursor**, so Start plays from where the work is.
+- **With the tape stopped the playhead follows the cursor**, so Start plays from where the work is. (Step entry that walks out of the loop's end leaves the playhead at the loop's start: Start plays what was entered.)
+- **R3 shows the clip's moves** under the notes: see "Moves" below. The caption counts them ("2 moves").
 - **Entering the room** puts the cursor at the playhead. If the track has no clip there, it starts at the nearest clip instead: the one before, else the one after.
 
 ### EDIT
@@ -665,7 +758,8 @@ The focused track's notes along the tape, with a cursor: a piano roll for a synt
 | Select + A | On empty tape: a new pattern of sixteen steps at the cursor, each as long as the room's grid (eight where the next clip leaves only room for those). On a clip, held for half a second with a ring: turn it into a pattern, its steps the room's grid, or a pattern back into notes. A tap there does nothing. |
 | Select + B (hold) | Delete the clip under the cursor: held for half a second, with a ring that fills. A tap deletes nothing. |
 | Select + L1 / R1 | Jump to the previous / next clip on the track |
-| L3 or R3 (tap) | In a pattern: lock mode on and off (below) |
+| L3 (tap) | In a pattern: lock mode on and off (below) |
+| R3 (tap) | The moves on and off (below) |
 | R2 (hold) | The view row, below; in a pattern, its shape: the step's length, the steps, and the repeats |
 
 - **Rows are the notes of the tape's scale.** A note off the scale is drawn between two rows, thinner, and the cursor stops on it when it moves up or down through that column, so it can be edited like any other. Dragged a row, it joins the scale. The view row switches to all twelve semitones; there the scale's rows are lit and the others dark.
@@ -725,7 +819,7 @@ A pattern is the step sequencer, as a clip on the tape: a loop of 1 to 64 steps,
 - A lock goes only onto the module it was set on: copied to a track whose instrument or effect is another, those locks are left out, and the status strip says how many.
 - Steps pasted outside a pattern are laid down as plain notes: no chance, no ratchet, no locks.
 
-**Lock mode** (L3 or R3 tap, in a pattern): the four colours are a page of the cursor's step. It opens on the **step page**, and then the track's sound: moving a colour there locks that parameter on the cursor's step. The cells show the step's value; a locked one (on the step page, a chance under 100 % or a ratchet) wears the outline.
+**Lock mode** (L3 tap, in a pattern): the four colours are a page of the cursor's step. It opens on the **step page**, and then the track's sound: moving a colour there locks that parameter on the cursor's step. The cells show the step's value; a locked one (on the step page, a chance under 100 % or a ratchet) wears the outline.
 
 | Page | Blue | Green | White | Orange |
 |---|---|---|---|---|
@@ -745,7 +839,46 @@ The step page's cells are grey on a step with no notes, and moving them says "no
 | X | Lay the locks copied on the cursor's step, replacing its own, and move on a step: X after X fills a run |
 | Select + Y, X, B, or A | Clear that colour's lock on this step. On the step page: Select + Y puts the chance back to 100 %, Select + X the ratchet off. |
 | B (hold) | Clear every lock on this step: held for half a second, with a ring. A tap says to hold. |
-| L3 or R3 (tap) | Lock mode off. Leaving the pattern ends it too. |
+| L3 (tap) | Lock mode off. Leaving the pattern ends it too. R3 changes over to the moves. |
+
+### Moves
+
+A **move** is a curve for one parameter of the track's sound, kept in the clip: the clip plays it, loops it, and takes it along when it is cut, copied, or dropped. Any parameter of the instrument (its amp page among them), of FX 1 and FX 2, and of MOD A and MOD B can have one, as many as a clip needs. They are recorded with F1 (see "Recording moves" under TAPE) or made here.
+
+A tap of **R3** shows them: a strip under the notes with one parameter's curve, its range written at the left edge and its name at the top. The four colours are then:
+
+| Colour | Stick | Value |
+|---|---|---|
+| Blue | Left stick, left/right | Time, in grid steps (R2's row has the grid, as for the notes) |
+| Green | Left stick, up/down | Height: where A puts a point. Moving in time, the cursor rides along the curve |
+| White | Right stick, left/right | Move: which parameter, a push a step, in the order of SOUND's pages |
+| Orange | Right stick, up/down | The value of the point under the cursor, or of the points selected. Where there is no point it makes one, so a curve is bent by pushing up or down anywhere along it. While F1 records, it moves the parameter itself |
+
+| Control | Action |
+|---|---|
+| D-pad left / right | The cursor a grid step |
+| D-pad up / down | The height by 5 % (a selector: one choice) |
+| A (tap) | Put a point at the cursor |
+| A (hold) + move | Drag the point under the cursor, the one just put, or with a selection all of its points |
+| X (hold) + move | **Draw**: the curve follows the cursor, sticks or D-pad, replacing what it passes |
+| B | Delete the point under the cursor, or the selected points |
+| Select (hold) + move | Select a stretch; a tap lets it go |
+| Select + X | Select the whole of the move |
+| Y | Copy the stretch selected, or with none the whole move |
+| Select + Y | Paste at the cursor, onto any parameter; the cursor moves on, so pastes follow one another |
+| Select + B (hold) | Clear this parameter's move from the clip: half a second, with a ring |
+| L1 / R1 | The previous / next page of the sound |
+| Select + L1 / R1 | The previous / next parameter this clip moves |
+| R3 (tap) | Back to the notes. L3, in a pattern, changes over to lock mode |
+
+- Each of these is one undo step, however far a drag, a drawing, or a turn goes.
+- Between points a move is a straight line; before the first and after the last it stays level. A **selector** (a wave, an algorithm, a sync) stays on each point's choice until the next, and never passes through the ones between.
+- Where the clip has no move of the parameter, a dashed line shows the sound's own value. Outside every clip, A makes a clip for the point as it does for a note.
+- **On a pattern** a move runs over the loop, beside the locks. A step's lock wins for that step; the strip shows it as a bar. A pattern turned into notes keeps the sound of both, as one move.
+- **What acts on what:** a hand recording, then a step's lock, then the move, then the sound's own value; the modulation sources (Buoy, Gull, Wake) swing about whichever it is.
+- **A move belongs to its module.** With another instrument or effect in the slot (or a patch loaded with one) it sleeps: it stays in the clip, does nothing, and wakes when the module is back. The strip says "asleep: a move made for Tide". A patch with the same module plays the moves with its own settings under them.
+- A note tried out here with the tape stopped sounds with the moves at the cursor.
+- A tape whose moves an older version would play wrongly (on a pattern, of a selector or a modulation source, or asleep) is refused by versions before this one, which say it was saved by a newer version.
 
 ## System sheet (Menu tap)
 
@@ -880,6 +1013,7 @@ A name that is empty or already taken is refused with a word in the status strip
 
 - **The range:** the loop when it is on, exactly. Otherwise from the start of the tape to the end of its last piece, and on until echoes and releases have died away (ten seconds at most), with a short fade at the very end.
 - The mix is what the tape plays: effects, mixer, master, and machine. Muted tracks are left out of the mix and get no file.
+- The sheet stays up when an export starts; B closes it.
 - It runs in the background with its progress in the status strip ("exporting 40 %"). Nothing is locked: the tape can be played, edited, or changed for another meanwhile, and the export is of the tape as it was when it started. Leaving the app gives an unfinished export up.
 
 ## Samples and kits on the card
@@ -887,7 +1021,8 @@ A name that is empty or already taken is refused with a word in the status strip
 - **Your samples** are the WAV files in `<data>/samples` (on the Brick Pro `/mnt/SDCARD/NamiReel/samples`), read when the app starts, in name order, after the ones shipped with the app. Samples made by sampling the tape or recording are written there and join the library at once.
 - **Copied in while the app runs** (wave 7): the folder is looked at again, in the background, when the sample browser opens and when you come to a page with a sample list (Drift's engine page, Flotsam's pad page) or Flotsam's kit page. New files and kit folders join the library ("3 samples from the card"); a file that has changed is read again and replaces its sample (a loose one keeps its slot); a file or kit folder taken away goes, and sounds that played it go silent and keep its name. New loose files take the slots after the others; the next start puts every file in name order again, as ever.
 - `<data>/samples/renamed.json` keeps the renames made in the app (see "Samples" under the system sheet). It is not a sample, and the app reads it at the start.
-- **A folder of WAVs inside it is a kit**: its first sixteen files in name order go to pads 1 to 16, named "<folder>/<file>". The app ships three, made by printing Shingle's drums through the tape machines: "dry dock" (the clean kit on the cassette), "net loft" (boxy, on the tired reel-to-reel), and "pier head" (electro, through the 12-bit sampler). Kit files are never among Drift's 32 slots, so they do not move a slot an older sound plays; Drift reaches them by name.
+- **A folder of WAVs inside it is a kit**: its first sixteen files in name order go to pads 1 to 16, named "<folder>/<file>". The app ships six. Three are Shingle's drums printed through the tape machines: "dry dock" (the clean kit on the cassette), "net loft" (boxy, on the tired reel-to-reel), and "pier head" (electro, through the 12-bit sampler). Three came later: "signal box" (a chip's drums and beeps, by Arcade), "tar barrel" (dusty drums driven hard), and "wreck bell" (struck metal and glass, by Beacon, over soft drums). Kit files are never among Drift's 32 slots, so they do not move a slot an older sound plays; Drift reaches them by name.
+- **Textures:** the app also ships twelve sounds beyond Drift's first eight, named "textures/<file>": nine long, slowly changing ones that loop without a seam (harbour drone, far choir, bowed iron, tide wash, rain on slate, drowned bells, ice creak, fog organ, short wave) and three played ones (felt key, shell flute, pluck box). They come after your own loose samples in the lists and take none of Drift's slots, so older sounds keep what they played. All are tuned to C; harbour drone lies two octaves lower.
 - **What loads:** mono or stereo WAV, 8, 16, 24, or 32-bit integer, 32 or 64-bit float, A-law, mu-law, and Microsoft and IMA ADPCM, at any rate from 1 kHz to 384 kHz (played at their own rate). A file with more than two channels, or one that cannot be read, is skipped with a line in the log; a kit goes on with the files it could read. A file longer than 30 seconds is cut to its first 30.
 - **Room:** samples are held in memory as floats (a second of stereo is 384 KB), 128 MB of them at most. Files past that are left out at start-up (the log says so), and sampling or recording says "no room for more samples".
 - **A sample that is not on the device** (a tape or patch made elsewhere, or a file moved away): Drift plays nothing at that slot and shows "missing"; a Flotsam pad is silent and keeps its name. The names are kept, so putting the file back brings the sound back.

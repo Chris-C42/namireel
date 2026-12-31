@@ -7,7 +7,8 @@
 // before them, so a note hears its own step's values from its first sample: an instrument that
 // takes a value as a note starts (a drum kit's choice, say) plays the locked one. A lock the next
 // step does not hold goes back to the sound's own value at once, before that step's notes too.
-// The lanes of ordinary clips are left to Renderer::automate(), which reads them where the block
+// Moves on a pattern (AutoLane::curve) come after the locks and leave a locked parameter alone:
+// audio/clip_moves.cpp. The lanes of ordinary clips from before there were moves are left to Renderer::automate(), which reads them where the block
 // starts, after the notes, as it always has.
 //
 // A lock is the parameter's base value, as automation is: the renderer keeps it as what it last
@@ -64,7 +65,8 @@ void Renderer::lockSteps(int track, bool running, double tick) {
         double local = tick - (double)c->start;
         if (c->loopLength < c->length) local = std::fmod(local, (double)c->loopLength);
         for (const AutoLane& lane : c->lanes) {
-            if (lane.slot > 2 || lane.param >= kParamsPerModule || lane.points.empty()) continue;
+            if (lane.curve || lane.slot > 2 || lane.param >= kParamsPerModule || lane.points.empty()) continue;
+            if (st.held[lane.slot] & (1u << lane.param)) continue;   // a hand is on it
             const float v = lockValue(lane, local);
             if (!(v >= 0.f)) continue;   // no lock on this step
             SlotState& sl = st.slots[lane.slot];

@@ -229,7 +229,7 @@ TEST_CASE("controls card: Select, R2, and Menu held show their layers for as lon
     CHECK(std::string(card(d).view(d.studio()).page) == "maps/play.html");
     d.down(Btn::Select);
     d.frame();
-    CHECK(layerOf(d) == "always/select");   // the keys have no Select layer of their own in the maps
+    CHECK(layerOf(d) == "play/keys-select");   // the quick slots and the perform page (wave 11)
     d.up(Btn::Select);
     d.down(Btn::R2);
     d.frame();

@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "rusted bow",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 1.0, "start": 0.0, "length": 1.0, "tone": 0.85, "tune": 0.5, "loop": 1.0, "reverse": 0.0, "fade": 0.4, "attack": 0.66, "decay": 0.8, "sustain": 0.9, "release": 0.8, "mode": 0.0, "glide": 0.0, "velocity": 0.35, "volume": 0.8648, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "textures/03-bowed iron"}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.82, "feedback": 0.5, "age": 0.6, "mix": 0.28, "sync": 0.0, "spread": 0.9, "lowcut": 0.45, "hold": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.76, "tone": 0.4, "mix": 0.4, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ]
+}

@@ -373,9 +373,9 @@ void SystemSheet::button(Studio& s, Btn b, bool down) {
         } else if (sel_ == kSamples) {
             samples_.open(s);
         } else if (sel_ == kExport || sel_ == kExportTracks) {
-            // In the background, like a save; the status strip shows how far it has got.
+            // In the background, like a save; the status strip shows how far it has got. The sheet
+            // stays, so the next B closes it and nothing lands in the room (wave 11).
             s.host.exportTape(sel_ == kExportTracks);
-            close(s);
         } else if (sel_ == kNewTape) {
             close(s);
             s.host.newTape();

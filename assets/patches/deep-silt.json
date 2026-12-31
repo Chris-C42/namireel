@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "deep silt",
+ "tags": ["ambient"],
+ "octave": -1,
+ "instrument": {
+  "id": "nami.silt",
+  "params": {"sample": 0.2258, "position": 0.4, "size": 0.8495, "density": 0.8644, "tune": 0.75, "scan": 0.5, "scatter": 0.592, "spread": 0.7, "attack": 0.7511, "decay": 0.8671, "sustain": 0.9, "release": 0.7978, "mode": 0.0, "glide": 0, "velocity": 0.3, "volume": 0.9259, "waver": 0.06, "reverse": 0.5, "shape": 0.5, "tone": 0.583, "interval": 0.75, "share": 0.35, "timing": 0.5, "clock": 0.0},
+  "samples": {"sample": "08-sub"}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.8, "bits": 0.75, "wear": 0.35, "mix": 0.4, "kind": 0.5, "jitter": 0.1, "filter": 0.72, "gate": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.7, "decay": 0.72, "tone": 0.3, "mix": 0.3, "kind": 0.6667, "predelay": 0.1, "motion": 0.4, "hold": 0}
+  }
+ ]
+}

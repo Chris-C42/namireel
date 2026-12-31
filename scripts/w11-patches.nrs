@@ -1,0 +1,194 @@
+# NamiReel wave 11: the patch quick slots, rolling a page, the record key of the sample list, the
+# textures and new kits, and row 2 while L2 tries a sound.
+#   namireel --script scripts/w11-patches.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+wait 20
+# --- Rolling the engine page three times, back one ---
+down Select
+wait 4
+tap R1
+wait 10
+shot w11-patches-roll-1
+tap R1
+wait 10
+tap R1
+wait 10
+shot w11-patches-roll-3
+tap L1
+wait 6
+shot w11-patches-roll-back
+up Select
+wait 10
+
+# --- Row 2 stays while L2 borrows PLAY ---
+tap R2
+wait 4
+down L2
+wait 2
+down Down
+down Up
+wait 40
+shot w11-patches-row2-try
+up Down
+up Up
+up L2
+wait 20
+tap R2
+
+# --- PATCH: slots filled from the page ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 6
+shot w11-patches-page
+tap A
+wait 4
+down Select
+tap A
+wait 6
+shot w11-patches-kept-1
+tap Down
+wait 2
+up Select
+tap Down
+tap Down
+tap A
+wait 4
+down Select
+tap A
+wait 4
+tap Down
+up Select
+tap Down
+tap Down
+tap Down
+tap Down
+tap A
+wait 4
+down Select
+tap A
+wait 4
+# Over a filled slot: the ring.
+tap Up
+down A
+wait 16
+shot w11-patches-replace-ring
+wait 20
+up A
+wait 4
+shot w11-patches-replaced
+down B
+wait 16
+shot w11-patches-empty-ring
+up B
+up Select
+wait 6
+
+# --- PLAY, Select held: the slots, on the keys ---
+slider play
+wait 6
+down Select
+wait 8
+shot w11-patches-slots-keys
+tap Down
+wait 4
+shot w11-patches-slots-1
+up Select
+wait 4
+down Down
+down Up
+wait 60
+down Select
+tap Left
+up Select
+wait 40
+up Down
+up Up
+wait 30
+# An empty one keeps the sound.
+down Select
+wait 2
+tap A
+wait 4
+shot w11-patches-slots-keep
+up Select
+wait 6
+
+# --- The same on the chords, with R2 ---
+down Select
+tap R1
+wait 4
+shot w11-patches-chords-select
+down R2
+wait 4
+shot w11-patches-chords-slots
+up R2
+tap R1
+up Select
+wait 6
+
+# --- In TAPE too, and one undo for the run ---
+down Menu
+tap Right
+up Menu
+wait 8
+down Select
+wait 4
+tap Down
+tap Left
+wait 4
+shot w11-patches-slots-tape
+up Select
+tap F2
+wait 6
+shot w11-patches-undo
+down Menu
+tap Up
+up Menu
+wait 8
+slider edit
+wait 6
+
+# --- Drift's list: the textures after the first eight, and Y to the record panel ---
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 4
+shot w11-patches-engine
+down Select
+tap Up
+tap Up
+up Select
+wait 20
+# Ten on past the first eight: among the textures. The highlight is heard, the sound keeps its own.
+tap Up
+wait 20
+shot w11-patches-textures
+tap Y
+wait 20
+shot w11-patches-record-panel
+tap B
+wait 10
+
+# --- Flotsam's kits: the three new ones after the first three ---
+down Select
+tap Down
+tap Down
+tap Down
+up Select
+wait 10
+tap R1
+tap R1
+wait 6
+tap Right
+tap Right
+tap Right
+wait 6
+shot w11-patches-kits

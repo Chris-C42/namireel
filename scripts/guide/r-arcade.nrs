@@ -2,7 +2,7 @@
 # The guide's recipe "arcade": a short tour of Arcade, the chip synth, on track 1 of a new tape.
 # Arcade in the instrument slot (Select + Up four times), the arpeggio on (green) and a chord
 # with L2 held (PLAY borrowed), raw up (orange), slide (white) for a zap, then the starter
-# patch "gull dive" from the PATCH page (the filter "arcade", Down four times from the top).
+# patch "gull dive" from the PATCH page (the filter "arcade", Down six times from the top).
 #   run-one.sh WORK r-arcade
 # At 100 BPM a beat is 36 frames and a bar 144.
 
@@ -73,7 +73,7 @@ wait 4
 up L2
 wait 30
 
-# --- 5. PATCH: seven pages on, the filter arcade, gull dive (four down from the top) ---
+# --- 5. PATCH: seven pages on, the filter arcade, gull dive (six down from the top) ---
 tap R1
 tap R1
 tap R1
@@ -84,6 +84,8 @@ tap R1
 wait 6
 tap Right
 wait 6
+tap Down
+tap Down
 tap Down
 tap Down
 tap Down

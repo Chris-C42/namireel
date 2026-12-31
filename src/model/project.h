@@ -14,6 +14,7 @@
 
 #include "core/types.h"
 #include "model/kit.h"
+#include "model/motion.h"
 #include "model/perform.h"
 
 namespace nr {
@@ -38,11 +39,15 @@ struct AutoPoint {
     float value = 0.f;          // normalised
 };
 
-// One automated parameter inside a clip. Values are linear between points.
+// One automated parameter inside a clip (model/automation.h). Values are linear between points.
 struct AutoLane {
-    uint8_t slot = 0;           // 0 instrument, 1 FX 1, 2 FX 2, 3 mod
+    uint8_t slot = 0;           // SoundSlot (core/slots.h): 0 instrument, 1 FX 1, 2 FX 2, 3 mod A, 4 mod B
     uint8_t param = 0;          // paramIndex()
     std::vector<AutoPoint> points;   // sorted by tick
+    bool curve = false;         // a move, recorded or drawn. False: a pattern's step locks (model/pattern.h),
+                                // or a lane from before wave 11
+    bool hold = false;          // a selector's: each value lasts until the next point
+    std::string module;         // the module the move was made for, and sleeps without; "" plays with any
 };
 
 // A point's value where a pattern clip's step has no lock (model/pattern.h): the parameter
@@ -143,6 +148,8 @@ struct ModuleState {
     std::string sample;
     // A sample kit's pads (nami.flotsam, model/kit.h); null for every other module.
     KitPtr kit;
+    // A recorded stick gesture (nami.tiller, model/motion.h); null for every other module.
+    MotionPtr motion;
 };
 
 enum class PlaySurface : uint8_t { Keys = 0, Pads = 1, Chords = 2, Wheel = 3 };
@@ -157,6 +164,15 @@ struct Sound {
     PlaySurface surface = PlaySurface::Keys;
     PerformSettings perform;    // strum, arpeggio, latch: how this track is played live (model/perform.h)
 };
+
+// A quick slot (wave 11): a whole sound put by for a track, to be switched to while playing.
+// Eight a track, kept with the tape. A slot holds the sound itself and not a patch's name, so a
+// tape sounds the same on another device, and after the patch it came from has been changed or
+// deleted. Null: an empty slot. Its `surface` and `perform` are not used: they are how a track
+// is played, which stays with the track.
+constexpr int kQuickSlots = 8;
+using SoundPtr = std::shared_ptr<const Sound>;
+using QuickSlotRow = std::array<SoundPtr, kQuickSlots>;
 
 struct Strip {
     float level = 0.75f;        // 0..1
@@ -181,6 +197,7 @@ struct Project {
     std::string name = "untitled";
     ArrangementPtr arrangement;            // never null
     std::array<Sound, kTracks> sounds;
+    std::array<QuickSlotRow, kTracks> quick;   // each track's quick slots; no part of what is heard
     std::array<Strip, kTracks> strips;
     Master master;
     int focusTrack = 0;

@@ -23,6 +23,9 @@ tap Down
 tap Down
 tap Down
 tap Down
+tap Down
+tap Down
+tap Down
 tap Down                                # crate dust
 tap A
 wait 12
@@ -127,7 +130,7 @@ tap R1
 wait 20
 shot r-chop-03-kept
 
-# --- 4. Track 2, SOUND, back to the first page, Flotsam (Select held, Up six times) ---
+# --- 4. Track 2, SOUND, back to the first page, Flotsam (Select held, Up seven times) ---
 down Menu
 tap R1
 tap Up
@@ -147,12 +150,25 @@ tap Up
 tap Up
 tap Up
 tap Up
+tap Up
 up Select
 wait 20
 shot r-chop-04-flotsam
 
-# --- 5. The pad page's green sample cell: to the record row, back one, A uses it ---
+# --- 5. The pad page's green sample cell: to the record row (it stops there, so a few
+# presses more than the list needs today do no harm), back one, A uses it ---
 tap X
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
 tap Up
 tap Up
 tap Up

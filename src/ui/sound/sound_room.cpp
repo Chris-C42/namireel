@@ -31,8 +31,16 @@
 //     and the track's patch. It shows once Select has been held alone for kPickDelay, or at
 //     once with the first Select + D-pad press; a press of anything else during the hold
 //     (F2 for redo, a colour for reset, Start) keeps it away, so those chords never flash it;
-//   - on Drift's engine page, the sample list, while the SAMPLE cell is being changed and
-//     for kSampleLinger after.
+//   - on Drift's engine page (and Silt's), the sample list, while the SAMPLE cell is being changed
+//     and for kSampleLinger after. A tap of Y while it is up opens the record panel.
+//
+// Wave 11: Select + R1 rolls the page's parameters and Select + L1 goes back through the rolls
+// (ui/sound/randomise.h). On PATCH the white cell picks one of the track's quick slots, Select
+// shows them, Select + A keeps the track's sound in it, and Select + B held empties it
+// (ui/sound/quick_slots.h).
+//
+// On the MOD page of a Tiller, the stick motion source, a click of L3 records a gesture
+// (ui/sound/motion_record.h): while it is armed or recording the sticks are the gesture's.
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -44,10 +52,14 @@
 #include "ui/kit/draw.h"
 #include "ui/kit/keyboard.h"
 #include "ui/rooms/desk.h"
+#include "ui/rooms/moves.h"
 #include "ui/scene.h"
 #include "ui/sound/kit_ui.h"
 #include "ui/sound/mod_view.h"
+#include "ui/sound/motion_record.h"
 #include "ui/sound/patch_browser.h"
+#include "ui/sound/quick_slots.h"
+#include "ui/sound/randomise.h"
 #include "ui/sound/record_panel.h"
 #include "ui/sound/sound_lists.h"
 
@@ -104,7 +116,8 @@ struct DepthKeys {
     // The source whose depths are being set now, or -1: a held click's own (the later one if
     // both are down), otherwise the latched one.
     int source(const Studio& s) const {
-        if (s.play) return -1;
+        // L2 borrowing PLAY to try the sound: a latched depth mode stays in sight.
+        if (s.play) return s.in.play ? -1 : latched;
         const bool l = s.isHeld(Btn::L3), r = s.isHeld(Btn::R3);
         if (l && r) return downAt[1] > downAt[0] ? kModB : kModA;
         if (l) return kModA;
@@ -119,7 +132,10 @@ struct DepthKeys {
     }
 };
 
-bool isDrift(const ModuleInfo* m) { return m && std::strcmp(m->id, "nami.drift") == 0; }
+// Drift or Silt: one sample across the keys, chosen in the same cell the same way.
+bool isSampler(const ModuleInfo* m) {
+    return m && (std::strcmp(m->id, "nami.drift") == 0 || std::strcmp(m->id, "nami.silt") == 0);
+}
 bool isFlotsam(const ModuleInfo* m) { return m && std::strcmp(m->id, "nami.flotsam") == 0; }
 
 bool isDpad(Btn b) { return b == Btn::Up || b == Btn::Down || b == Btn::Left || b == Btn::Right; }
@@ -127,7 +143,7 @@ bool isDpad(Btn b) { return b == Btn::Up || b == Btn::Down || b == Btn::Left || 
 // The cell that picks a sample from the library (wave 6): Drift's SAMPLE, and the sample kit's
 // pad page's. Either steps through every sample in the library, then a "record" row.
 bool sampleCell(const SoundPage& p, int index) {
-    return p.slot == 0 && ((isDrift(p.info) && index == Drift::kSample) || (isFlotsam(p.info) && index == Flotsam::kSample));
+    return p.slot == 0 && ((isSampler(p.info) && index == Drift::kSample) || (isFlotsam(p.info) && index == Flotsam::kSample));
 }
 // A cell of the sample kit that the host keeps (ModuleInfo::hostCells): the pad cells, which
 // show the pad the pages are on, and the kit page's kit and chop.
@@ -186,7 +202,9 @@ int choiceOf(const std::vector<const ModuleInfo*>& choices, const std::string& i
 class SoundPages : public PageModel {
 public:
     PatchBrowser* browser = nullptr;
+    SlotKeeper* slots = nullptr;
     DepthKeys* keys = nullptr;
+    bool took_[4] = {false, false, false, false};   // the stick is (or was) recording a move
 
     // The source whose depths are being set on this page now, or -1.
     int depthSource(const Studio& s, int page) const {
@@ -229,7 +247,11 @@ public:
         return info;
     }
 
+    // The sound's own value. While F1 records what the hand does, the value played: a move is
+    // taken up from what is heard.
     float value(const Studio& s, int slot, int index) const {
+        float played = 0.f;
+        if (takingMoves(s, s.focus()) && playedValue(s, s.focus(), slot, index, &played)) return played;
         return moduleSlot(s.doc.project().sounds[(size_t)s.focus()], slot).params[(size_t)index];
     }
 
@@ -250,7 +272,7 @@ public:
     CellInfo cell(const Studio& s, int page, int row, int hue) const override {
         CellInfo c;
         if (at(s, page).patch()) {
-            // PATCH: blue picks the patch, green the filter.
+            // PATCH: blue picks the patch, green the filter, white the quick slot.
             if (row != 0 || !browser) return c;
             if (hue == 0) {
                 const int n = (int)browser->shown().size();
@@ -259,6 +281,9 @@ public:
             } else if (hue == 1) {
                 c.name = "filter";
                 c.steps = kPatchFilters;
+            } else if (hue == 2 && slots) {
+                c.name = "slot";
+                c.steps = kQuickSlots;
             }
             return c;
         }
@@ -326,7 +351,7 @@ public:
             return false;
         }
         ModuleState ms = instrument(s);
-        if (isDrift(p.info)) kitui::pinDrift(ms, candidate);
+        if (isSampler(p.info)) kitui::pinDrift(ms, candidate);
         else kitui::putKit(ms, kitui::withSample(kitui::kitRef(ms), kitui::shownPad(ms), lib.name(candidate)));
         s.doc.setModule(s.focus(), kSlotInstrument, ms);
         forgetCandidate();
@@ -338,7 +363,7 @@ public:
     int sampleNow(const Studio& s, const SoundPage& p, const char** missing = nullptr) const {
         const ModuleState& ms = instrument(s);
         if (missing) *missing = "";
-        if (isDrift(p.info)) {
+        if (isSampler(p.info)) {
             const int k = kitui::driftSample(ms);
             if (k < 0 && missing && !ms.sample.empty()) *missing = ms.sample.c_str();
             return k;
@@ -444,6 +469,7 @@ public:
                 const int n = (int)browser->shown().size(), pos = browser->position();
                 return n > 1 && pos >= 0 ? float(pos) / float(n - 1) : 0.f;
             }
+            if (hue == 2 && slots) return float(slots->slot()) / float(kQuickSlots - 1);
             return hue == 1 ? float(browser->filter()) / float(kPatchFilters - 1) : 0.f;
         }
         // With depths showing too: the underline keeps the value, and the sweep band around it
@@ -473,6 +499,7 @@ public:
                 const PatchEntry* e = browser->highlighted();
                 return e ? e->patch.name : "none";
             }
+            if (hue == 2 && slots) return std::to_string(slots->slot() + 1);
             return hue == 1 ? browser->filterLabel(s, browser->filter()) : "";
         }
         int index = 0, slot = 0;
@@ -522,6 +549,20 @@ public:
         if (!param(s, page, row, hue, &index, &slot)) return false;
         if (kitCell(at(s, page), index)) return setKitCell(s, index, clamp(v, 0.f, 1.f));
         const float before = value(s, slot, index);
+        const ParamInfo* p = param(s, page, row, hue, &index, &slot);
+        if (takingMoves(s, s.focus())) {
+            // F1 is recording: a move, into the clip. The sound's own setting stays.
+            v = clamp(v, 0.f, 1.f);
+            s.moves->moveParam(s, slot, index, v, p && p->curve == ParamCurve::Stepped, false);
+            return v != before;
+        }
+        float now = 0.f;
+        if (p && clipValue(s, s.focus(), slot, index, &now)) {
+            // Turned while a move plays it: the sound's own value, heard again when the clip ends.
+            char buf[64];
+            std::snprintf(buf, sizeof buf, "%s moves in the clip: f1 records over it", p->name);
+            s.say(buf);
+        }
         s.doc.setParam(s.focus(), slot, index, clamp(v, 0.f, 1.f));
         return value(s, slot, index) != before;
     }
@@ -532,6 +573,10 @@ public:
         if (!p) return false;
         // The stick under a held stick click is the thumb's resting place, not a control.
         if (keys && keys->stickResting(s, hue)) return false;
+        // A stick that was recording a move when F1 stopped does nothing more until it is let go, so
+        // the sound's own setting does not run off with the end of the sweep.
+        if (takingMoves(s, s.focus())) took_[hue & 3] = true;
+        else if (took_[hue & 3]) return false;
         const int src = depthSource(s, page);
         if (src >= 0)
             return depthable(at(s, page), p, index) &&
@@ -539,11 +584,14 @@ public:
         return set(s, page, row, hue, value(s, slot, index) + delta);
     }
 
+    void released(Studio&, int, int, int hue) override { took_[hue & 3] = false; }
+
     bool step(Studio& s, int page, int row, int hue, int steps) override {
         if (at(s, page).patch()) {
             if (row != 0 || !browser || steps == 0) return false;
             if (hue == 0) return browser->move(s, steps);
             if (hue == 1) return browser->setFilter(s, browser->filter() + (steps > 0 ? 1 : -1));
+            if (hue == 2 && slots) return slots->pick(s, slots->slot() + steps);
             return false;
         }
         int index = 0, slot = 0;
@@ -593,6 +641,7 @@ class SoundRoom : public Room {
 public:
     SoundRoom() {
         pages_.browser = &browser_;
+        pages_.slots = &slots_;
         pages_.keys = &depth_;
         choices_.reserve(16);
     }
@@ -671,7 +720,11 @@ public:
             if (!taken_[(int)b]) return false;
             taken_[(int)b] = false;   // the room kept the press, so it keeps the release
             if (browser_.typing()) browser_.keyButton(s, b, false);   // ends a held key's repeat
-            else if (b == Btn::B) browser_.releaseDelete(s);
+            else if (slotKey_ == b) {
+                if (b == Btn::A) slots_.releaseKeep(s);
+                else slots_.releaseEmpty(s);
+                slotKey_ = Btn::Count;
+            } else if (b == Btn::B) browser_.releaseDelete(s);
             return true;
         }
         if (sel_.down && !isDpad(b)) sel_.other = true;
@@ -680,12 +733,25 @@ public:
             taken_[(int)b] = true;
             return true;
         }
+        if (s.isHeld(Btn::Select) && (b == Btn::R1 || b == Btn::L1)) {
+            // Select + R1 rolls the page's values, Select + L1 goes back a roll.
+            const SoundPage p = pages_.at(s, page);
+            if (pages_.depthOn(s, page)) s.say("leave the depths first: a roll is for values");
+            else if (!p.info) s.say("nothing to roll on this page");
+            else if (b == Btn::R1) roller_.roll(s, p.slot, p.modPage, *p.info);
+            else roller_.back(s, p.slot, p.modPage);
+            taken_[(int)b] = true;
+            return true;
+        }
         if (!pages_.at(s, page).patch()) return false;
         if (s.isHeld(Btn::Select)) {
-            // Select + X renames; the rest of the Select layer (Y: the highlight to the top,
-            // the D-pad: the quick step) is the Desk's.
-            if (b != Btn::X) return false;
-            browser_.startRename(s);
+            // Select + X renames, Select + A and B look after the quick slot; the rest of the
+            // Select layer (Y: the highlight to the top, the D-pad: the quick step) is the Desk's.
+            if (b == Btn::X) browser_.startRename(s);
+            else if (b == Btn::A) slots_.pressKeep(s);
+            else if (b == Btn::B) slots_.pressEmpty(s);
+            else return false;
+            if (b != Btn::X) slotKey_ = b;
             taken_[(int)b] = true;
             return true;
         }
@@ -709,6 +775,14 @@ public:
         return true;
     }
 
+    // A tap of Y while a sample list is up: the record panel at once, however long the list
+    // (its last row is still "record"). Held with the D-pad, Y is the blue cell's as ever.
+    void tap(Studio& s, int hue, bool select) override {
+        if (hue != 0 || select || !sampleListUp_ || mic_.isOpen()) return;
+        pages_.forgetCandidate();
+        if (mic_.open(s)) s.host.stopAudition();
+    }
+
     bool selectDpad(Studio& s, Btn b) override {
         if (!sel_.down) {
             sel_ = SelectHold();
@@ -721,7 +795,10 @@ public:
             return true;
         }
         if (b != Btn::Up && b != Btn::Down) return false;
-        if (pages_.at(s, page).patch()) return true;   // no module slot on this page
+        if (pages_.at(s, page).patch()) {
+            slots_.pick(s, slots_.slot() + (b == Btn::Down ? 1 : -1));   // the quick slots' list
+            return true;
+        }
         changeModule(s, b == Btn::Up ? 1 : -1);
         return true;
     }
@@ -750,7 +827,10 @@ public:
         browser_.refresh(s);
         if (s.focus() != lastFocus_ || (onPatch && !wasOnPatch_)) browser_.follow(s);
         if (!onPatch) browser_.letGo();   // the ring and the keyboard belong to the PATCH page
+        motion_.update(s, isModSlot(pages_.at(s, page).slot) ? pages_.at(s, page).slot : -1);
         browser_.update(s);
+        if (!onPatch || !s.isHeld(Btn::Select)) slots_.letGo();   // Select let go first: no slot changes
+        slots_.update(s);
         lastFocus_ = s.focus();
         wasOnPatch_ = onPatch;
 
@@ -761,7 +841,7 @@ public:
         int key = kNoSample, kitKey = kNoSample;
         const ModuleState& inst = s.doc.project().sounds[(size_t)s.focus()].instrument;
         const int pad = isFlotsam(p.info) ? kitui::shownPad(inst) : -1;
-        if (p.slot == 0 && p.modPage == 0 && (isDrift(p.info) || isFlotsam(p.info)))
+        if (p.slot == 0 && p.modPage == 0 && (isSampler(p.info) || isFlotsam(p.info)))
             key = pages_.recordArmed() ? -2 : pages_.shownSample(s, p);
         if (p.slot == 0 && p.modPage == 2 && isFlotsam(p.info)) kitKey = kitui::kitFolderOf(kitui::kitRef(inst));
         if (key != kNoSample && s.focus() == sampleTrack_ && sampleSeen_ != kNoSample && key != sampleSeen_ &&
@@ -797,7 +877,7 @@ public:
         kitListUp_ = kitKey != kNoSample && !s.altRow && !s.play && s.time < kitUntil_;
 
         // Latched depths belong to the page they were latched on.
-        if (depth_.latched >= 0 && (page != depth_.latchPage || s.play || !p.takesDepth(depth_.latched)))
+        if (depth_.latched >= 0 && (page != depth_.latchPage || (s.play && s.in.play) || !p.takesDepth(depth_.latched)))
             depth_.latched = -1;
     }
 
@@ -806,13 +886,20 @@ public:
         // track's own patch (the next update sees the page as newly entered).
         (void)s;
         wasOnPatch_ = false;
+        depth_.latched = -1;
     }
 
     void letGo(Studio& s) override {
         mic_.close(s, true);
+        motion_.letGo(s);
         if (pages_.choosing() && s.host.auditioning() == pages_.candidate) s.host.stopAudition();
         pages_.forgetCandidate();
-        depth_.latched = -1;
+        // L2 held to try the sound, and let go again, leaves a latched depth mode as it was.
+        const bool borrowed = s.play && !s.in.play && s.room == RoomId::Sound && s.focus() == lastFocus_;
+        if (!borrowed && !tryingOut_) depth_.latched = -1;
+        tryingOut_ = borrowed;
+        slots_.letGo();
+        slotKey_ = Btn::Count;
         for (Click& c : click_) c = Click();
         // Leaving EDIT here (the slider, L2, Menu, another track or room) gives up a rename
         // as L1 would, and a delete as letting go of B would.
@@ -823,8 +910,8 @@ public:
     }
 
     // The rename keyboard has no use for the sticks; they must not move the list under it. Nor
-    // has the record panel.
-    bool ownsSticks(const Studio& s) const override { return browser_.typing() || mic_.naming(); }
+    // has the record panel. While a gesture is recorded the stick is its.
+    bool ownsSticks(const Studio& s) const override { return browser_.typing() || mic_.naming() || motion_.holdsStick(); }
 
     // PLAY: a pad hit on a sample kit is the pad its pages show from now on ("the pad last
     // hit"), as a knob is: no undo step.
@@ -855,6 +942,8 @@ public:
         const ModuleState& ms = moduleSlot(snd, p.slot);
         const int depthSrc = pages_.depthSource(s, page);
         const bool depths = depthSrc >= 0;
+        const int track = s.focus();
+        const ModuleState& now = playedState(s, track, p.slot, ms, played_);
         if (isModSlot(p.slot) && !depths) {
             // A synced source's rate cell says the length it follows instead of a rate it ignores.
             const int sync = paramIndex(p.modPage, 1, 0);
@@ -870,16 +959,15 @@ public:
                 }
             }
         }
-        if (p.slot == kSlotModB) return;   // nothing moves source B
-        // Source A's own parameters are moved by B alone; the rest by both.
-        const soundui::ModNow modA = p.slot == kSlotMod ? soundui::ModNow() : soundui::modNow(s, s.focus(), kModA);
-        const soundui::ModNow modB = soundui::modNow(s, s.focus(), kModB);
+        // Source A's own parameters are moved by B alone, and B's by neither; the rest by both.
+        const soundui::ModNow modA = isModSlot(p.slot) ? soundui::ModNow() : soundui::modNow(s, track, kModA);
+        const soundui::ModNow modB = p.slot == kSlotModB ? soundui::ModNow() : soundui::modNow(s, track, kModB);
         for (int h = 0; h < 4; ++h) {
             kit::CellView& v = cells[h];
             if (!v.used) continue;
             const int index = paramIndex(p.modPage, row, h);
             const ParamInfo* pi = paramAt(*p.info, index);
-            const soundui::Sweep w = soundui::sweepOf(ms, pi, index, modA, modB);
+            const soundui::Sweep w = soundui::sweepOf(now, pi, index, modA, modB);
             v.sweep = w.on;
             v.sweepLo = w.lo;
             v.sweepHi = w.hi;
@@ -894,6 +982,23 @@ public:
                 v.bLo = w.bLo;
                 v.bHi = w.bHi;
             }
+            // A move in the clip under the playhead: the band is how far it goes, the ring where it is.
+            if (const AutoLane* move = moveUnderPlayhead(s, track, p.slot, index)) {
+                float lo = 1.f, hi = 0.f;
+                for (const AutoPoint& q : move->points) {
+                    if (q.value < 0.f) continue;
+                    lo = std::fmin(lo, q.value);
+                    hi = std::fmax(hi, q.value);
+                }
+                if (hi >= lo) {
+                    v.sweepLo = w.on ? std::fmin(w.lo, lo) : lo;
+                    v.sweepHi = w.on ? std::fmax(w.hi, hi) : hi;
+                    v.sweepNow = w.on ? w.now : now.params[(size_t)index];
+                    v.sweep = true;
+                }
+            }
+            float held = 0.f;
+            v.recording = s.rec.on && s.moves && s.moves->heldValue(track, p.slot, index, &held);
             v.sweepFocus = depths ? depthSrc + 1 : 0;
             if (depths && !depthable(p, pi, index)) v.neutral = true;
             // The stick under a held click moves nothing, so its cells do not light up.
@@ -910,7 +1015,9 @@ public:
         if (touched >= 0 && depth_.stickResting(s, touched)) touched = -1;
 
         if (p.patch()) {
-            browser_.draw(c, s);
+            const bool slots = slots_.showing(s);
+            browser_.draw(c, s, !slots);
+            if (slots) slots_.draw(c, s, PatchBrowser::infoArea());
             const ModuleInfo* inst = snd.instrument.id.empty() ? nullptr : s.registry.find(snd.instrument.id.c_str());
             const std::string title =
                 std::string(trackName) + "  " + (!snd.name.empty() ? snd.name : (inst ? inst->name : "empty"));
@@ -929,11 +1036,12 @@ public:
             drawEmpty(c, p.slot);
             if (isModSlot(p.slot)) drawModList(c, s, snd, p.slot, depthSrc >= 0);
         } else if (isModSlot(p.slot) && p.info) {
-            drawMod(c, s, snd, p, touched, depthSrc >= 0);
+            drawMod(c, s, snd, p, touched, depthSrc >= 0 || motion_.on());
             title = p.info->name;
         } else {
-            // Scenes are given the values after modulation, so they move with the sources.
-            soundui::modulatedParams(ms, p.info, modA, modB, modded_);
+            // Scenes are given the values as they are played, so they move with the clip's moves
+            // and with the sources.
+            soundui::modulatedParams(playedState(s, track, p.slot, ms, played_), p.info, modA, modB, modded_);
             SceneInput si;
             si.area = area;
             si.info = p.info;
@@ -1001,6 +1109,8 @@ public:
             v.current = kitSeen_ >= 0 ? kitSeen_ : -1;
             v.alpha = touched == 0 ? 1.f : clamp(float((kitUntil_ - s.time) / kSampleFade), 0.f, 1.f);
             soundui::drawKitList(c, v);
+        } else if (motion_.on()) {
+            soundui::drawMotionBanner(c, motion_, s.in.lx, s.in.ly);
         } else if (depthSrc >= 0) {
             const soundui::ModNow& mod = depthSrc == kModB ? modB : modA;
             soundui::DepthBanner v;
@@ -1034,6 +1144,7 @@ public:
                 const bool hearing = shown >= 0 && s.host.auditioning() == shown;
                 if (shown >= 0) out.push_back(kit::capHint("X", hearing ? "stop" : "hear", hearing));
                 if (pages_.choosing()) out.push_back(kit::capHint("B", "back"));
+                out.push_back(kit::capHint("Y", "record"));
             }
         }
         if (p.patch() && (browser_.typing() || browser_.deleting())) {
@@ -1042,6 +1153,16 @@ public:
             return;
         }
         if (s.isHeld(Btn::Select)) {
+            if (p.patch()) {
+                const Sound* q = s.doc.project().quick[(size_t)s.focus()][(size_t)slots_.slot()].get();
+                if (q) out.push_back(kit::holdHint("A", "", "replace", slotKey_ == Btn::A));
+                else out.push_back(kit::capHint("A", "keep in slot"));
+                if (q) out.push_back(kit::holdHint("B", "", "empty", slotKey_ == Btn::B));
+                out.push_back(kit::dpadHint(kit::kArmUp | kit::kArmDown, "slot"));
+            } else if (p.info && !pages_.depthOn(s, page)) {
+                out.push_back(kit::capHint("R1", "roll"));
+                if (roller_.depth(s, p.slot, p.modPage) > 0) out.push_back(kit::capHint("L1", "back"));
+            }
             if (!p.patch()) {
                 const char* what = p.slot == 0 ? "instrument" : (isModSlot(p.slot) ? "source" : "effect");
                 out.push_back(kit::dpadHint(kit::kArmUp | kit::kArmDown, what, true));
@@ -1076,6 +1197,12 @@ public:
             if (alt) out.push_back(kit::capHint("R2", s.altRow ? "row 1" : "row 2", s.altRow));
             return;
         }
+        if (motion_.on()) {
+            const bool rec = motion_.phase() == soundui::MotionRecorder::Phase::Recording;
+            out.push_back(kit::capHint("L3", rec ? "stop" : "leave it", true));
+            return;
+        }
+        if (tillerPage(s)) out.push_back(kit::capHint("L3", "record motion"));
         if (p.info) {
             out.push_back(kit::dpadHint(kit::kArmLeft | kit::kArmRight, "step"));
             out.push_back(kit::dpadHint(kit::kArmUp | kit::kArmDown, "x10"));
@@ -1113,6 +1240,11 @@ private:
             c.at = e.time;
             c.used = false;
             depth_.downAt[which] = e.time;
+            // A gesture ends at the press: pressing on rocks the stick.
+            if (which == 0 && motion_.phase() == soundui::MotionRecorder::Phase::Recording) {
+                motion_.click(s, motion_.slot());
+                c.used = true;
+            }
             return;
         }
         if (!c.down) return;
@@ -1120,6 +1252,11 @@ private:
         depth_.quietUntil[which] = s.time + kClickQuiet;
         const bool tap = e.time - c.at < kClickTap && !c.used && depth_.changedAt < c.at;
         if (!tap) return;
+        if (which == 0 && tillerPage(s)) {
+            depth_.latched = -1;
+            motion_.click(s, pages_.at(s, page).slot);
+            return;
+        }
         const int src = which == 0 ? kModA : kModB;
         const SoundPage p = pages_.at(s, page);
         if (!p.takesDepth(src)) {
@@ -1134,6 +1271,12 @@ private:
             depth_.latched = src;
             depth_.latchPage = page;
         }
+    }
+
+    // The page is a Tiller's own: L3 records.
+    bool tillerPage(const Studio& s) const {
+        const SoundPage p = pages_.at(s, page);
+        return isModSlot(p.slot) && p.info && std::strcmp(p.info->id, "nami.tiller") == 0;
     }
 
     // What a source moves, for its MOD page: the instrument's and the effects' parameters it
@@ -1176,9 +1319,10 @@ private:
         const ModuleState& ms = moduleSlot(snd, p.slot);
         const bool b = p.slot == kSlotModB;
         if (b) {
-            for (int i = 0; i < kParamsPerModule; ++i) modded_[i] = ms.params[(size_t)i];
+            const ModuleState& now = playedState(s, track, p.slot, ms, played_);
+            for (int i = 0; i < kParamsPerModule; ++i) modded_[i] = now.params[(size_t)i];
         } else {
-            soundui::modulatedParams(ms, p.info, soundui::ModNow(), soundui::modNow(s, track, kModB), modded_);
+            soundui::modulatedParams(playedState(s, track, p.slot, ms, played_), p.info, soundui::ModNow(), soundui::modNow(s, track, kModB), modded_);
         }
         SceneInput si;
         si.area = soundui::kModSceneArea;
@@ -1299,6 +1443,10 @@ private:
 
     SoundPages pages_;
     PatchBrowser browser_;
+    SlotKeeper slots_;                     // the PATCH page's quick slots
+    Btn slotKey_ = Btn::Count;             // A or B went down for a slot: its release is the slot's
+    Roller roller_;
+    bool tryingOut_ = false;               // L2 borrows PLAY here, with a depth mode left latched
     mutable std::vector<const ModuleInfo*> choices_;
     SelectHold sel_;
     double pickAt_ = -1.0;                 // when the pick list came up; < 0 while it is down
@@ -1316,6 +1464,7 @@ private:
     double kitUntil_ = -1.0;
     // The record panel (ui/sound/record_panel.h), and whether a sample list or the kit list is up.
     RecordPanel mic_;
+    soundui::MotionRecorder motion_;
     int pageCountSeen_ = 1;
     bool sampleListUp_ = false;
     bool kitListUp_ = false;
@@ -1329,6 +1478,7 @@ private:
     DepthKeys depth_;
     Click click_[2];
     float modded_[kParamsPerModule] = {};
+    mutable ModuleState played_;   // playedState()'s, kept so that drawing allocates nothing
     soundui::ModTargetLine targets_[kMaxTargetLines];
 };
 

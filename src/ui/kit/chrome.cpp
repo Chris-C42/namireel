@@ -162,7 +162,8 @@ void drawParamBand(Canvas& c, const CellView cells[4], int rowMark) {
         else col = mix(mix(hueColor(h), t.background, 0.14f), hueColor(h), glow);
 
         const float x0 = cell.x + layout::kMargin, x1 = cell.right() - layout::kMargin;
-        caps(c, x0, cell.y + 33.f, v.name, 15.f, col);
+        if (v.recording) c.fillCircle(x0 + 5.f, cell.y + 28.f, 5.f, t.record);
+        caps(c, x0 + (v.recording ? 16.f : 0.f), cell.y + 33.f, v.name, 15.f, col);
         if (v.marked) {
             // The cell being edited: an outline round its whole box, in its own colour and at
             // full strength whatever the cell's glow, so it reads at a glance on a small screen.

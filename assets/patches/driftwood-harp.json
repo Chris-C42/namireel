@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "driftwood harp",
+ "tags": ["ambient"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.halyard",
+  "params": {"pluck": 0.4, "ring": 0.82, "tone": 0.5, "body": 0.5, "strings": 0.25, "stretch": 0.05, "mute": 0.15, "drive": 0.0, "attack": 0.0, "decay": 0.95, "sustain": 0.9, "release": 0.84, "mode": 0.0, "glide": 0.0, "velocity": 0.55, "volume": 0.8778}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.72, "feedback": 0.4, "age": 0.3, "mix": 0.22, "sync": 0.0, "spread": 0.8, "lowcut": 0.55, "hold": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.76, "tone": 0.45, "mix": 0.38, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ]
+}

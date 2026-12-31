@@ -33,6 +33,7 @@ wait 4
 down Select
 tap Up                          # -> Beacon (wave 8: the synths after Drift are passed by)
 tap Up                          # -> Arcade
+tap Up                          # -> Silt (wave 11)
 tap Up                          # -> Shingle, the drum synth: the buttons become pads
 up Select
 wait 4

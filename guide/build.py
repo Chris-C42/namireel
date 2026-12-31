@@ -285,6 +285,7 @@ def check_step(spec, project, folder, module_ids):
 
     track N patch NAME          the track's sound came from the patch NAME (or was renamed to it)
     track N SLOT MODULE         SLOT is instrument, fx1, fx2, mod-a, or mod-b; MODULE as the guide names it
+    track N slot K NAME         the track's quick slot K holds the patch NAME
     track N sample NAME         Drift's sample, or a kit's pad 1; "recorded": one this run recorded
     machine MODULE              the tape's machine
     """
@@ -300,6 +301,12 @@ def check_step(spec, project, folder, module_ids):
     if what == "patch":
         got = sound.get("name", "")
         return None if got == want else "track %d's sound is %r, not %r" % (n, got, want)
+    if what == "slot":
+        k, _, name = want.partition(" ")
+        row = sound.get("quick") or []
+        held = row[int(k) - 1] if k.isdigit() and 1 <= int(k) <= len(row) else None
+        got = (held or {}).get("name", "")
+        return None if got == name else "track %d's slot %s is %r, not %r" % (n, k, got, name)
     if what in ("instrument", "fx1", "fx2", "mod-a", "mod-b"):
         if want.lower() not in module_ids:
             raise SystemExit("guide: no module named %r (check %r)" % (want, spec))

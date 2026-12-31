@@ -47,9 +47,12 @@ void drawPickList(Canvas& c, const PickList& v) {
     const Theme& t = theme();
     const Rect a = layout::kScene;
     const float x = a.x + layout::kMargin, w = 470.f;
-    const float head = 50.f, rowH = 46.f, blurbH = 48.f, patchH = 64.f;
-    const float h = head + rowH * float(v.count) + blurbH + patchH;
+    const float head = 50.f, blurbH = 48.f, patchH = 64.f;
     const float y = a.y + 44.f;   // under the room caption
+    // Rows as tall as they always were, or as many as there are fit above the parameter band.
+    const float room = (a.bottom() - 8.f - y - head - blurbH - patchH) / float(v.count > 0 ? v.count : 1);
+    const float rowH = room < 46.f ? room : 46.f;
+    const float h = head + rowH * float(v.count) + blurbH + patchH;
 
     c.save();
     c.setAlpha(v.alpha);
@@ -67,7 +70,7 @@ void drawPickList(Canvas& c, const PickList& v) {
             // The module in the slot: a lighter band and a neutral bar (the D-pad moves it, not
             // a colour, so no control colour).
             c.fillRoundedRect(x + 10.f, ry + 3.f, w - 20.f, rowH - 6.f, 9.f, kit::raised());
-            c.fillRoundedRect(x + 16.f, ry + 13.f, 4.f, rowH - 26.f, 2.f, t.neutral);
+            c.fillRoundedRect(x + 16.f, ry + 0.28f * rowH, 4.f, 0.44f * rowH, 2.f, t.neutral);
         }
         const ModuleInfo* m = v.choices[i];
         const float base = ry + rowH * 0.5f + 8.5f;

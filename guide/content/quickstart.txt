@@ -306,7 +306,7 @@ Write the song as a WAV file, ready for a computer, a phone, or your grandmother
 
 - shot quickstart-12-exporting
   press a
-  do Press [A]. The sheet closes and the status strip counts up.
+  do Press [A]. The status strip counts up.
   why You can keep playing while it works. It exports the tape as it was when you pressed A.
 
 - shot quickstart-12-exported
@@ -314,6 +314,6 @@ Write the song as a WAV file, ready for a computer, a phone, or your grandmother
   why On the Brick that is /mnt/SDCARD/NamiReel/exports. Your tape has a name of two seaside words.
 
 - shot quickstart-12-end
-  press start
-  do Press [Start] and listen to the whole thing. You made that.
+  press b start
+  do Press [B] to close the sheet, then [Start], and listen to the whole thing. You made that.
   why Next: the maps, for everything else each room can do.

@@ -35,6 +35,10 @@ void ModuleShelf::watch(const Project& project) {
                 seen.on = now.on;
                 seen.depth = now.depth;
                 seen.depthB = now.depthB;
+                // ... and what it keeps by name or pointer, only when it is another.
+                if (seen.sample != now.sample) seen.sample = now.sample;
+                if (seen.kit != now.kit) seen.kit = now.kit;
+                if (seen.motion != now.motion) seen.motion = now.motion;
             }
         }
     }

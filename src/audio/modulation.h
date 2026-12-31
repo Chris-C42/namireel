@@ -52,6 +52,11 @@ struct ModTrack {
     uint32_t dirty[3] = {0, 0, 0};   // ... and which the renderer has sent its own value since
     float params[kParamsPerModule] = {};    // A's own parameters as last told
     float paramsB[kParamsPerModule] = {};   // B's
+    // The clip's moves of the sources' own parameters (audio/clip_moves.cpp; [kModA], [kModB]):
+    // while a bit of `moved` is set, that parameter's base is `move`, not the sound's value.
+    uint32_t moved[2] = {0, 0};
+    float move[2][kParamsPerModule] = {};
+    float baseA(int i) const { return moved[0] & (1u << i) ? move[0][i] : params[i]; }
     // B moving A's own parameters: which ones, by how much, and what A was last told.
     uint32_t maskOnA = 0;
     float depthOnA[kParamsPerModule] = {};

@@ -11,9 +11,12 @@
 
 #include "nlohmann/json.hpp"
 
+#include "core/slots.h"
+#include "model/automation.h"
 #include "model/edit.h"
 #include "model/fs.h"
 #include "model/kit_json.h"
+#include "model/motion_json.h"
 #include "model/music.h"
 #include "model/pattern.h"
 #include "model/take_files.h"
@@ -74,6 +77,8 @@ ojson moduleToJson(const ModuleState& m) {
     // Wave 6, both optional: the sample a sampler is pinned to, and a sample kit's pads.
     if (!m.sample.empty()) j["sample"] = m.sample;
     if (m.kit) j["kit"] = kitToJson(*m.kit);
+    // Wave 11, optional: a recorded stick gesture. An older build ignores it (format 1 holds).
+    if (m.motion && !m.motion->still()) j["motion"] = motionToJson(*m.motion);
     return j;
 }
 
@@ -109,6 +114,10 @@ ojson clipToJson(const Clip& c) {
         ojson lane = ojson::object();
         lane["slot"] = int(l.slot);
         lane["param"] = int(l.param);
+        // Moves (wave 11); other lanes are written as they always were.
+        if (l.curve) lane["curve"] = true;
+        if (l.hold) lane["hold"] = true;
+        if (!l.module.empty()) lane["module"] = l.module;
         ojson points = ojson::array();
         for (const AutoPoint& p : l.points) points.push_back(ojson::array({p.tick, tidy(p.value)}));
         lane["points"] = std::move(points);
@@ -226,6 +235,29 @@ ojson soundToJson(const Sound& s) {
         j["perform"] = std::move(perf);
     }
     return j;
+}
+
+// A track's quick slots (wave 11), optional: eight entries, null for an empty one, and no key at
+// all for a track with none, so a tape without them is written as before. An older build ignores
+// the key and plays the tape the same, since no slot is heard until it is switched to: format 1.
+bool anyQuickSlot(const QuickSlotRow& row) {
+    for (const SoundPtr& s : row)
+        if (s) return true;
+    return false;
+}
+
+ojson quickSlotsToJson(const QuickSlotRow& row) {
+    ojson list = ojson::array();
+    for (const SoundPtr& s : row) {
+        if (!s) {
+            list.push_back(nullptr);
+            continue;
+        }
+        ojson j = soundToJson(*s);
+        j.erase("surface");   // how the track is played, not part of a slot
+        list.push_back(std::move(j));
+    }
+    return list;
 }
 
 ojson stripToJson(const Strip& s) {
@@ -400,7 +432,25 @@ ModuleState readModule(const json* j) {
         KitState k;
         if (kitFromJson(*kit, &k)) m.kit = std::make_shared<const KitState>(std::move(k));
     }
+    if (const json* motion = member(*j, "motion")) {   // wave 11, optional
+        MotionState g;
+        if (motionFromJson(*motion, &g)) m.motion = std::make_shared<const MotionState>(std::move(g));
+    }
     return m;
+}
+
+// What a patch covers of a sound: the modules, the octave, and the name. A track's sound and a
+// quick slot are both read this way.
+void readSoundModules(const json& s, Sound& sound) {
+    sound.name = stringOr(s, "name", sound.name);
+    sound.instrument = readModule(member(s, "instrument"));
+    const json* fx = arrayMember(s, "fx");
+    for (size_t i = 0; i < 2; ++i) {
+        sound.fx[i] = readModule((fx && i < fx->size()) ? &(*fx)[i] : nullptr);
+    }
+    sound.mod = readModule(member(s, "mod"));
+    sound.modB = readModule(member(s, "modB"));   // absent before the second source: empty
+    sound.octave = int8_t(intOr(s, "octave", 0, -10, 10));
 }
 
 Chord readChord(const json* j) {
@@ -445,7 +495,7 @@ Clip readClip(const json& j) {
         for (const json& l : *lanes) {
             if (!l.is_object()) continue;
             AutoLane lane;
-            lane.slot = uint8_t(intOr(l, "slot", 0, 0, 3));
+            lane.slot = uint8_t(intOr(l, "slot", 0, 0, kSoundSlots - 1));
             lane.param = uint8_t(intOr(l, "param", 0, 0, kParamsPerModule - 1));
             if (const json* points = arrayMember(l, "points")) {
                 lane.points.reserve(points->size());
@@ -458,6 +508,9 @@ Clip readClip(const json& j) {
                     lane.points.push_back(point);
                 }
             }
+            lane.curve = boolOr(l, "curve", false);
+            lane.hold = boolOr(l, "hold", false);
+            lane.module = stringOr(l, "module", "");
             c.lanes.push_back(std::move(lane));
         }
     }
@@ -593,15 +646,15 @@ bool parseProject(const std::string& text, Project* out, std::string* error) {
             const json& s = (*sounds)[t];
             if (!s.is_object()) continue;
             Sound& sound = p.sounds[t];
-            sound.name = stringOr(s, "name", sound.name);
-            sound.instrument = readModule(member(s, "instrument"));
-            const json* fx = arrayMember(s, "fx");
-            for (size_t i = 0; i < 2; ++i) {
-                sound.fx[i] = readModule((fx && i < fx->size()) ? &(*fx)[i] : nullptr);
+            readSoundModules(s, sound);
+            if (const json* quick = arrayMember(s, "quick")) {   // optional (wave 11)
+                for (size_t k = 0; k < quick->size() && k < size_t(kQuickSlots); ++k) {
+                    if (!(*quick)[k].is_object()) continue;
+                    auto slot = std::make_shared<Sound>();
+                    readSoundModules((*quick)[k], *slot);
+                    if (!slot->instrument.id.empty()) p.quick[t][k] = std::move(slot);
+                }
             }
-            sound.mod = readModule(member(s, "mod"));
-            sound.modB = readModule(member(s, "modB"));   // absent before the second source: empty
-            sound.octave = int8_t(intOr(s, "octave", 0, -10, 10));
             sound.surface = PlaySurface(intOr(s, "surface", 0, 0, 3));
             // Optional (wave 5); absent in older tapes, which then play as they always did.
             if (const json* perf = member(s, "perform")) {
@@ -708,18 +761,33 @@ ArrangementPtr fitRegionsToTakes(const ArrangementPtr& arr, const TakeStore& tak
 
 }  // namespace
 
+namespace {
+
+// A move that a build from before wave 11 would play wrongly or not at all: on a modulation source
+// (B's it would even read as A's), a selector's (it would slide between the choices), on a pattern
+// (it would read a lock for each step), or asleep (it would play on whatever module is there).
+bool needsMoves(const Clip& c, const AutoLane& l, const Sound& sound) {
+    if (!l.curve || l.points.empty()) return false;
+    return l.slot > kSlotFx2 || l.hold || c.steps > 0 || !curveAwake(l, slotModule(sound, l.slot));
+}
+
+}  // namespace
+
 int projectFormatFor(const Project& project) {
     if (!project.arrangement) return 1;
     int format = 1;
-    for (const std::shared_ptr<const TrackLane>& lane : project.arrangement->tracks) {
+    for (size_t t = 0; t < project.arrangement->tracks.size(); ++t) {
+        const std::shared_ptr<const TrackLane>& lane = project.arrangement->tracks[t];
         if (!lane) continue;
         for (const std::shared_ptr<const Clip>& clip : lane->clips) {
             if (!clip) continue;
-            if (usesStepPlay(*clip)) return 3;   // a pattern step's chance or ratchet
-            if (clip->steps > 0) format = 2;
-            for (const AutoLane& l : clip->lanes)
+            if (usesStepPlay(*clip)) format = std::max(format, 3);   // a pattern step's chance or ratchet
+            if (clip->steps > 0) format = std::max(format, 2);
+            for (const AutoLane& l : clip->lanes) {
+                if (needsMoves(*clip, l, project.sounds[t])) return 4;
                 for (const AutoPoint& p : l.points)
-                    if (p.value == kNoLock) format = 2;
+                    if (p.value == kNoLock) format = std::max(format, 2);
+            }
         }
     }
     return format;
@@ -737,7 +805,11 @@ std::string projectToJson(const Project& project) {
         root["metronome"] = tidy(project.metronome);
         root["arrangement"] = arrangementToJson(project.arrangement ? *project.arrangement : *emptyArrangement());
         ojson sounds = ojson::array();
-        for (const Sound& s : project.sounds) sounds.push_back(soundToJson(s));
+        for (size_t t = 0; t < project.sounds.size(); ++t) {
+            ojson s = soundToJson(project.sounds[t]);
+            if (anyQuickSlot(project.quick[t])) s["quick"] = quickSlotsToJson(project.quick[t]);
+            sounds.push_back(std::move(s));
+        }
         root["sounds"] = std::move(sounds);
         ojson strips = ojson::array();
         for (const Strip& s : project.strips) strips.push_back(stripToJson(s));

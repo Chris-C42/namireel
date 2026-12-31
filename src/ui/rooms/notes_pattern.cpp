@@ -273,6 +273,7 @@ void NotesRoom::toggleLockMode(Studio& s) {
         s.say("locks off");
         return;
     }
+    if (curveMode()) page = 0;
     if (!pattern(s)) {
         s.say("locks are for patterns: select + a makes one");
         return;
@@ -684,21 +685,26 @@ bool NotesRoom::lockButton(Studio& s, const BtnEvent& e) {
 void NotesRoom::restoreLocks(Studio& s) {
     for (int i = 0; i < lentCount_; ++i) {
         const Lent& l = lent_[i];
-        s.engine.setParam(lentTrack_, l.slot, l.index, slotState(s, lentTrack_, l.slot).params[size_t(l.index)]);
+        s.engine.letParam(lentTrack_, l.slot, l.index);
     }
     lentCount_ = 0;
 }
 
 void NotesRoom::lendLocks(Studio& s) {
     restoreLocks(s);
-    const ClipHit p = pattern(s);
-    if (!p || !stopped(s)) return;
-    const int step = cursorStep(s), track = s.focus();
-    for (const AutoLane& l : p.clip->lanes) {
-        if (l.slot > 2 || lentCount_ >= 3 * kParamsPerModule) continue;
-        const float v = lockAt(*p.clip, step, l.slot, l.param);
+    const ClipHit clip = clipAt(s.arr(), s.focus(), tick_);
+    if (!clip || !stopped(s)) return;
+    const int track = s.focus();
+    const bool pat = isPattern(*clip.clip);
+    const Sound& sound = s.doc.project().sounds[size_t(track)];
+    for (const AutoLane& l : clip.clip->lanes) {
+        if (lentCount_ >= kSoundSlots * kParamsPerModule) break;
+        float v = kNoLock;
+        const float lock = pat && l.slot <= 2 ? lockAt(*clip.clip, cursorStep(s), l.slot, l.param) : kNoLock;
+        if (!l.curve) v = lock;
+        else if (lock < 0.f && curveAwake(l, slotModule(sound, l.slot))) v = laneValueAt(l, clipLocal(*clip.clip, tick_));
         if (v < 0.f) continue;
-        s.engine.setParam(track, l.slot, l.param, v);
+        s.engine.holdParam(track, l.slot, l.param, v);
         lent_[lentCount_].slot = l.slot;
         lent_[lentCount_].index = l.param;
         ++lentCount_;

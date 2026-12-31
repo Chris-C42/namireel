@@ -14,6 +14,7 @@
 #include "../engine_test_util.h"
 #include "engines/mod/buoy.h"
 #include "engines/mod/gull.h"
+#include "engines/mod/tiller.h"
 #include "engines/mod/wake.h"
 #include "engines/registry.h"
 
@@ -94,12 +95,13 @@ double frac(double x) { return x - std::floor(x); }
 
 // ---- every source ----
 
-TEST_CASE("mod sources: registered, three of them, in pick-list order") {
-    REQUIRE(registry().count(ModuleKind::Mod) == 3);
+TEST_CASE("mod sources: registered, four of them, in pick-list order") {
+    REQUIRE(registry().count(ModuleKind::Mod) == 4);
     CHECK(registry().at(ModuleKind::Mod, 0) == &Buoy::moduleInfo());
     CHECK(registry().at(ModuleKind::Mod, 1) == &Gull::moduleInfo());
     CHECK(registry().at(ModuleKind::Mod, 2) == &Wake::moduleInfo());
-    for (int i = 0; i < 3; ++i) {
+    CHECK(registry().at(ModuleKind::Mod, 3) == &Tiller::moduleInfo());   // wave 11: test_tiller.cpp
+    for (int i = 0; i < 4; ++i) {
         const ModuleInfo* m = registry().at(ModuleKind::Mod, i);
         CAPTURE(m->id);
         CHECK(m->pageCount == 1);

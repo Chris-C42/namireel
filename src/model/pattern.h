@@ -30,6 +30,9 @@
 // loop and moved to the nearest step (joining that step's chance and ratchet), and a pattern
 // never grows to take a note in, so the piano roll cannot change how many times it repeats.
 //
+// A pattern may hold moves too (AutoLane::curve, model/automation.h): curves over its loop. Where
+// a step has a lock on the same parameter, the lock wins for that step.
+//
 // Like edit.h, the functions are pure, and those that edit return a new arrangement that is
 // identical() (compare.h) to the input when there is nothing to do.
 #pragma once
@@ -82,8 +85,8 @@ struct PatternChange {
 // An ordinary clip becomes a pattern from its start, keeping its length, over which the
 // pattern repeats. The loop is `steps` steps of `stepTicks`, or the most of kPatternSteps the
 // clip holds. The first pass's notes go to their nearest steps; notes after it are dropped,
-// since a pattern holds one pass. Automation becomes locks: each step takes the value its lane
-// had at the step's middle.
+// since a pattern holds one pass. Moves stay moves, over the loop. Other lanes (a pattern's locks
+// written out) become locks: each step takes the value its lane had at the step's middle.
 ArrangementPtr makePattern(const Arrangement& a, uint32_t clipId, int steps, IdSource& ids,
                            PatternChange* change = nullptr, int32_t stepTicks = kPatternStepTicks);
 // A pattern becomes an ordinary clip that sounds the same: its notes written out over its whole
@@ -91,6 +94,10 @@ ArrangementPtr makePattern(const Arrangement& a, uint32_t clipId, int steps, IdS
 // its locks as automation that holds flat where a step had a lock and leaves the sound alone
 // (kNoLock) where it had none.
 ArrangementPtr unmakePattern(const Arrangement& a, uint32_t clipId, IdSource& ids);
+
+// What a clip's lanes play over one pass of its content, one lane a parameter: a pattern's locks
+// laid into the moves of the same parameters. An ordinary clip's lanes as they are.
+std::vector<AutoLane> playedLanes(const Clip& c);
 
 // ---- its shape ----
 

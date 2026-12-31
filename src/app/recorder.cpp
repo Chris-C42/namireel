@@ -4,7 +4,10 @@
 #include <algorithm>
 #include <cmath>
 
+#include "core/slots.h"
+
 #include "ui/rooms/edits.h"
+#include "ui/rooms/moves.h"
 
 namespace nr {
 
@@ -59,6 +62,8 @@ void Recorder::start(Studio& s, bool otherMode, What what) {
     startTick_ = punch_ && !loop_ && (int64_t)pos == s.frameAtTick(punchIn_) ? punchIn_ : s.tickAtFrame(pos);
     for (Held& h : held_) h = Held();
     notes_.clear();
+    moved_.clear();
+    movedBefore_.clear();
     takeClips_.clear();
     passes_ = 0;
     stopping_ = false;
@@ -114,6 +119,12 @@ void Recorder::requestStop(Studio& s, int64_t atFrame) {
 
 void Recorder::tick(Studio& s) {
     if (!on_) return;
+    // Overdub: a hand that has come to rest has let go.
+    for (Hand& h : hands_) {
+        if (!overdub() || h.spring || h.letting || counting() || s.time - h.movedAt < kMoveRest) continue;
+        s.engine.letParam(track_, h.move.slot, h.move.param);
+        h.letting = true;
+    }
     // The punch's end: once everything heard before it has come in, recording stops there by
     // itself and the tape plays on.
     if (punch_ && !loop_ && !stopping_ && !counting_ && !beforePoint_) {
@@ -217,9 +228,21 @@ void Recorder::mergePass(Studio& s) {
         from = std::max(from, punchIn_);
         to = std::min(to, punchOut_);
     }
-    if (!notes_.empty() && mergeRecordedNotes(s.doc, track_, from, to, notes_, takeClips_, "record", overdub()))
-        ++passes_;
+    if (layDown(s, from, to)) ++passes_;
+}
+
+// What the pass holds goes onto the tape, as one undo step.
+bool Recorder::layDown(Studio& s, int64_t from, int64_t to) {
+    if (s.doc.arrangementRevision() != movedRevision_) movedBefore_.clear();
+    std::vector<RecordedMove> moves;
+    if (!notes_.empty()) moves = movedBefore_;
+    moves.insert(moves.end(), moved_.begin(), moved_.end());
+    movedBefore_.insert(movedBefore_.end(), moved_.begin(), moved_.end());
+    const bool changed = mergeRecording(s.doc, track_, from, to, notes_, moves, takeClips_, "record", overdub());
+    movedRevision_ = s.doc.arrangementRevision();
     notes_.clear();
+    moved_.clear();
+    return changed;
 }
 
 void Recorder::event(Studio& s, const EngineEvent& e) {
@@ -270,9 +293,12 @@ void Recorder::event(Studio& s, const EngineEvent& e) {
         countClick_ = beforePoint_ = sifting_ = false;   // a wrap is past any record point
         if (loop_ && !stopping_ && what_ == What::Notes) {
             closeHeld(loopOut_);   // a note held across the wrap ends with the pass
+            letHands(s, loopOut_, true);
             mergePass(s);
         }
         break;
+    case EngineEventType::ParamHeld:
+    case EngineEventType::ParamLet: handEvent(s, e); break;
     case EngineEventType::ReachedEnd: requestStop(s, e.frame); break;
     default: break;
     }
@@ -287,16 +313,17 @@ void Recorder::finish(Studio& s) {
     } else if (loop_) {
         endTick = clamp<int64_t>(endTick, loopIn_, loopOut_);
         closeHeld(endTick);
+        letHands(s, endTick, false);
         mergePass(s);
     } else {
         closeHeld(endTick);
+        letHands(s, endTick, false);
         quantize(s);
         // The take covers the bars its notes are in (recordTake), inside the punch if there is
         // one, anywhere on the tape if not.
         const int64_t from = punch_ ? punchIn_ : 0;
         const int64_t to = punch_ ? punchOut_ : tapeLengthTicks(s.arr());
-        if (!notes_.empty()) mergeRecordedNotes(s.doc, track_, from, to, notes_, takeClips_, "record", overdub());
-        notes_.clear();
+        layDown(s, from, to);
     }
     on_ = false;
     stopping_ = false;
@@ -311,7 +338,147 @@ void Recorder::abort() {
     punch_ = false;
     countClick_ = beforePoint_ = sifting_ = false;
     notes_.clear();
+    moved_.clear();
+    for (const Hand& h : hands_) handBack_.push_back({h.move.slot, h.move.param});
+    hands_.clear();
     for (Held& h : held_) h = Held();
+}
+
+// ---- moves ----
+
+Recorder::Hand* Recorder::handOn(int slot, int index) {
+    for (Hand& h : hands_)
+        if (h.move.slot == slot && h.move.param == index) return &h;
+    return nullptr;
+}
+
+void Recorder::moveParam(Studio& s, int slot, int index, float value, bool selector, bool spring) {
+    if (!takesMoves(track_) || slot < 0 || slot >= kSoundSlots || index < 0 || index >= kParamsPerModule) return;
+    value = clamp(value, 0.f, 1.f);
+    Hand* h = handOn(slot, index);
+    if (!h) {
+        hands_.emplace_back();
+        h = &hands_.back();
+        h->move.slot = uint8_t(slot);
+        h->move.param = uint8_t(index);
+        h->move.hold = selector;
+        const Sound& sound = s.doc.project().sounds[size_t(track_)];
+        h->move.module = slotModule(sound, slot);
+        h->start = moduleSlot(sound, slot).params[size_t(index)];
+        clipValue(s, track_, slot, index, &h->start);
+        // Taken up again in the moment before it was handed back: it is the hand's after all.
+        for (size_t i = 0; i < handBack_.size();)
+            if (handBack_[i].first == slot && handBack_[i].second == index) handBack_.erase(handBack_.begin() + long(i));
+            else ++i;
+        const ModuleInfo* info = moduleIn(s, track_, slot);
+        if (const ParamInfo* p = info ? paramAt(*info, index) : nullptr) s.say(std::string("rec move: ") + p->name);
+    } else if (h->value == value && !h->letting) {
+        h->spring = spring;
+        if (!spring) h->movedAt = s.time;
+        return;
+    }
+    handTrack_ = track_;
+    h->value = value;
+    h->spring = spring;
+    h->letting = false;
+    h->movedAt = s.time;
+    s.engine.holdParam(track_, slot, index, value);
+}
+
+void Recorder::letMove(Studio& s, int slot, int index) {
+    Hand* h = handOn(slot, index);
+    if (!h || h->letting) return;
+    s.engine.letParam(track_, slot, index);
+    h->letting = true;
+}
+
+bool Recorder::heldValue(int track, int slot, int index, float* value) const {
+    if (track != track_) return false;
+    for (const Hand& h : hands_) {
+        if (h.move.slot != slot || h.move.param != index) continue;
+        *value = h.value;
+        return true;
+    }
+    return false;
+}
+
+// Where the engine says a hand's value took effect. Placed as a note there would be; before the
+// point where the recording begins it waits at the point.
+void Recorder::handEvent(Studio& s, const EngineEvent& e) {
+    if (e.track != track_ || stopping_ || what_ != What::Notes) return;
+    Hand* h = handOn(e.slot, e.note);
+    if (!h) return;
+    int64_t tick = counting() ? startTick_ : std::max(heardTick(s, e.frame), sifting_ ? startTick_ : int64_t(0));
+    if (punch_) tick = clamp(tick, punchIn_, punchOut_);
+    std::vector<AutoPoint>& p = h->move.points;
+    if (e.type == EngineEventType::ParamLet) {
+        if (!h->letting) return;   // taken up again before the engine got to letting go
+        closeHand(*h, std::max(tick, p.empty() ? tick : int64_t(p.back().tick)));
+        hands_.erase(hands_.begin() + (h - hands_.data()));
+        return;
+    }
+    if (!h->open) {
+        h->open = true;
+        h->move.from = tick;
+        // Until here the parameter was where the hand found it. A stick leaves it gradually; a choice
+        // changes, and so does anything already moved when the recording began.
+        p.push_back({int32_t(tick), h->start});
+        if (h->move.hold || counting()) {
+            p.push_back({int32_t(tick), e.velocity});
+            return;
+        }
+        ++tick;
+    }
+    if (!p.empty()) {
+        tick = std::max<int64_t>(tick, p.back().tick);
+        // The hand had been still: the value held until just now, and did not slide here.
+        const int64_t still = int64_t(0.05 * double(kSampleRate) / s.framesPerTick());
+        if (!h->move.hold && tick - p.back().tick > still) p.push_back({int32_t(tick - 1), p.back().value});
+        if (p.back().tick == tick) {
+            p.back().value = e.velocity;
+            return;
+        }
+    }
+    p.push_back({int32_t(tick), e.velocity});
+}
+
+// The stretch a hand has moved so far is finished at a tick.
+void Recorder::closeHand(Hand& h, int64_t endTick) {
+    if (!h.open || h.move.points.empty()) return;
+    if (loop_ && endTick > loopOut_) endTick = loopOut_;
+    if (punch_ && endTick > punchOut_) endTick = punchOut_;
+    h.move.to = endTick;
+    if (endTick > h.move.from) {
+        if (h.move.points.back().tick < endTick) h.move.points.push_back({int32_t(endTick), h.move.points.back().value});
+        moved_.push_back(h.move);
+    }
+    h.move.points.clear();
+    h.open = false;
+}
+
+// The end of a pass (`wrapped`) or of the recording. A hand still moving as the loop comes round goes
+// on into the next pass from where it is; the others are handed back to the clip.
+void Recorder::letHands(Studio& s, int64_t endTick, bool wrapped) {
+    size_t kept = 0;
+    for (size_t i = 0; i < hands_.size(); ++i) {
+        Hand& h = hands_[i];
+        closeHand(h, endTick);
+        if (wrapped && !h.letting && (h.spring || s.time - h.movedAt < kMoveRest)) {
+            h.open = true;
+            h.move.from = punch_ ? clamp(loopIn_, punchIn_, punchOut_) : loopIn_;
+            h.move.points.assign(1, AutoPoint{int32_t(h.move.from), h.value});
+            if (kept != i) hands_[kept] = std::move(h);
+            ++kept;
+            continue;
+        }
+        handBack_.push_back({h.move.slot, h.move.param});
+    }
+    hands_.erase(hands_.begin() + long(kept), hands_.end());
+}
+
+void Recorder::afterSync(Studio& s) {
+    for (const std::pair<int, int>& p : handBack_) s.engine.letParam(handTrack_, p.first, p.second);
+    handBack_.clear();
 }
 
 RecordView Recorder::view(int64_t nowTick) const {
@@ -336,6 +503,14 @@ RecordView Recorder::view(int64_t nowTick) const {
         n.pitch = (uint8_t)p;
         n.velocity = h.velocity;
         v.notes.push_back(n);
+    }
+    v.moves = moved_;
+    for (const Hand& h : hands_) {
+        if (!h.open || h.move.points.empty()) continue;
+        v.moves.push_back(h.move);
+        RecordedMove& m = v.moves.back();
+        m.to = std::max<int64_t>(nowTick, m.points.back().tick);
+        if (m.to > m.points.back().tick) m.points.push_back({int32_t(m.to), h.value});
     }
     return v;
 }

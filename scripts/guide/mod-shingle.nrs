@@ -4,8 +4,9 @@
 #   wsl-build.sh guide mod-shingle
 
 wait 30
-# Select held, Up 5 times: Shingle in the instrument slot (the list runs upwards from Tide)
+# Select held, Up 6 times: Shingle in the instrument slot (the list runs upwards from Tide)
 down Select
+tap Up
 tap Up
 tap Up
 tap Up

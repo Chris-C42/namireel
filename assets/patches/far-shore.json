@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "far shore",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 1.0, "start": 0.0, "length": 1.0, "tone": 0.8, "tune": 0.5, "loop": 0.5, "reverse": 0.0, "fade": 0.4, "attack": 0.72, "decay": 0.8, "sustain": 0.9, "release": 0.8, "mode": 0.0, "glide": 0.0, "velocity": 0.3, "volume": 0.9741, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "textures/02-far choir"}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.28, "depth": 0.6, "colour": 0.3, "mix": 0.35, "kind": 0.3333, "spread": 0.85, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.76, "tone": 0.45, "mix": 0.42, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ]
+}

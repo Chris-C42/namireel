@@ -34,7 +34,8 @@ bool equal(const Note& a, const Note& b) {
 bool equal(const AutoPoint& a, const AutoPoint& b) { return a.tick == b.tick && a.value == b.value; }
 
 bool equal(const AutoLane& a, const AutoLane& b) {
-    return a.slot == b.slot && a.param == b.param && equalLists(a.points, b.points);
+    return a.slot == b.slot && a.param == b.param && a.curve == b.curve && a.hold == b.hold && a.module == b.module &&
+           equalLists(a.points, b.points);
 }
 
 bool equal(const Clip& a, const Clip& b) {
@@ -71,7 +72,7 @@ bool equal(const ChordEvent& a, const ChordEvent& b) {
 
 bool equal(const ModuleState& a, const ModuleState& b) {
     return a.id == b.id && a.on == b.on && a.params == b.params && a.depth == b.depth && a.depthB == b.depthB &&
-           a.sample == b.sample && sameKit(a.kit, b.kit);
+           a.sample == b.sample && sameKit(a.kit, b.kit) && sameMotion(a.motion, b.motion);
 }
 
 bool equal(const Sound& a, const Sound& b) {
@@ -115,6 +116,11 @@ bool equal(const Project& a, const Project& b) {
     }
     for (int t = 0; t < kTracks; ++t) {
         if (!equal(a.sounds[t], b.sounds[t]) || !equal(a.strips[t], b.strips[t])) return false;
+        for (int k = 0; k < kQuickSlots; ++k) {
+            const Sound* x = a.quick[size_t(t)][size_t(k)].get();
+            const Sound* y = b.quick[size_t(t)][size_t(k)].get();
+            if (x != y && (!x || !y || !equal(*x, *y))) return false;
+        }
     }
     return equal(a.master, b.master);
 }

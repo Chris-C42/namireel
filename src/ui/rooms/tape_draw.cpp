@@ -124,6 +124,7 @@ void TapeRoom::drawLaneContent(Canvas& c, Studio& s, int track, float ly, double
         c.fillRoundedRect(cx0, top, cx1 - cx0, h, 4.f, t.background.alpha(0.55f));
         c.strokeRoundedRect(cx0 + 0.75f, top + 0.75f, cx1 - cx0 - 1.5f, h - 1.5f, 4.f, mix(t.neutral, t.background, 0.25f),
                             stroke::kHair);
+        drawMoveOnTape(c, clip, a.bpm, pos, pxPerFrame, cx, std::max(x0, cx0), std::min(x1, cx1), top, h);
         if (isPattern(clip)) {
             drawPatternOnTape(c, clip, track, a.bpm, pos, pxPerFrame, cx, x0, x1, top, h);   // its repeats shown
             continue;

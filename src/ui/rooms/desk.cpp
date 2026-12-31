@@ -97,6 +97,7 @@ void Desk::projectChanged() {
     chords_.forget();
     performParams_.letGo(s_, nullptr);
     performPage_.forget();
+    quick_.forget();
     params_.letGo(s_, nullptr);
     for (int i = 0; i < 4; ++i) rooms_[i]->letGo(s_);
     sheet_.forget();
@@ -154,8 +155,9 @@ void Desk::updateMode() {
     const bool borrowEdit = base && s_.isHeld(Btn::R2) && s_.prefs.noteLayout != NoteLayout::Thirds &&
                             !ChordSurface::on(s_) && !(synth && s_.isHeld(Btn::Select));
     s_.play = (base && !borrowEdit) || borrowPlay;
-    // The second row belongs to EDIT proper: borrowing EDIT from PLAY shows the main row.
-    const bool editProper = !s_.play && !base;
+    // The second row belongs to EDIT proper: borrowing EDIT from PLAY shows the main row. Where R2
+    // toggles it, it stays in sight while L2 borrows PLAY to try the sound (wave 11).
+    const bool editProper = !base && (!s_.play || current().rowToggles());
     s_.altRow = editProper && (current().rowToggles() ? rowToggled_ : s_.isHeld(Btn::R2));
 }
 
@@ -363,6 +365,19 @@ void Desk::playEdge(const BtnEvent& e) {
         playSwallowed_ |= bit(b);
         return;
     }
+    // Select held (on chords, Select + R2): the eight buttons are the track's quick slots, before
+    // the room and the surface.
+    if (e.down && KeySurface::keyOf(b) >= 0 && quickLayer(s_)) {
+        const bool pads = KeySurface::pads(s_);
+        quick_.press(s_, KeySurface::keyOf(b));
+        if (KeySurface::pads(s_) != pads) {
+            // Keys became pads, or the other way round: what is held means nothing on the other.
+            keys_.releaseAll(s_);
+            chords_.releaseAll(s_);
+        }
+        playSwallowed_ |= bit(b);
+        return;
+    }
     if (current().playButton(s_, e)) return;   // the room kept it
     if (ChordSurface::on(s_)) {
         chords_.edge(s_, e, current());
@@ -484,6 +499,8 @@ bool Desk::performShowing() const {
     return s_.play && s_.in.play && s_.isHeld(Btn::Select) && !compass_ && !sheet_.isOpen() && !KeySurface::pads(s_);
 }
 
+bool Desk::slotsShowing() const { return quickLayer(s_) && !compass_ && !sheet_.isOpen(); }
+
 void Desk::afterSnapshot() {
     if (s_.play) keys_.reapplyOffsets(s_);
 }
@@ -516,6 +533,7 @@ void Desk::draw(Canvas& c) {
         c.clip(sc.x, sc.y, sc.w, sc.h);
         r.draw(c, s_, touched);
         if (chords) chords_.drawBanner(c, s_);
+        if (slotsShowing()) quick_.draw(c, s_);
         c.restore();
     }
 
@@ -563,6 +581,10 @@ void Desk::draw(Canvas& c) {
         keys.shiftText = buf;
         keys.sustain = keys_.sustain();
         r.playKeys(s_, keys);
+    }
+    if (slotsShowing()) {
+        static const char* const kNumbers[kQuickSlots] = {"1", "2", "3", "4", "5", "6", "7", "8"};
+        for (int k = 0; k < kQuickSlots; ++k) keys.names[k] = kNumbers[k];
     }
     kit::drawHints(c, hs, s_.play, s_.play && !overlay ? &keys : nullptr);
 
@@ -696,6 +718,7 @@ void Desk::hints(std::vector<kit::Hint>& out) const {
     // In TAPE with a selection, a recording is a punch into it (app/recorder.h).
     const bool punch = room_ == RoomId::Tape && s_.tapeSel.on;
     if (s_.play) {
+        if (slotsShowing()) out.push_back(dpadHint(kArmUp | kArmRight | kArmDown | kArmLeft, "slots", true));
         if (ChordSurface::on(s_)) {
             chords_.hints(s_, out);
             return;

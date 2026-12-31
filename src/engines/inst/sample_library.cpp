@@ -345,7 +345,7 @@ int SampleLibrary::append(std::shared_ptr<const SampleData> sample, const Sample
         return -1;
     }
     bytes_ += sample->bytes();
-    const bool loose = in.kit.empty();
+    const bool loose = in.kit.empty() && !in.noSlot;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         info_[(size_t)n] = in;
@@ -376,7 +376,8 @@ int SampleLibrary::addPrepared(std::shared_ptr<const SampleData> sample, const S
     return append(std::move(sample), info);
 }
 
-int SampleLibrary::loadFile(const std::string& path, const std::string& name, const std::string& kit, bool shipped) {
+int SampleLibrary::loadFile(const std::string& path, const std::string& name, const std::string& kit, bool shipped,
+                            bool noSlot) {
     SampleData s;
     if (!readSampleFile(path, s)) {
         ++skipped_;
@@ -395,6 +396,7 @@ int SampleLibrary::loadFile(const std::string& path, const std::string& name, co
     info.kit = kit;
     info.file = path;
     info.shipped = shipped;
+    info.noSlot = noSlot;
     sampleFileStat(path, &info.fileSize, &info.fileTime);
     const int at = append(std::make_shared<const SampleData>(std::move(s)), info);
     if (at < 0) std::fprintf(stderr, "namireel: samples: no room for %s (the samples take %lu MB)\n", path.c_str(),
@@ -406,6 +408,15 @@ int SampleLibrary::loadFolder(const std::string& dir, bool shipped) {
     int added = 0;
     for (const std::string& name : listFolder(dir, false))
         if (loadFile(joinPath(dir, name), baseName(name), "", shipped) >= 0) ++added;
+    return added;
+}
+
+int SampleLibrary::loadUnslotted(const std::string& dir, bool shipped) {
+    int added = 0;
+    const size_t slash = dir.find_last_of("/\\");
+    const std::string folder = slash == std::string::npos ? dir : dir.substr(slash + 1);
+    for (const std::string& name : listFolder(dir, false))
+        if (loadFile(joinPath(dir, name), folder + "/" + baseName(name), "", shipped, true) >= 0) ++added;
     return added;
 }
 

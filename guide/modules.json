@@ -616,6 +616,150 @@
    "gull": "Raw at the top is how the old machines sounded. At the bottom, how you remember them."
   },
   {
+   "id": "silt",
+   "module": "nami.silt",
+   "name": "Silt",
+   "group": "instrument",
+   "kind": "synth",
+   "short": "A granular instrument: a sample stirred up into a cloud.",
+   "blurb": "Stirs up the bottom and lets it hang there.",
+   "about": "A granular instrument: it plays one sample as a cloud of short overlapping pieces, called grains, taken from any place in it, at the pitch of the key. Reach for it to freeze a moment into a pad, stretch a sound without changing its pitch, or turn a sample from your own tape into something you would not recognise.",
+   "picture": "The sea floor by lamplight: its profile is the sample, the lamp hangs over the place the grains come from, and the silt it stirs up is the grains themselves.",
+   "pages": [
+    {
+     "page": "engine",
+     "row": 1,
+     "cells": {
+      "blue": {
+       "name": "sample",
+       "values": "any sample in the library, then record",
+       "does": "Which sample is stirred up. The list opens as you move; A takes the highlighted one, X hears it.",
+       "picture": "the sea floor: every sample is a different one"
+      },
+      "green": {
+       "name": "position",
+       "values": "0 .. 100 %",
+       "does": "Where in the sample the grains come from. Turn it slowly while a chord holds.",
+       "picture": "the lamp on its line"
+      },
+      "white": {
+       "name": "size",
+       "values": "10 .. 1000 ms",
+       "does": "How long each grain lasts: short is a rattle or a buzz, long is smooth.",
+       "picture": "the motes: specks, or large and soft"
+      },
+      "orange": {
+       "name": "density",
+       "values": "0.25 .. 8 grains at once",
+       "does": "How many grains sound at once, from single specks to a thick cloud.",
+       "picture": "the shoal: a fish for each grain"
+      }
+     }
+    },
+    {
+     "page": "engine",
+     "row": 2,
+     "cells": {
+      "blue": {
+       "name": "tune",
+       "values": "-24 .. +24 st",
+       "does": "Moves the pitch in semitones.",
+       "picture": "the surface: higher tuning, shallower water"
+      },
+      "green": {
+       "name": "scan",
+       "values": "-100 .. +100 % (centre frozen)",
+       "does": "Moves the place through the sample by itself, on or back, at up to its own speed and whatever the key; at the end it goes round.",
+       "picture": "an arrow by the lamp, or a ring when it is frozen"
+      },
+      "white": {
+       "name": "scatter",
+       "values": "off (the bottom) .. 2000 ms",
+       "does": "How far round the place the grains fall: none is one moment, a lot is a blur of the whole sound.",
+       "picture": "two stakes in the floor, as far apart as the grains fall"
+      },
+      "orange": {
+       "name": "spread",
+       "values": "0 .. 100 %",
+       "does": "How far apart in stereo the grains sit.",
+       "picture": "two strings of bubbles, together or apart"
+      }
+     }
+    },
+    {
+     "page": "amp",
+     "row": 1,
+     "shared": true
+    },
+    {
+     "page": "grains",
+     "row": 1,
+     "cells": {
+      "blue": {
+       "name": "waver",
+       "values": "0 .. 2 st",
+       "does": "Each grain is a little out of tune, up to this far either way: a touch is a chorus, a lot is seasick.",
+       "picture": "the kelp: straight, or waving"
+      },
+      "green": {
+       "name": "reverse",
+       "values": "0 .. 100 %",
+       "does": "The share of the grains that play backwards.",
+       "picture": "the shoal: how many swim the other way"
+      },
+      "white": {
+       "name": "shape",
+       "values": "-100 % flat .. 0 bell .. +100 % pluck",
+       "does": "How each grain comes and goes: flat and full, a soft swell, or a quick start that dies away.",
+       "picture": "a shell on the floor with the grain's own outline"
+      },
+      "orange": {
+       "name": "tone",
+       "values": "150 .. 20000 hz",
+       "does": "A low-pass filter over the whole cloud; the very top is off.",
+       "picture": "the light from above"
+      }
+     }
+    },
+    {
+     "page": "grains",
+     "row": 2,
+     "cells": {
+      "blue": {
+       "name": "interval",
+       "values": "off, -12, +12, +-12, +24, +7, +7 +12, +5 +12, +12 +19",
+       "does": "Moves some of the grains by an octave, a fifth, or both: a choir, or a sparkle on top.",
+       "picture": "rungs of bubbles beside the lamp"
+      },
+      "green": {
+       "name": "share",
+       "values": "0 .. 100 %",
+       "does": "How many of the grains the interval moves.",
+       "picture": "how many of the bubbles are filled"
+      },
+      "white": {
+       "name": "timing",
+       "values": "0 .. 100 %",
+       "does": "How uneven the time between grains is. Even grains hum and beat; uneven ones are smooth.",
+       "picture": "a row of pebbles, evenly laid or not"
+      },
+      "orange": {
+       "name": "clock",
+       "values": "free, 1/4 .. 1/32, and triplets",
+       "does": "Drops a grain on every note length instead: a held chord becomes a rhythm.",
+       "picture": "a bell on the lamp's line"
+      }
+     }
+    }
+   ],
+   "gull": "I dropped a chip down there once. It is probably a pad by now.",
+   "source": [
+    "src/engines/inst/silt.h",
+    "src/ui/scenes/silt_scene.cpp",
+    "docs/controls.md"
+   ]
+  },
+  {
    "id": "shingle",
    "module": "nami.shingle",
    "name": "Shingle",
@@ -1794,6 +1938,86 @@
     "src/engines/module.h"
    ],
    "gull": "Play harder and the filter opens. Play softly and it closes. Like my beak."
+  },
+  {
+   "id": "tiller",
+   "module": "nami.tiller",
+   "name": "Tiller",
+   "group": "source",
+   "kind": "source",
+   "short": "Stick motion: it replays how your hand moved.",
+   "blurb": "Stick motion. It steers as your hand did, for as long as you like.",
+   "about": "Stick motion: it records a gesture of the left stick and plays it back in time with the tape, round and round. Reach for it when a sound should move the way you would move it, rather than the way a wave does.",
+   "picture": "A small boat steered along a course between buoys: the course is your gesture, and the boat is where the loop is now.",
+   "pages": [
+    {
+     "page": "tiller",
+     "row": 1,
+     "cells": {
+      "blue": {
+       "name": "length",
+       "values": "1/4, 1/2, 1, 2, 4, 8 bars",
+       "does": "How long the loop is. Set it before recording; afterwards it plays the same gesture faster or slower.",
+       "picture": "the buoys, one a beat"
+      },
+      "green": {
+       "name": "smooth",
+       "values": "0 .. 100 %",
+       "does": "Rounds the gesture off, without making it late.",
+       "picture": "the course: cramped, or long and easy"
+      },
+      "white": {
+       "name": "start",
+       "values": "0 .. 100 %",
+       "does": "Begins the loop somewhere else in the gesture.",
+       "picture": "a flag on the course"
+      },
+      "orange": {
+       "name": "steps",
+       "values": "off, 2, 3, 4, 6, 8, 12, 16, 32",
+       "does": "Holds the gesture at so many even steps a loop.",
+       "picture": "marker posts under the course"
+      }
+     }
+    },
+    {
+     "page": "tiller",
+     "row": 2,
+     "cells": {
+      "blue": {
+       "name": "axis",
+       "values": "up & down, left & right, reach",
+       "does": "Which way of the stick is used: both are always recorded. Reach is how far it was from the middle.",
+       "picture": "the compass's needle, or a ring"
+      },
+      "green": {
+       "name": "trigger",
+       "values": "free, key, once",
+       "does": "Free follows the tape. Key starts the gesture at each note; once does that and stays at its end.",
+       "picture": "a bell on the first buoy"
+      },
+      "white": {
+       "name": "polarity",
+       "values": "bipolar, unipolar",
+       "does": "Unipolar moves the target one way only, by how far the stick was pushed.",
+       "picture": "the dashed line it is measured from"
+      },
+      "orange": {
+       "name": "way",
+       "values": "forward, backward, there & back",
+       "does": "Which way round the gesture is played.",
+       "picture": "chevrons on the course"
+      }
+     }
+    }
+   ],
+   "gull": "I steer by the wind. You have a stick. We both end up at the chips.",
+   "source": [
+    "src/engines/mod/tiller.h",
+    "src/ui/sound/motion_record.h",
+    "src/ui/scenes/tiller_scene.cpp",
+    "docs/controls.md"
+   ]
   }
  ]
 }

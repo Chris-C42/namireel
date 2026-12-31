@@ -511,7 +511,7 @@ TEST_CASE("validate: rejects each kind of broken arrangement and says why") {
         ok.points = {{0, 0.f}, {500, 1.f}, {500, 0.5f}, {1000, 0.25f}};   // a step is allowed
         CHECK(validate(withLane(ok)));
         AutoLane l = ok;
-        l.slot = 4;
+        l.slot = 5;   // 4 is the second modulation source (wave 11)
         checkInvalid(withLane(l), "slot");
         l = ok;
         l.param = kParamsPerModule;

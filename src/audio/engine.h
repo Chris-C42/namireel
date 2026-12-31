@@ -58,6 +58,10 @@ public:
     // slot: 0 instrument, 1 FX 1, 2 FX 2. With track == kMasterTrack: 0 master effect,
     // 1 send A effect, 2 send B effect. index as paramIndex(), value 0..1.
     void setParam(int track, int slot, int index, float value);
+    // A hand on a parameter of a track's sound (any SoundSlot), over whatever the clips play:
+    // Renderer::holdParam. letParam() gives it back.
+    void holdParam(int track, int slot, int index, float value);
+    void letParam(int track, int slot, int index);
     void setStrip(int track, const Strip& strip);
     void setMasterLevel(float level);
 

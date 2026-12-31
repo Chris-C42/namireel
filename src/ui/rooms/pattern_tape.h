@@ -17,4 +17,9 @@ namespace nr {
 void drawPatternOnTape(Canvas& c, const Clip& clip, int track, double bpm, double pos, double pxPerFrame, float cx,
                        float x0, float x1, float top, float h);
 
+// A clip's moves on the tape (model/automation.h): the curve of the one that goes furthest, as a
+// faint line behind the notes, over every pass of the clip's loop. Nothing for a clip without moves.
+void drawMoveOnTape(Canvas& c, const Clip& clip, double bpm, double pos, double pxPerFrame, float cx, float x0,
+                    float x1, float top, float h);
+
 }  // namespace nr

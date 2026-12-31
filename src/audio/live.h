@@ -15,13 +15,17 @@ enum class EngineEventType : uint8_t {
     LoopWrapped = 2, // the transport jumped from one loop point to the other
     ReachedEnd = 3,  // the transport ran into an end of the tape; frame is 0 or kTapeFrames
     Stopped = 4,     // the transport stopped, by stop() or at an end of the tape
-    Started = 5      // the transport started
+    Started = 5,     // the transport started
+    ParamHeld = 6,   // a parameter was put somewhere by hand (AudioEngine::holdParam): `note` is its
+                     // index, `slot` its slot, `velocity` the value
+    ParamLet = 7     // ... and let go
 };
 
 struct EngineEvent {
     EngineEventType type = EngineEventType::Stopped;
     int8_t track = -1;       // notes only
-    uint8_t note = 0;        // notes only
+    uint8_t note = 0;        // notes only (a held parameter's index)
+    uint8_t slot = 0;        // held parameters only: the SoundSlot
     float velocity = 0.f;    // note-on only, 0..1
     int64_t frame = 0;       // tape position where it took effect: the start of that engine block.
                              // For LoopWrapped: the loop point the transport jumped to.

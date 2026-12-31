@@ -16,6 +16,7 @@ const Tip kTips[] = {
     {"sound-pick", "sound", "edit", 0, "hold Select: everything that fits this page"},
     {"sound-patch", "sound", "edit", 0, "last page, PATCH: whole sounds, ready to load"},
     {"sound-row", "sound", "edit", 0, "tap R2: this page's second row of four"},
+    {"sound-motion", "sound", "edit", 0, "MOD A, Tiller, L3: it keeps how your stick moves"},
 
     {"tape-loop", "tape", "edit", 0, "A loops this bar; the green stick sets its length"},
     {"tape-lift", "tape", "edit", 0, "B copies, hold B to lift; Select + Y drops it"},
@@ -28,11 +29,13 @@ const Tip kTips[] = {
 
     {"notes-place", "notes", "edit", 0, "A places a note, B takes it away again"},
     {"notes-pattern", "notes", "edit", 0, "Select + A on empty tape: sixteen steps to fill"},
+    {"notes-moves", "notes", "edit", 0, "tap R3: draw how the sound moves in this clip"},
     {"notes-steps", "notes", "play", 0, "tape stopped: each key writes a note and steps on"},
 
     {"play-octave", "not-notes", "play", 3, "L1 and R1: the keys an octave down or up"},
     {"play-chords", "not-notes", "play", 1, "Select + L1 or R1: chords on the eight buttons"},
     {"play-perform", "not-notes", "play", 1, "hold Select: strum, slop, and the arpeggio"},
+    {"play-slots", "not-notes", "play", 0, "Select + a button keeps this sound, or recalls it"},
     {"play-banks", "not-notes", "play", 2, "R1: pads 9 to 16; L1: back to pads 1 to 8"},
 
     {"undo", "any", "any", 0, "F2 undoes, Select + F2 redoes: tides go both ways"},

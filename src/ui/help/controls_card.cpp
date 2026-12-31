@@ -108,6 +108,13 @@ ControlsCard::Did ControlsCard::button(Studio& s, Btn b, bool down) {
     return Did::Nothing;
 }
 
+// The room's EDIT layer: SOUND's PATCH page and NOTES with its moves showing have their own.
+const char* ControlsCard::editLayer() const {
+    if (room_ == RoomId::Sound && roomPage_ == "patch") return "patch";
+    if (room_ == RoomId::Notes && roomPage_ == "moves") return "moves";
+    return "edit";
+}
+
 ControlsCard::View ControlsCard::view(const Studio& s) const {
     View v;
     v.room = room_;
@@ -123,7 +130,7 @@ ControlsCard::View ControlsCard::view(const Studio& s) const {
     const guide::Layer* base = nullptr;
     if (!v.play) {
         baseMap = guide::findMap(roomMap);
-        base = guide::findLayer(baseMap, room_ == RoomId::Sound && roomPage_ == "patch" ? "patch" : "edit");
+        base = guide::findLayer(baseMap, editLayer());
     } else if (room_ == RoomId::Notes) {
         baseMap = guide::findMap("notes");
         base = guide::findLayer(baseMap, "play");
@@ -144,12 +151,14 @@ ControlsCard::View ControlsCard::view(const Studio& s) const {
         v.held = "select";
         const guide::Layer* l = nullptr;
         if (v.play) {
-            if (chords) {
-                v.map = guide::findMap("play");
-                l = guide::findLayer(v.map, "chords-select");
-            }
+            // The list on the chords; on the keys and pads, and in NOTES too, the quick slots.
+            v.map = guide::findMap("play");
+            l = guide::findLayer(v.map, chords ? "chords-select" : (pads ? "pads-select" : "keys-select"));
         } else {
-            l = guide::findLayer(baseMap, "select");
+            const char* layer = "select";
+            if (room_ == RoomId::Sound && roomPage_ == "patch") layer = "patch-select";
+            if (room_ == RoomId::Notes && roomPage_ == "moves") layer = "moves-select";
+            l = guide::findLayer(baseMap, layer);
         }
         if (!l) {
             v.map = always;
@@ -164,7 +173,7 @@ ControlsCard::View ControlsCard::view(const Studio& s) const {
         } else if (!chords && s.prefs.noteLayout != NoteLayout::Thirds) {
             // In PLAY, R2 held borrows EDIT: the room's EDIT layer is what the buttons do.
             v.map = guide::findMap(roomMap);
-            l = guide::findLayer(v.map, room_ == RoomId::Sound && roomPage_ == "patch" ? "patch" : "edit");
+            l = guide::findLayer(v.map, editLayer());
         }
         if (l) {
             v.layer = l;

@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "core/slots.h"
+#include "model/automation.h"
 #include "model/pattern.h"
 #include "ui/rooms/params.h"
 
@@ -13,9 +15,16 @@ namespace nr {
 bool mergeRecordedNotes(Document& doc, int track, int64_t rangeStart, int64_t rangeEnd,
                         const std::vector<Note>& notes, std::vector<uint32_t>& takeClips, const char* label,
                         bool overdub) {
-    if (track < 0 || track >= kTracks || notes.empty() || rangeEnd <= rangeStart) return false;
+    return mergeRecording(doc, track, rangeStart, rangeEnd, notes, {}, takeClips, label, overdub);
+}
+
+bool mergeRecording(Document& doc, int track, int64_t rangeStart, int64_t rangeEnd, const std::vector<Note>& notes,
+                    const std::vector<RecordedMove>& moves, std::vector<uint32_t>& takeClips, const char* label,
+                    bool overdub) {
+    if (track < 0 || track >= kTracks || (notes.empty() && moves.empty()) || rangeEnd <= rangeStart) return false;
     std::vector<uint32_t> take = takeClips;
-    const ArrangementPtr next = recordTake(doc.arrangement(), track, rangeStart, rangeEnd, notes, take, doc, overdub);
+    ArrangementPtr next = recordTake(doc.arrangement(), track, rangeStart, rangeEnd, notes, take, doc, overdub);
+    if (!moves.empty()) next = layMoves(*next, track, rangeStart, rangeEnd, moves, take, doc);
     if (!doc.commit(label, next)) return false;
     takeClips = std::move(take);
     return true;
@@ -63,10 +72,22 @@ bool finishPrint(Studio& s, const PrintPlan& plan, TakeId take) {
     r.start = ticksToFrames(plan.tickFrom, a.bpm);
     r.offset = 0;
     r.length = data->frames();
-    const ArrangementPtr without = removeClip(a, plan.clipId);
+    // The effects and the modulation stay live after a print, so their moves stay too, in a clip
+    // without notes over the region. The instrument's are in the audio.
+    const ClipHit hit = clipById(a, plan.clipId);
+    Clip rest;
+    if (hit) rest = *hit.clip;
+    rest.notes.clear();
+    rest.lanes.clear();
+    rest.steps = 0;
+    for (size_t i = 0; hit && i < hit.clip->lanes.size(); ++i) {
+        const AutoLane& l = hit.clip->lanes[i];
+        if (l.curve && l.slot != kSlotInstrument && !l.points.empty()) rest.lanes.push_back(l);
+    }
+    const ArrangementPtr without = rest.lanes.empty() ? removeClip(a, plan.clipId) : replaceClip(a, plan.clipId, rest, s.doc);
     const ArrangementPtr next = insertRegion(*without, plan.track, r, s.doc);
     if (!s.doc.commit("print", next)) return false;
-    s.say("print");
+    s.say(rest.lanes.empty() ? "print" : "print: the effects' moves stay in the clip");
     return true;
 }
 

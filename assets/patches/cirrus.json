@@ -1,0 +1,30 @@
+{
+ "format": 1,
+ "name": "cirrus",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.5, "cutoff": 0.46, "resonance": 0.42, "sweep": 0.1, "detune": 0.35, "sub": 0.2, "contour": 0.6, "drive": 0.1, "attack": 0.82, "decay": 0.8, "sustain": 0.9, "release": 0.86, "mode": 0.0, "glide": 0.0, "velocity": 0.25, "volume": 0.963},
+  "depth": {"cutoff": 0.14},
+  "depthB": {"shape": 0.25}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.8, "feedback": 0.55, "age": 0.4, "mix": 0.35, "sync": 0.0, "spread": 0.9, "lowcut": 0.5, "hold": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.95, "decay": 0.82, "tone": 0.45, "mix": 0.45, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ],
+ "mod": {
+  "id": "nami.gull",
+  "params": {"rate": 0.42, "glide": 1.0, "chance": 1.0, "loop": 0.0, "sync": 0.0, "trigger": 0.0, "polarity": 0.0, "seed": 0.2}
+ },
+ "modB": {
+  "id": "nami.buoy",
+  "params": {"rate": 0.2, "shape": 0.0, "phase": 0.0, "fade": 0.0, "sync": 0.0, "trigger": 0.0, "polarity": 0.0, "smooth": 0.0}
+ }
+}

@@ -10,8 +10,10 @@ NamiReel is an original work. It is not affiliated with teenage engineering or T
 
 ## What is in it
 
-- **Seven instruments,** each a drawn scene that moves with the sound: Tide (virtual analog), Halyard (plucked string), Drift (sample synth), Beacon (FM), Arcade (chip and console voices), Shingle (drum synth), and Flotsam (a sample kit).
-- **Seven effects:** Swell (chorus, phaser, flanger), Cove (tape echo), Grotto (reverb), Sluice (resonant filter), Barnacle (lo-fi), Breaker (drive), and Spindrift (pitch and shimmer). Three modulation sources, two per track.
+- **Eight instruments,** each a drawn scene that moves with the sound: Tide (virtual analog), Halyard (plucked string), Drift (sample synth), Beacon (FM), Arcade (chip and console voices), Silt (granular), Shingle (drum synth), and Flotsam (a sample kit).
+- **Seven effects:** Swell (chorus, phaser, flanger), Cove (tape echo), Grotto (reverb), Sluice (resonant filter), Barnacle (lo-fi), Breaker (drive), and Spindrift (pitch and shimmer). Four modulation sources, two per track, among them Tiller, which replays a gesture recorded from a stick.
+- **Moves:** while recording, what the sticks do to a sound is kept in the clip and plays back; curves can be drawn and bent in the piano roll.
+- **Patches:** a starter library of ninety-six, eight quick slots a track to switch between while playing, and a roll of the dice for any page of a sound.
 - **Tape:** record notes, a track's sound, or the microphone; replace or overdub; split, copy, lift, drop, join, print, and bounce; seven tape machines with a character amount; WAV export.
 - **Notes:** a piano roll with step entry, a drum grid, and pattern clips with per-step locks, chance, and ratchets. Keys, pads, and a chord surface with strum and arpeggio.
 - **Mixer:** two sends, a master effect, EQ, and a compressor.

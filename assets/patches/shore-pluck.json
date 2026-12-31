@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "shore pluck",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.silt",
+  "params": {"sample": 0.0645, "position": 0.22, "size": 0.557, "density": 0.8, "tune": 0.5, "scan": 0.4, "scatter": 0.3269, "spread": 0.5, "attack": 0.0, "decay": 0.6006, "sustain": 0.0, "release": 0.555, "mode": 0.0, "glide": 0, "velocity": 0.8, "volume": 0.9815, "waver": 0.025, "reverse": 0, "shape": 0.7, "tone": 0.7167, "interval": 0.125, "share": 0.2, "timing": 0.5, "clock": 0.0},
+  "samples": {"sample": "03-vowel"}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.8, "bits": 0.75, "wear": 0.3, "mix": 0.45, "kind": 0.5, "jitter": 0.1, "filter": 0.72, "gate": 0.0}
+  },
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.68, "feedback": 0.45, "age": 0.35, "mix": 0.22, "sync": 0.6667, "spread": 0.5, "lowcut": 0.45, "hold": 0}
+  }
+ ]
+}

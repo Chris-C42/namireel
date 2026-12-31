@@ -10,9 +10,11 @@
 #include "nlohmann/json.hpp"
 
 #include "engines/inst/sample_library.h"
+#include "engines/mod/tiller.h"
 #include "model/document.h"
 #include "model/fs.h"
 #include "model/kit_json.h"
+#include "model/motion_json.h"
 #include "model/names.h"
 #include "ui/sound/kit_ui.h"
 
@@ -60,7 +62,7 @@ struct SampleParam {
     const char* module;
     const char* param;
 };
-constexpr SampleParam kSampleParams[] = {{"nami.drift", "sample"}};
+constexpr SampleParam kSampleParams[] = {{"nami.drift", "sample"}, {"nami.silt", "sample"}};
 
 bool picksSample(const std::string& module, const char* param) {
     for (const SampleParam& sp : kSampleParams)
@@ -107,6 +109,7 @@ ojson slotToJson(const PatchSlot& s) {
         j["depthB"] = std::move(depth);
     }
     if (s.kit) j["kit"] = kitToJson(*s.kit);
+    if (s.motion && !s.motion->still()) j["motion"] = motionToJson(*s.motion);
     return j;
 }
 
@@ -251,6 +254,10 @@ PatchSlot slotFromJson(const json& j) {
     if (const json* kit = member(j, "kit")) {
         KitState k;
         if (kitFromJson(*kit, &k)) s.kit = std::make_shared<const KitState>(std::move(k));
+    }
+    if (const json* motion = member(j, "motion")) {   // a recorded gesture (wave 11)
+        MotionState m;
+        if (motionFromJson(*motion, &m)) s.motion = std::make_shared<const MotionState>(std::move(m));
     }
     return s;
 }
@@ -409,6 +416,7 @@ PatchSlot patchSlot(const ModuleState& state, const ModuleRegistry& registry) {
         }
     }
     s.kit = state.kit;
+    s.motion = state.motion;
     return s;
 }
 
@@ -479,7 +487,7 @@ bool slotState(const PatchSlot& slot, const ModuleRegistry& registry, ModuleStat
             if (!p || n.param != p->id || p->curve != ParamCurve::Stepped || p->steps < 2) continue;
             const int k = lib.find(n.name);
             const int slot = lib.slotOf(k);
-            if (k >= 0 && std::strcmp(p->id, "sample") == 0 && kitui::isDrift(ms)) {
+            if (k >= 0 && std::strcmp(p->id, "sample") == 0 && kitui::isSampler(ms)) {
                 kitui::pinDrift(ms, k);
             } else if (slot >= 0 && slot < (int)p->steps) {
                 ms.params[(size_t)i] = float(slot) / float(p->steps - 1);
@@ -488,6 +496,7 @@ bool slotState(const PatchSlot& slot, const ModuleRegistry& registry, ModuleStat
         }
     }
     if (slot.kit && kitui::isKit(ms)) kitui::putKit(ms, *slot.kit);
+    if (slot.motion && ms.id == Tiller::moduleInfo().id) ms.motion = slot.motion;
     // A sample renamed since the patch was kept goes by its new name (wave 7).
     kitui::currentNames(ms);
     *out = ms;
@@ -515,8 +524,9 @@ bool sameModule(const ModuleState& a, const ModuleState& b) {
     if (a.id != b.id || a.on != b.on) return false;
     if (a.id.empty()) return true;
     if (!(a.params == b.params && a.depth == b.depth && a.depthB == b.depthB && sameKit(a.kit, b.kit))) return false;
-    // A Drift sound that names its sample plays the same as one whose slot holds that sample.
-    if (kitui::isDrift(a) && a.sample != b.sample)
+    if (!sameMotion(a.motion, b.motion)) return false;
+    // A sampler's sound that names its sample plays the same as one whose slot holds that sample.
+    if (kitui::isSampler(a) && a.sample != b.sample)
         return kitui::driftSample(a) == kitui::driftSample(b) && kitui::driftMissing(a) == kitui::driftMissing(b);
     return a.sample == b.sample;
 }
@@ -586,6 +596,14 @@ uint32_t soundSeed(const Sound& sound) {
         for (const KitPad& p : sound.instrument.kit->pads) {
             for (char c : p.sample) mixByte((uint32_t)(unsigned char)c);
             for (float v : p.v) mixByte((uint32_t)std::lround(clamp(v, 0.f, 1.f) * 255.f));
+        }
+    }
+    // Recorded gestures (wave 11), the same way.
+    for (const ModuleState* m : {&sound.mod, &sound.modB}) {
+        if (!m->motion) continue;
+        for (size_t i = 0; i < (size_t)m->motion->points(); ++i) {
+            mixByte((uint32_t)(int)m->motion->x[i]);
+            mixByte((uint32_t)(int)m->motion->y[i]);
         }
     }
     // FNV's low bits are weak; fold the high ones in.

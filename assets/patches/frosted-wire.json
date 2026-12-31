@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "frosted wire",
+ "tags": ["ambient"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.halyard",
+  "params": {"pluck": 0.55, "ring": 0.78, "tone": 0.6, "body": 0.25, "strings": 0.3, "stretch": 0.2, "mute": 0.2, "drive": 0.0, "attack": 0.0, "decay": 0.92, "sustain": 0.85, "release": 0.78, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.9}
+ },
+ "fx": [
+  {
+   "id": "nami.spindrift",
+   "params": {"interval": 0.8182, "detune": 0.2, "shimmer": 0.65, "mix": 0.38, "decay": 0.68, "tone": 0.7, "rise": 0.6, "spread": 0.9}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.66, "tone": 0.45, "mix": 0.28, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ]
+}

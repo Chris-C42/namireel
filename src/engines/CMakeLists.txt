@@ -12,12 +12,13 @@ nr_tests(engines)
 # files (Sluice, the generic record stage) it is not. Check any change here on the device with
 # `namireel --bench hashes`, before and after: every line must stay the same.
 # Wave 9's two effects are written the same way and have it from the start (they had no output
-# before it to keep).
+# before it to keep), and so has wave 11's Silt, for its grains.
 if(NR_DEVICE)
     set_source_files_properties(
         ${CMAKE_CURRENT_SOURCE_DIR}/fx/grotto.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/fx/swell.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/fx/breaker.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/fx/spindrift.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/inst/silt.cpp
         PROPERTIES COMPILE_OPTIONS "-ftree-vectorize")
 endif()

@@ -17,7 +17,7 @@ tap L1
 wait 4
 tap B
 wait 8
-# --- set-up: crate dust on track 1 (PATCH page, hip-hop, six down) ---
+# --- set-up: crate dust on track 1 (PATCH page, hip-hop, nine down) ---
 tap R1
 tap R1
 tap R1
@@ -25,6 +25,9 @@ tap R1
 tap R1
 tap R1
 tap Left
+tap Down
+tap Down
+tap Down
 tap Down
 tap Down
 tap Down

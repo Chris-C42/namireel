@@ -5,6 +5,8 @@
 #include <cmath>
 #include <utility>
 
+#include "core/slots.h"
+#include "model/automation.h"
 #include "model/compare.h"
 #include "model/music.h"
 #include "model/pattern.h"
@@ -99,7 +101,7 @@ int insertNote(std::vector<Note>& notes, const Note& n) {
 bool pointBefore(const AutoPoint& a, const AutoPoint& b) { return a.tick < b.tick; }
 
 void tidyLane(AutoLane& lane, int64_t clipLength) {
-    if (lane.slot > 3) lane.slot = 3;
+    if (lane.slot >= kSoundSlots) lane.slot = uint8_t(kSoundSlots - 1);
     if (lane.param >= kParamsPerModule) lane.param = uint8_t(kParamsPerModule - 1);
     const int64_t last = std::min<int64_t>(clipLength, INT32_MAX);
     for (AutoPoint& p : lane.points) {
@@ -123,84 +125,6 @@ void tidyClip(Clip& c) {
     c.notes.resize(kept);
     sortNotes(c.notes);
     for (AutoLane& lane : c.lanes) tidyLane(lane, c.length);
-}
-
-// The lane's value at a tick: straight lines between points, held flat outside them. Where
-// two points share a tick (a step), the later one counts. The lane must have points.
-float laneValueAt(const AutoLane& lane, int64_t tick) {
-    const std::vector<AutoPoint>& p = lane.points;
-    if (tick < p.front().tick) return p.front().value;
-    if (tick >= p.back().tick) return p.back().value;
-    // First point after the tick; the one before it is at or before the tick.
-    size_t hi = 1;
-    {
-        size_t lo = 0, end = p.size();
-        while (lo < end) {
-            const size_t mid = (lo + end) / 2;
-            if (int64_t(p[mid].tick) <= tick) lo = mid + 1; else end = mid;
-        }
-        hi = lo;
-    }
-    const AutoPoint& b = p[hi];
-    const AutoPoint& a = p[hi - 1];
-    if (b.tick == a.tick) return a.value;
-    if (a.value == kNoLock || b.value == kNoLock) return a.value;   // nothing lies between a value and none
-    const double f = double(tick - a.tick) / double(b.tick - a.tick);
-    return float(double(a.value) + (double(b.value) - double(a.value)) * f);
-}
-
-// The value just before a tick: at a step, the earlier point counts.
-float laneValueBefore(const AutoLane& lane, int64_t tick) {
-    for (const AutoPoint& p : lane.points) {
-        if (int64_t(p.tick) == tick) return p.value;
-    }
-    return laneValueAt(lane, tick);
-}
-
-// The part of a lane between ticks a and b (clip time), moved so that a becomes 0. Points are
-// added at the cut edges so the curve between them is unchanged. a may be negative.
-AutoLane sliceLane(const AutoLane& lane, int64_t a, int64_t b) {
-    AutoLane out;
-    out.slot = lane.slot;
-    out.param = lane.param;
-    if (lane.points.empty()) return out;
-    bool before = false, after = false, atA = false, atB = false;
-    for (const AutoPoint& p : lane.points) {
-        if (p.tick < a) before = true;
-        if (p.tick > b) after = true;
-        if (p.tick == a) atA = true;
-        if (p.tick == b) atB = true;
-    }
-    if (before && !atA) out.points.push_back({0, laneValueAt(lane, a)});
-    for (const AutoPoint& p : lane.points) {
-        if (p.tick >= a && p.tick <= b) out.points.push_back({int32_t(p.tick - a), p.value});
-    }
-    if (after && !atB) out.points.push_back({int32_t(b - a), laneValueBefore(lane, b)});
-    return out;
-}
-
-// A looping lane turned so that it starts at tick r of the loop (0 < r < loopLength). Played
-// as a loop, the result gives the values the original gave from tick r on.
-AutoLane rotateLane(const AutoLane& lane, int64_t r, int64_t loopLength) {
-    AutoLane out;
-    out.slot = lane.slot;
-    out.param = lane.param;
-    if (lane.points.empty()) return out;
-    const float atR = laneValueAt(lane, r);
-    const float endOfLoop = laneValueBefore(lane, loopLength);
-    const float startOfLoop = laneValueAt(lane, 0);
-    out.points.push_back({0, atR});
-    for (const AutoPoint& p : lane.points) {
-        if (p.tick > r && p.tick < loopLength) out.points.push_back({int32_t(p.tick - r), p.value});
-    }
-    // The seam: where the old loop ended and began again.
-    out.points.push_back({int32_t(loopLength - r), endOfLoop});
-    if (startOfLoop != endOfLoop) out.points.push_back({int32_t(loopLength - r), startOfLoop});
-    for (const AutoPoint& p : lane.points) {
-        if (p.tick > 0 && p.tick < r) out.points.push_back({int32_t(p.tick + loopLength - r), p.value});
-    }
-    out.points.push_back({int32_t(loopLength), laneValueBefore(lane, r)});
-    return out;
 }
 
 int64_t floorMod(int64_t a, int64_t b) {
@@ -582,7 +506,7 @@ bool validate(const Arrangement& a, std::string* why) {
             for (size_t k = 0; k < c.lanes.size(); ++k) {
                 const AutoLane& l = c.lanes[k];
                 const std::string label = at + "automation " + std::to_string(k) + " ";
-                if (l.slot > 3) return fail(why, label + "slot above 3");
+                if (l.slot >= kSoundSlots) return fail(why, label + "slot above 4");
                 if (l.param >= kParamsPerModule) return fail(why, label + "parameter out of range");
                 int32_t prevTick = 0;
                 for (const AutoPoint& p : l.points) {
@@ -911,7 +835,8 @@ Clip setAutoLane(const Clip& clip, AutoLane lane) {
     Clip out = clip;
     tidyLane(lane, std::max<int64_t>(clip.length, 0));
     for (size_t i = 0; i < out.lanes.size(); ++i) {
-        if (out.lanes[i].slot != lane.slot || out.lanes[i].param != lane.param) continue;
+        const AutoLane& l = out.lanes[i];
+        if (l.slot != lane.slot || l.param != lane.param || l.curve != lane.curve || l.module != lane.module) continue;
         if (lane.points.empty()) out.lanes.erase(out.lanes.begin() + long(i));
         else out.lanes[i] = std::move(lane);
         return out;
@@ -1700,6 +1625,18 @@ ArrangementPtr recordTake(const Arrangement& a, int track, int64_t rangeStart, i
         if (!mine.empty()) {
             c = reframeClip(*mine[0], r.a, r.b, mine[0]->id);
             for (size_t k = 1; k < mine.size(); ++k) {
+                // Their moves too, each over the ground its clip had.
+                for (const AutoLane& l : mine[k]->lanes) {
+                    if (l.points.empty() || !isCurve(*mine[k], l)) continue;
+                    const int64_t at = mine[k]->start - r.a, end = at + mine[k]->length;
+                    AutoLane part = sliceLane(l, 0, mine[k]->length);
+                    for (AutoPoint& p : part.points) p.tick = int32_t(p.tick + at);
+                    const AutoLane* old = findCurve(c, l.slot, l.param, l.module);
+                    AutoLane lane = l;
+                    lane.points.clear();
+                    if (old) lane.points = old->points;
+                    c = withCurve(c, laySpan(lane, at, end, part.points, r.b - r.a));
+                }
                 for (Note m : mine[k]->notes) {
                     m.start = int32_t(mine[k]->start + m.start - r.a);
                     insertNote(c.notes, m);

@@ -1,9 +1,12 @@
 # NamiReel wave 6: Flotsam, the sample kit, and Drift's library-wide sample list. About 30 s.
 #   namireel --script scripts/sound/w6-kit.nrs --shots DIR --wav FILE --data EMPTY_DIR
 
-# --- Flotsam on track 1: Select + up through the instruments (Halyard, Drift, Shingle, Flotsam) ---
+# --- Flotsam on track 1: Select + up through the instruments (Halyard, Drift, Beacon, Arcade, Silt, Shingle, Flotsam) ---
 wait 20
 down Select
+tap Up
+tap Up
+tap Up
 tap Up
 tap Up
 tap Up

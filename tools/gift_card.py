@@ -80,7 +80,7 @@ WIDTH_MARGIN = 1.02
 # src/model/names.h (tidyName): a tape's folder name.
 TAPE_NAME_CHARS = 24
 # src/model/project_io.h (kProjectFormat): the newest project.json this app reads.
-PROJECT_FORMAT = 3
+PROJECT_FORMAT = 4
 # tools/release.py (archive_entries): the app folder's own files. args.txt and lane.txt are the
 # player's, and update/ holds only "current" in a fresh folder.
 APP_TOP_FILES = ("launch.sh", "config.json", "icon.png", "README.txt", "args-example.txt")

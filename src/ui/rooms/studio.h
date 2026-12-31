@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "engines/registry.h"
+#include "model/automation.h"
 #include "model/edit.h"
 #include "ui/input.h"
 #include "ui/kit/audio_model.h"
@@ -191,6 +192,25 @@ public:
     }
 };
 
+struct Studio;
+
+// Who takes the moves of a parameter while F1 records (wave 11; app/recorder.h). What a hand does
+// to the recording track's sound is then heard at once and laid into the clip as a move, and the
+// sound's own setting stays as it was.
+class MoveTaker {
+public:
+    virtual ~MoveTaker() {}
+    // F1 is recording notes on this track (or counting in to it).
+    virtual bool takesMoves(int track) const = 0;
+    // The hand puts a parameter of that track at a value. `selector`: it steps between choices.
+    // `spring`: the stick brings it back by itself, so the move ends when letMove() is called;
+    // otherwise it stays where it was put (Recorder says for how long).
+    virtual void moveParam(Studio& s, int slot, int index, float value, bool selector, bool spring) = 0;
+    virtual void letMove(Studio& s, int slot, int index) = 0;
+    // Where a hand has a parameter now; false when none has.
+    virtual bool heldValue(int track, int slot, int index, float* value) const = 0;
+};
+
 // What the recorder is doing, for drawing.
 struct RecordView {
     bool on = false;
@@ -203,6 +223,7 @@ struct RecordView {
     bool loop = false;
     int passes = 0;          // loop passes merged so far
     std::vector<Note> notes; // played but not yet in a clip (absolute ticks); held ones run to now
+    std::vector<RecordedMove> moves;   // parameters moved in this pass, the same way
 };
 
 // The TAPE room's selection: a stretch of tape over one track or several neighbours. Edits in
@@ -235,6 +256,7 @@ struct Studio {
     bool altRow = false;         // the second row of parameters is showing
     bool transport = false;      // the transport was last told to run (or to count in)
     RecordView rec;
+    MoveTaker* moves = nullptr;  // takes parameter moves while recording; nullptr: nobody does
     PeakCache peaks;
     Prefs prefs;                 // the player's preferences (ui/rooms/prefs.h)
     ModuleShelf shelf;           // what swapped-out modules were set to
@@ -293,7 +315,9 @@ struct Studio {
     int64_t tickAtFrame(double frame) const;           // floor
     int64_t frameAtTick(int64_t tick) const { return ticksToFrames(tick, arr().bpm); }
     int64_t barStart(int64_t tick) const;              // the bar containing tick
-    int64_t playheadTick() const { return tickAtFrame(tapePos()); }
+    // The tick the playhead is at. A tick's frame is rounded, so a playhead put on a tick by locate()
+    // may stand up to half a frame before it: it is on that tick, not at the end of the one before.
+    int64_t playheadTick() const { return tickAtFrame(tapePos() + 0.5); }
 
     // ---- a short message in the status strip ----
     std::string flash;

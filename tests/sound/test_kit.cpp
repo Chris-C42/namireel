@@ -245,14 +245,47 @@ TEST_CASE("kit: a folder of WAVs in the samples folder is a kit, its first sixte
     CHECK(std::string(d.doc().undoLabel()) == "kit");
 }
 
+TEST_CASE("textures: shipped, reached by name, and none of Drift's slots, even after the player's own") {
+    TempDir dir;
+    REQUIRE(fs::makeDirs(fs::join(dir.path, "samples")));
+    const std::vector<int16_t> tone(4800, 8000);
+    REQUIRE(writeSampleFile(fs::join(dir.path, "samples/mine.wav"), tone.data(), 4800, 1, kSampleRate));
+    Driver d(dir.path, true, NR_ASSET_DIR);
+    const SampleLibrary& lib = sampleLibrary();
+    int textures = 0;
+    double seconds = 0.0;
+    for (int i = 0; i < lib.count(); ++i) {
+        if (lib.name(i).compare(0, 9, "textures/") != 0) continue;
+        CAPTURE(lib.name(i));
+        ++textures;
+        seconds += lib.raw(i)->seconds();
+        CHECK(lib.find(lib.name(i)) == i);
+        CHECK(lib.info(i).shipped);
+        CHECK(lib.info(i).kit.empty());
+        CHECK(lib.slotOf(i) == -1);
+    }
+    CHECK(textures == 12);
+    CHECK(seconds > 30.0);
+    // The player's own sample is in the slot it had before there were textures.
+    CHECK(lib.name(lib.looseAt(8)) == "mine");
+    CHECK(lib.looseAt(9) == -1);
+    // A sound pinned to one keeps its name, and plays.
+    ModuleState ms;
+    ms.id = "nami.drift";
+    kitui::pinDrift(ms, lib.find("textures/08-fog organ"));
+    CHECK(ms.sample == "textures/08-fog organ");
+    CHECK(kitui::driftSample(ms) == lib.find("textures/08-fog organ"));
+}
+
 TEST_CASE("kit: the shipped kits load after the loose samples; Drift's slots stay the loose samples") {
     TempDir dir;
     Driver d(dir.path, true, NR_ASSET_DIR);
     const SampleLibrary& lib = sampleLibrary();
-    const char* names[3] = {"dry dock", "net loft", "pier head"};
-    REQUIRE(lib.kits().size() == 3);
+    // Wave 11's three sort after the first three, so those are where they were.
+    const char* names[6] = {"dry dock", "net loft", "pier head", "signal box", "tar barrel", "wreck bell"};
+    REQUIRE(lib.kits().size() == 6);
     size_t bytes = 0;
-    for (int k = 0; k < 3; ++k) {
+    for (int k = 0; k < 6; ++k) {
         const KitFolder& f = lib.kits()[size_t(k)];
         CHECK(f.name == names[k]);
         CHECK(f.count == 16);
@@ -267,7 +300,7 @@ TEST_CASE("kit: the shipped kits load after the loose samples; Drift's slots sta
             bytes += size_t(s->frameCount()) * 2;
         }
     }
-    CHECK(bytes < size_t(1.5 * 1024 * 1024));   // as files: 16-bit mono
+    CHECK(bytes < size_t(2.5 * 1024 * 1024));   // as files: 16-bit mono
     for (int i = 0; i < 8; ++i) CHECK(lib.looseAt(i) == i);
     CHECK(lib.looseAt(8) == -1);
     // A new Flotsam starts with the first.

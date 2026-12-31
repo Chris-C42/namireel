@@ -337,10 +337,11 @@ TEST_CASE("patch page: the last page, after FX 2 and the two MOD pages; every ot
     REQUIRE(m->pageCount(d.studio()) == 7);
     const char* names[7] = {"engine", "amp", "fx 1", "fx 2", "mod a", "mod b", "patch"};
     for (int i = 0; i < 7; ++i) CHECK(m->pageName(d.studio(), i) == names[i]);
-    // The cells: blue picks the patch, green the filter; no second row.
+    // The cells: blue picks the patch, green the filter, white the quick slot; no second row.
     CHECK(std::string(m->cell(d.studio(), 6, 0, 0).name) == "patch");
     CHECK(std::string(m->cell(d.studio(), 6, 0, 1).name) == "filter");
-    CHECK(m->cell(d.studio(), 6, 0, 2).name == nullptr);
+    CHECK(std::string(m->cell(d.studio(), 6, 0, 2).name) == "slot");
+    CHECK(m->cell(d.studio(), 6, 0, 3).name == nullptr);
     CHECK(m->cell(d.studio(), 6, 1, 0).name == nullptr);
 }
 

@@ -148,7 +148,7 @@ void SampleBrowser::users(const Studio& s) {
     for (int t = 0; t < kTracks; ++t) {
         const ModuleState& ms = p.sounds[(size_t)t].instrument;
         const uint8_t bit = uint8_t(1u << t);
-        if (kitui::isDrift(ms)) {
+        if (kitui::isSampler(ms)) {
             const int k = kitui::driftSample(ms);
             if (k >= 0 && k < lib.count()) users_[(size_t)k] |= bit;
         } else if (kitui::isKit(ms)) {

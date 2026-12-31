@@ -94,6 +94,7 @@ struct SampleInfo {
     int64_t fileSize = -1;       // the file as it was when read, to notice it changing
     int64_t fileTime = 0;
     bool shipped = false;        // from the app's own assets: never renamed or deleted
+    bool noSlot = false;         // a loose sample that takes no Drift slot (loadUnslotted)
     bool gone = false;           // deleted, or its file changed (see the top of this file)
 };
 
@@ -154,11 +155,17 @@ public:
     // files, and files with more than two channels are skipped (skipped() counts them). Returns
     // how many it added (0 when the folder is missing). Folders inside are not looked at.
     int loadFolder(const std::string& dir, bool shipped = false);
+    // The shipped textures (wave 11; <assets>/textures): the same, but the samples are named
+    // "<folder>/<file>" after the last part of `dir` and take none of Drift's slots, so a sound
+    // that knows its sample only by slot (made before wave 6) still plays what it played. They
+    // are not a kit. Samplers reach them by name, as they do a kit's files.
+    int loadUnslotted(const std::string& dir, bool shipped);
     // Each folder inside `dir`, in name order, as a kit: its first kKitFiles WAV files that
     // can be read. A folder with none is not a kit. Returns how many kits it added.
     int loadKits(const std::string& dir, bool shipped);
     // One file, appended under `name` (and `kit`). The index, or -1.
-    int loadFile(const std::string& path, const std::string& name, const std::string& kit = "", bool shipped = false);
+    int loadFile(const std::string& path, const std::string& name, const std::string& kit = "", bool shipped = false,
+                 bool noSlot = false);
 
     // Appends a sample already in memory (a recording, or a test signal) under its own name
     // and kit. It must have 1 or 2 channels, a positive rate, and at least one frame; the values

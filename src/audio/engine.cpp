@@ -22,7 +22,7 @@ struct Msg {
     enum Type : uint8_t {
         Snapshot, Param, SetStrip, MasterLevel, NoteOn, NoteOff, Bend, Mod,
         Play, Stop, Locate, Rate, Metronome, Panic, Scrub, CountIn,
-        PerformSet, PerformNotes, Tap
+        PerformSet, PerformNotes, Tap, HoldParam, LetParam
     };
     Type type = Play;
     int8_t track = 0;
@@ -149,6 +149,8 @@ struct AudioEngine::Impl {
                 garbage.push(m->packet);
                 break;
             case Msg::Param: work |= kWorkParam; renderer.setParam(m->track, m->slot, m->index, m->value); break;
+            case Msg::HoldParam: work |= kWorkParam; renderer.holdParam(m->track, m->slot, m->index, m->value); break;
+            case Msg::LetParam: work |= kWorkParam; renderer.letParam(m->track, m->slot, m->index); break;
             case Msg::SetStrip: work |= kWorkParam; renderer.setStrip(m->track, m->strip); break;
             case Msg::MasterLevel: work |= kWorkParam; renderer.setMasterLevel(m->value); break;
             case Msg::NoteOn: work |= kWorkNotes; renderer.noteOn(m->track, m->index, m->value); break;
@@ -392,6 +394,25 @@ void AudioEngine::setParam(int track, int slot, int index, float value) {
     m.slot = (int8_t)slot;
     m.index = (int16_t)index;
     m.value = value;
+    impl_->send(m);
+}
+
+void AudioEngine::holdParam(int track, int slot, int index, float value) {
+    Msg m;
+    m.type = Msg::HoldParam;
+    m.track = (int8_t)track;
+    m.slot = (int8_t)slot;
+    m.index = (int16_t)index;
+    m.value = value;
+    impl_->send(m);
+}
+
+void AudioEngine::letParam(int track, int slot, int index) {
+    Msg m;
+    m.type = Msg::LetParam;
+    m.track = (int8_t)track;
+    m.slot = (int8_t)slot;
+    m.index = (int16_t)index;
     impl_->send(m);
 }
 

@@ -34,10 +34,11 @@ void Renderer::modSetParam(int track, int source, int index, float value) {
     if (source == kModB) {
         mt.paramsB[index] = v;
         if (Modulator* m = mods_.modB[track])
-            if (paramAt(m->info(), index)) m->setParam(index, v);
+            if (paramAt(m->info(), index) && !(mt.moved[kModB] & (1u << index))) m->setParam(index, v);
         return;
     }
     mt.params[index] = v;
+    if (mt.moved[kModA] & (1u << index)) return;   // a clip's move has it: the sound's value is for afterwards
     if (mt.maskOnA & (1u << index)) {
         // B moves this one: the next block sends it its new base, moved.
         mt.sentOnA[index] = -1.f;
@@ -57,12 +58,16 @@ void Renderer::modSync(int track, const TrackSnap& ts, bool swapped, bool swappe
     // B moves is sent again, moved, at the next block.
     for (int i = 0; i < kParamsPerModule; ++i) {
         const float v = ts.mod.params[(size_t)i];
-        if (!swapped && v != mt.params[i] && m && paramAt(m->info(), i) && !(mt.maskOnA & (1u << i))) m->setParam(i, v);
+        if (!swapped && v != mt.params[i] && m && paramAt(m->info(), i) && !((mt.maskOnA | mt.moved[kModA]) & (1u << i)))
+            m->setParam(i, v);
         mt.params[i] = v;
         const float vb = ts.modB.params[(size_t)i];
-        if (!swappedB && vb != mt.paramsB[i] && mb && paramAt(mb->info(), i)) mb->setParam(i, vb);
+        if (!swappedB && vb != mt.paramsB[i] && mb && paramAt(mb->info(), i) && !(mt.moved[kModB] & (1u << i))) mb->setParam(i, vb);
         mt.paramsB[i] = vb;
     }
+    // A new instance holds the sound's values: a move in progress is sent to it at the next block.
+    if (swapped) mt.moved[kModA] = 0;
+    if (swappedB) mt.moved[kModB] = 0;
     if (swapped || swappedB) {
         mt.keys = 0;
         mt.levelPre = mt.levelPost = 0.f;
@@ -127,7 +132,7 @@ void Renderer::modSync(int track, const TrackSnap& ts, bool swapped, bool swappe
     mt.maskOnA = onA;
     if (goneA && m)
         for (int i = 0; i < kParamsPerModule; ++i)
-            if ((goneA & (1u << i)) && paramAt(m->info(), i)) m->setParam(i, mt.params[i]);
+            if ((goneA & (1u << i)) && paramAt(m->info(), i)) m->setParam(i, mt.baseA(i));
 }
 
 void Renderer::modulate(int track, double p0, bool running) {
@@ -161,7 +166,7 @@ void Renderer::modulate(int track, double p0, bool running) {
             for (uint32_t bits = mt.maskOnA; bits; bits &= bits - 1u) {
                 int i = 0;
                 while (!(bits & (1u << i))) ++i;
-                const float out = modulatedValue(mt.params[i], mt.depthOnA[i], vb);
+                const float out = modulatedValue(mt.baseA(i), mt.depthOnA[i], vb);
                 if (out == mt.sentOnA[i]) continue;
                 m->setParam(i, out);
                 mt.sentOnA[i] = out;

@@ -19,7 +19,7 @@
           "id": "base", "tab": "Nothing held", "title": "In every room", "slider": "any", "held": [], "shot": "maps-always",
           "entries": [
             {"control": "start", "label": "play / stop", "text": "Play or stop the tape.", "essential": true},
-            {"control": "f1", "label": "record", "text": "Record on the focused track; again to stop. What it records (notes, the track's sound, or the microphone) is the system sheet's **record as** row.", "essential": true},
+            {"control": "f1", "label": "record", "text": "Record on the focused track; again to stop. What it records (notes, the track's sound, or the microphone) is the system sheet's **record as** row. With notes, what the sticks do to the sound is recorded too.", "essential": true},
             {"control": "f2", "label": "undo", "text": "Undo. The step's name flashes in the status strip.", "essential": true},
             {"control": "menu", "label": "tap: sheet, hold: rooms", "text": "Tap: open or close the system sheet. Hold: the rooms and tracks (the next drawing).", "essential": true},
             {"control": "slider", "label": "PLAY up, EDIT down", "text": "Up is PLAY: the eight buttons play notes, pads, or chords. Down is EDIT: they move and change things.", "essential": true},
@@ -75,7 +75,7 @@
             {"control": "x", "label": "touch green", "text": "The same for green."},
             {"control": "b", "label": "touch white", "text": "The same for white."},
             {"control": "a", "label": "touch orange", "text": "The same for orange. On a sample list, A chooses the sample."},
-            {"control": "l3", "label": "depth A", "text": "Tap: the cells show and set how far modulation source A moves each one. Tap again to leave.", "how": "tap"},
+            {"control": "l3", "label": "depth A", "text": "Tap: the cells show and set how far modulation source A moves each one. Tap again to leave. On a page that holds Tiller, it records the left stick instead.", "how": "tap"},
             {"control": "r3", "label": "depth B", "text": "The same for source B.", "how": "tap"},
             {"control": "select", "label": "hold: pick list", "text": "Held for 0.4 s: the list of modules for this page's slot (instrument, effect, or source).", "how": "held", "essential": true}
           ]
@@ -92,6 +92,8 @@
             {"control": "x", "label": "reset green", "text": "Put the green cell back."},
             {"control": "b", "label": "reset white", "text": "Put the white cell back."},
             {"control": "a", "label": "reset orange", "text": "Put the orange cell back."},
+            {"control": "r1", "label": "roll the page", "text": "New values for this page's cells, both rows. Again for another roll; the run is one undo step.", "essential": true},
+            {"control": "l1", "label": "back a roll", "text": "Back through the rolls, one at a time, to the values before the first."},
             {"control": "f2", "label": "redo", "text": "Redo."}
           ]
         },
@@ -106,7 +108,24 @@
             {"control": "a", "label": "load", "text": "Load the highlighted patch onto the track. One undo step.", "essential": true},
             {"control": "x", "label": "save as new", "text": "Keep the track's sound as a new patch of your own."},
             {"control": "b", "label": "hold: delete", "text": "Delete the highlighted patch (only your own): hold for half a second while a ring fills.", "how": "hold"},
-            {"control": "l2", "label": "try it", "text": "Held: play the track's sound without leaving the page.", "how": "held"}
+            {"control": "l2", "label": "try it", "text": "Held: play the track's sound without leaving the page.", "how": "held"},
+            {"control": "rs-x", "label": "slot", "text": "Pick one of the track's eight quick slots."},
+            {"control": "select", "label": "hold: slots", "text": "Held: the track's quick slots. Select + A keeps the track's sound in the one picked.", "how": "held", "essential": true}
+          ]
+        },
+        {
+          "id": "patch-select", "tab": "PATCH page, [Select] held", "title": "SOUND, the PATCH page, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-sound-patch-select",
+          "note": "The track's eight quick slots, in place of the patch's details. At PLAY, Select + a button plays with them.",
+          "entries": [
+            {"control": "up", "label": "slot before", "text": "Pick the slot before (the white cell does too).", "essential": true},
+            {"control": "down", "label": "slot after", "text": "Pick the next slot.", "essential": true},
+            {"control": "a", "label": "keep in slot", "text": "Keep the track's sound in the slot. Over a filled one, hold for half a second while a ring fills.", "essential": true},
+            {"control": "b", "label": "hold: empty it", "text": "Empty the slot: hold for half a second while a ring fills.", "how": "hold"},
+            {"control": "x", "label": "rename patch", "text": "Rename the highlighted patch, if it is your own, on the keyboard."},
+            {"control": "y", "label": "to the top", "text": "The highlight goes to the top of the list."},
+            {"control": "left", "label": "patch before", "text": "Load the previous patch in the filter. One undo step."},
+            {"control": "right", "label": "patch after", "text": "Load the next patch."},
+            {"control": "f2", "label": "redo", "text": "Redo."}
           ]
         }
       ]
@@ -236,6 +255,7 @@
             {"control": "l1", "label": "bar back", "text": "The cursor a bar back."},
             {"control": "r1", "label": "bar on", "text": "The cursor a bar on."},
             {"control": "l3", "label": "lock mode", "text": "In a pattern: lock mode, where the four colours set the cursor step's chance, ratchet, and locks.", "how": "tap"},
+            {"control": "r3", "label": "moves", "text": "The clip's moves under the notes: a curve for one parameter of the sound at a time (its own drawing below). Again: back to the notes.", "how": "tap"},
             {"control": "r2", "label": "view row", "text": "Held: position, rows, grid, bars across; in a pattern, its shape.", "how": "held", "essential": true},
             {"control": "l2", "label": "borrow PLAY", "text": "While held, the buttons play the focused track, as with the slider up.", "how": "held"},
             {"control": "select", "label": "hold + move: select", "text": "Hold and move to select notes; tap to let them go.", "how": "held"}
@@ -260,6 +280,39 @@
             {"control": "b", "label": "hold: delete clip", "text": "Delete the clip under the cursor: hold half a second.", "how": "hold"},
             {"control": "l1", "label": "clip before", "text": "Jump to the previous clip on the track."},
             {"control": "r1", "label": "clip after", "text": "Jump to the next clip."}
+          ]
+        },
+        {
+          "id": "moves", "tab": "Moves ([R3])", "title": "NOTES, the moves ([R3] tapped)", "slider": "edit", "held": [], "shot": "maps-notes-moves",
+          "note": "A move is a curve for one parameter of the track's sound, kept in the clip. [F1] records them from the sticks in SOUND; here they are drawn and changed.",
+          "entries": [
+            {"control": "ls-x", "label": "time", "text": "The cursor along the clip, in grid steps. It rides along the curve.", "essential": true},
+            {"control": "ls-y", "label": "height", "text": "Where A puts a point, or where X draws.", "essential": true},
+            {"control": "rs-x", "label": "which move", "text": "The parameter the strip shows, a push a step, in the order of SOUND's pages.", "essential": true},
+            {"control": "rs-y", "label": "bend", "text": "The value of the point under the cursor, or of those selected. Where there is no point, it makes one.", "essential": true},
+            {"control": "left", "label": "step back", "text": "The cursor a step back."},
+            {"control": "right", "label": "step on", "text": "The cursor a step on.", "essential": true},
+            {"control": "up", "label": "higher", "text": "The height up by 5 %, or a selector's next choice."},
+            {"control": "down", "label": "lower", "text": "The height down."},
+            {"control": "a", "label": "point, hold: drag", "text": "Tap: a point at the cursor. Hold and move: drag it, or every point selected.", "essential": true},
+            {"control": "x", "label": "hold: draw", "text": "Hold and move: the curve follows the cursor.", "how": "held", "essential": true},
+            {"control": "b", "label": "delete", "text": "Delete the point under the cursor, or the selected points.", "essential": true},
+            {"control": "y", "label": "copy", "text": "Copy the stretch selected, or the whole move."},
+            {"control": "l1", "label": "page before", "text": "The sound's page before: its first parameter."},
+            {"control": "r1", "label": "page after", "text": "The page after.", "essential": true},
+            {"control": "r3", "label": "back to notes", "text": "The strip away again.", "how": "tap", "essential": true},
+            {"control": "l3", "label": "lock mode", "text": "In a pattern: over to lock mode.", "how": "tap"}
+          ]
+        },
+        {
+          "id": "moves-select", "tab": "Moves, [Select] held", "title": "NOTES, the moves, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-notes-moves-select",
+          "entries": [
+            {"control": "right", "label": "select", "text": "Hold and move: a stretch of the curve. A tap of Select lets it go.", "essential": true},
+            {"control": "x", "label": "select all", "text": "The whole move."},
+            {"control": "y", "label": "paste", "text": "Paste at the cursor, onto any parameter; pastes follow one another.", "essential": true},
+            {"control": "b", "label": "hold: clear move", "text": "This parameter's move goes from the clip: hold half a second.", "how": "hold"},
+            {"control": "l1", "label": "move before", "text": "The previous parameter this clip moves."},
+            {"control": "r1", "label": "move after", "text": "The next one.", "essential": true}
           ]
         },
         {
@@ -321,7 +374,28 @@
             {"control": "ls-y", "label": "modulation", "text": "Up: modulation."},
             {"control": "rs-x", "label": "blue offset", "text": "A temporary push on the instrument's blue cell; letting go restores it."},
             {"control": "rs-y", "label": "green offset", "text": "The same for green."},
-            {"control": "select", "label": "hold: perform", "text": "Held: the perform page (strum, speed, slop, octave). Select + L1 / R1: chords instead. Select + L2: the arpeggio.", "how": "held", "essential": true}
+            {"control": "select", "label": "hold: perform", "text": "Held: the track's patch slots on the eight buttons, and the perform page on the sticks. Select + L1 / R1: chords instead. Select + L2: the arpeggio.", "how": "held", "essential": true}
+          ]
+        },
+        {
+          "id": "keys-select", "tab": "Keys, [Select] held", "title": "PLAY: keys, [Select] held", "slider": "play", "held": ["select"], "shot": "maps-keys-select",
+          "note": "The track's eight patch slots, kept with the tape. The sticks set the perform page.",
+          "entries": [
+            {"control": "down", "label": "slot 1", "text": "Slot 1. Filled: its sound goes on the track at once. Empty: it keeps the track's sound.", "essential": true},
+            {"control": "left", "label": "slot 2", "text": "Slot 2."},
+            {"control": "up", "label": "slot 3", "text": "Slot 3."},
+            {"control": "right", "label": "slot 4", "text": "Slot 4."},
+            {"control": "b", "label": "slot 5", "text": "Slot 5."},
+            {"control": "y", "label": "slot 6", "text": "Slot 6."},
+            {"control": "x", "label": "slot 7", "text": "Slot 7."},
+            {"control": "a", "label": "slot 8", "text": "Slot 8.", "essential": true},
+            {"control": "ls-x", "label": "strum", "text": "The perform page: strum off, up, down, or both ways."},
+            {"control": "ls-y", "label": "speed", "text": "The time between a strum's notes."},
+            {"control": "rs-x", "label": "slop", "text": "Loose timing and level."},
+            {"control": "rs-y", "label": "octave", "text": "The track's octave."},
+            {"control": "l1", "label": "chords", "text": "Chords on the eight buttons instead (R1 too)."},
+            {"control": "l2", "label": "arpeggio", "text": "The arpeggio on or off."},
+            {"control": "r2", "label": "arp row", "text": "Held as well: the perform page's second row, the arpeggio's.", "how": "held"}
           ]
         },
         {
@@ -337,7 +411,23 @@
             {"control": "x", "label": "pad 7", "text": "Pad 7."},
             {"control": "a", "label": "pad 8", "text": "Pad 8."},
             {"control": "l1", "label": "pads 1-8", "text": "The first bank."},
-            {"control": "r1", "label": "pads 9-16", "text": "The second bank: pads 9 to 16.", "essential": true}
+            {"control": "r1", "label": "pads 9-16", "text": "The second bank: pads 9 to 16.", "essential": true},
+            {"control": "select", "label": "hold: slots", "text": "Held: the track's patch slots on the eight buttons.", "how": "held"}
+          ]
+        },
+        {
+          "id": "pads-select", "tab": "Pads, [Select] held", "title": "PLAY: pads, [Select] held", "slider": "play", "held": ["select"], "shot": "maps-pads-select",
+          "note": "The track's eight patch slots, kept with the tape: whole drum sounds to switch between.",
+          "entries": [
+            {"control": "down", "label": "slot 1", "text": "Slot 1. Filled: its sound goes on the track at once. Empty: it keeps the track's sound.", "essential": true},
+            {"control": "left", "label": "slot 2", "text": "Slot 2."},
+            {"control": "up", "label": "slot 3", "text": "Slot 3."},
+            {"control": "right", "label": "slot 4", "text": "Slot 4."},
+            {"control": "b", "label": "slot 5", "text": "Slot 5."},
+            {"control": "y", "label": "slot 6", "text": "Slot 6."},
+            {"control": "x", "label": "slot 7", "text": "Slot 7."},
+            {"control": "a", "label": "slot 8", "text": "Slot 8.", "essential": true},
+            {"control": "f2", "label": "redo", "text": "Redo what F2 undid."}
           ]
         },
         {
@@ -376,6 +466,7 @@
             {"control": "y", "label": "latch", "text": "Chords keep sounding after the button is let go, until the next."},
             {"control": "l1", "label": "keys", "text": "Back to single notes (R1 too)."},
             {"control": "l2", "label": "arpeggio", "text": "The arpeggio on or off."},
+            {"control": "r2", "label": "+ button: slots", "text": "Held as well: the eight buttons are the track's patch slots, as on the keys with Select alone.", "how": "held"},
             {"control": "l3", "label": "octave down", "text": "Octave down."},
             {"control": "r3", "label": "octave up", "text": "Octave up."}
           ]

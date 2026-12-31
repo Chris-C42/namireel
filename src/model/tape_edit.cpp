@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "model/automation.h"
 #include "model/compare.h"
 #include "model/pattern.h"
 
@@ -69,29 +70,6 @@ bool sameNotes(std::vector<Note> a, std::vector<Note> b) {
 
 // ---- automation ----
 
-// The lane's value at a tick: straight lines between points, held flat outside them. Where
-// two points share a tick (a step), the later one counts. The lane must have points.
-float valueAt(const AutoLane& lane, int64_t tick) {
-    const std::vector<AutoPoint>& p = lane.points;
-    if (tick < p.front().tick) return p.front().value;
-    if (tick >= p.back().tick) return p.back().value;
-    size_t hi = 1;
-    while (hi < p.size() && int64_t(p[hi].tick) <= tick) ++hi;
-    const AutoPoint& b = p[hi];
-    const AutoPoint& a = p[hi - 1];
-    if (b.tick == a.tick) return a.value;
-    if (a.value == kNoLock || b.value == kNoLock) return a.value;   // nothing lies between a value and none
-    const double f = double(tick - a.tick) / double(b.tick - a.tick);
-    return float(double(a.value) + (double(b.value) - double(a.value)) * f);
-}
-
-// The value just before a tick: at a step, the earlier point counts.
-float valueBefore(const AutoLane& lane, int64_t tick) {
-    for (const AutoPoint& p : lane.points)
-        if (int64_t(p.tick) == tick) return p.value;
-    return valueAt(lane, tick);
-}
-
 void addPoint(AutoLane& lane, int64_t tick, float value) {
     AutoPoint p;
     p.tick = int32_t(tick);
@@ -109,17 +87,52 @@ void unrollLane(const Clip& c, const AutoLane& lane, int64_t shift, AutoLane& ou
     const int64_t content = loops(c) ? int64_t(c.loopLength) : c.length;
     for (int64_t base = 0; base < c.length; base += content) {
         const int64_t passLen = std::min(content, c.length - base);
-        addPoint(out, shift + base, valueAt(lane, 0));
+        addPoint(out, shift + base, laneValueAt(lane, 0));
         for (const AutoPoint& p : lane.points)
             if (p.tick > 0 && int64_t(p.tick) < passLen) addPoint(out, shift + base + p.tick, p.value);
-        addPoint(out, shift + base + passLen, valueBefore(lane, passLen));
+        addPoint(out, shift + base + passLen, laneValueBefore(lane, passLen));
     }
 }
 
-const AutoLane* findLane(const Clip& c, const AutoLane& like) {
-    for (const AutoLane& l : c.lanes)
-        if (l.slot == like.slot && l.param == like.param) return &l;
-    return nullptr;
+bool sameTarget(const AutoLane& a, const AutoLane& b) { return a.slot == b.slot && a.param == b.param && a.module == b.module; }
+
+std::vector<AutoLane> joinedLanes(const Clip& left, const Clip& right) {
+    const std::vector<AutoLane> ll = playedLanes(left), rl = playedLanes(right);
+    const int64_t end = left.length + right.length;
+    std::vector<AutoLane> out;
+    for (const AutoLane& l : ll) {
+        if (l.points.empty()) continue;
+        AutoLane lane = l;
+        lane.points.clear();
+        unrollLane(left, l, 0, lane);
+        bool both = false;
+        for (const AutoLane& r : rl) {
+            if (r.points.empty() || !sameTarget(l, r) || both) continue;
+            unrollLane(right, r, left.length, lane);
+            lane.curve = l.curve || r.curve;
+            both = true;
+        }
+        if (!both && l.curve) {
+            addPoint(lane, left.length, kNoLock);
+            addPoint(lane, end, kNoLock);
+        }
+        out.push_back(std::move(lane));
+    }
+    for (const AutoLane& r : rl) {
+        if (r.points.empty()) continue;
+        bool done = false;
+        for (const AutoLane& l : ll) done = done || (!l.points.empty() && sameTarget(l, r));
+        if (done) continue;
+        AutoLane lane = r;
+        lane.points.clear();
+        if (r.curve) {
+            addPoint(lane, 0, kNoLock);
+            addPoint(lane, left.length, kNoLock);
+        }
+        unrollLane(right, r, left.length, lane);
+        out.push_back(std::move(lane));
+    }
+    return out;
 }
 
 // ---- loops that carry on ----
@@ -283,23 +296,10 @@ Clip joinedClip(const Clip& left, const Clip& right, int track) {
     out.loopLength = 0;
     out.steps = 0;   // written out, it is no longer a pattern
     out.notes.swap(notes);
-    out.lanes.clear();
-    for (const AutoLane& l : left.lanes) {
-        AutoLane lane;
-        lane.slot = l.slot;
-        lane.param = l.param;
-        unrollLane(left, l, 0, lane);
-        if (const AutoLane* r = findLane(right, l)) unrollLane(right, *r, left.length, lane);
-        if (!lane.points.empty()) out.lanes.push_back(std::move(lane));
-    }
-    for (const AutoLane& r : right.lanes) {
-        if (findLane(left, r)) continue;
-        AutoLane lane;
-        lane.slot = r.slot;
-        lane.param = r.param;
-        unrollLane(right, r, left.length, lane);
-        if (!lane.points.empty()) out.lanes.push_back(std::move(lane));
-    }
+    // Each piece's moves and locks as they play, written out over its own ground. Where only one
+    // piece has a move of a parameter, the other leaves it at the sound's own value, as before the
+    // join (a lane from before there were moves holds its value there).
+    out.lanes = joinedLanes(left, right);
     return out;
 }
 

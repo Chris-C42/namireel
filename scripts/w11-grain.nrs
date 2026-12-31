@@ -1,0 +1,370 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Wave 11: Silt, the granular instrument, on every page with a chord sounding, and Tiller, stick
+# motion, recorded from the left stick and steering it.
+#   wsl-build.sh shots-only namireel
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+# Select held, Up five times from Tide: Silt (after Arcade, the last of the synths)
+down Select
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+wait 20
+shot w11-grain-01-list
+up Select
+wait 40
+# Still water: nothing sounding
+shot w11-grain-02-still
+# The sample: vowel, two along, heard while it rests, taken with A
+tap Right
+tap Right
+wait 30
+shot w11-grain-03-samples
+tap A
+wait 90
+
+# Two bars of a chord on track 1, recorded live
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3
+tap A
+wait 6
+down Menu
+tap Up
+up Menu
+wait 6
+tap Start
+wait 60
+shot w11-grain-04-engine
+# Position moved through the sample, the size up, the cloud thick
+stick L 0 1
+wait 40
+stick L 0 0
+stick R 0.8 0.8
+wait 30
+stick R 0 0
+wait 40
+shot w11-grain-05-engine-thick
+tap R2
+# Scan forward, scatter up
+stick L 0 0.7
+wait 22
+stick L 0 0
+stick R 0.7 0
+wait 25
+stick R 0 0
+wait 30
+shot w11-grain-06-engine-row2
+tap R1
+tap R1
+wait 30
+shot w11-grain-07-grains
+# Some of them backwards, a plucked window, the tone down
+stick L 0 1
+wait 35
+stick L 0 0
+stick R 0.9 -0.6
+wait 30
+stick R 0 0
+wait 40
+shot w11-grain-08-grains-moved
+tap R2
+# Interval three along, the clock to an eighth
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 60
+shot w11-grain-09-grains-row2
+# Back to free, and to the main row
+tap R2
+tap R2
+stick R 0 -1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 -1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 -1
+wait 3
+stick R 0 0
+wait 30
+
+# --- Tiller: FX 1, FX 2, MOD A ---
+tap R1
+tap R1
+tap R1
+wait 6
+down Select
+tap Up
+tap Up
+tap Up
+tap Up
+wait 20
+shot w11-grain-10-sources
+up Select
+wait 40
+shot w11-grain-11-moored
+# A depth on Silt's position from A (L3 latches it, L3 leaves)
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 6
+tap L3
+wait 6
+stick L 0 1
+wait 40
+stick L 0 0
+wait 6
+shot w11-grain-12-depth
+tap L3
+wait 6
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 10
+# L3: armed. The left stick: recorded for two bars, in time with the tape
+tap L3
+wait 30
+shot w11-grain-13-armed
+
+stick L 0.60 0.00
+wait 4
+stick L 0.59 0.08
+wait 4
+stick L 0.56 0.15
+wait 4
+stick L 0.52 0.21
+wait 4
+stick L 0.46 0.25
+wait 4
+stick L 0.39 0.27
+wait 4
+stick L 0.30 0.27
+wait 4
+stick L 0.21 0.26
+wait 4
+stick L 0.10 0.23
+wait 4
+stick L 0.00 0.20
+wait 4
+stick L -0.10 0.17
+wait 4
+stick L -0.21 0.16
+wait 4
+stick L -0.30 0.16
+wait 4
+stick L -0.39 0.17
+wait 4
+stick L -0.46 0.21
+wait 4
+stick L -0.52 0.28
+wait 4
+stick L -0.56 0.35
+wait 4
+stick L -0.59 0.45
+wait 4
+stick L -0.60 0.54
+wait 4
+stick L -0.59 0.63
+wait 4
+stick L -0.56 0.71
+wait 4
+stick L -0.52 0.77
+wait 4
+stick L -0.46 0.80
+wait 4
+stick L -0.39 0.80
+wait 4
+stick L -0.30 0.78
+wait 4
+stick L -0.21 0.73
+wait 4
+stick L -0.10 0.65
+wait 4
+stick L -0.00 0.56
+wait 4
+stick L 0.10 0.46
+wait 4
+stick L 0.21 0.36
+wait 4
+stick L 0.30 0.27
+wait 4
+shot w11-grain-14-recording
+stick L 0.39 0.19
+wait 4
+stick L 0.46 0.12
+wait 4
+stick L 0.52 0.07
+wait 4
+stick L 0.56 0.04
+wait 4
+stick L 0.59 0.02
+wait 4
+stick L 0.60 0.00
+wait 4
+stick L 0.59 -0.02
+wait 4
+stick L 0.56 -0.04
+wait 4
+stick L 0.52 -0.07
+wait 4
+stick L 0.46 -0.12
+wait 4
+stick L 0.39 -0.19
+wait 4
+stick L 0.30 -0.27
+wait 4
+stick L 0.21 -0.36
+wait 4
+stick L 0.10 -0.46
+wait 4
+stick L 0.00 -0.56
+wait 4
+stick L -0.10 -0.65
+wait 4
+stick L -0.21 -0.73
+wait 4
+stick L -0.30 -0.78
+wait 4
+stick L -0.39 -0.80
+wait 4
+stick L -0.46 -0.80
+wait 4
+stick L -0.52 -0.77
+wait 4
+stick L -0.56 -0.71
+wait 4
+stick L -0.59 -0.63
+wait 4
+stick L -0.60 -0.54
+wait 4
+stick L -0.59 -0.45
+wait 4
+stick L -0.56 -0.35
+wait 4
+stick L -0.52 -0.28
+wait 4
+stick L -0.46 -0.21
+wait 4
+stick L -0.39 -0.17
+wait 4
+stick L -0.30 -0.16
+wait 4
+stick L -0.21 -0.16
+wait 4
+stick L -0.10 -0.17
+wait 4
+stick L -0.00 -0.20
+wait 4
+stick L 0.10 -0.23
+wait 4
+stick L 0.21 -0.26
+wait 4
+stick L 0.30 -0.27
+wait 4
+stick L 0.39 -0.27
+wait 4
+stick L 0.46 -0.25
+wait 4
+stick L 0.52 -0.21
+wait 4
+stick L 0.56 -0.15
+wait 4
+stick L 0.59 -0.08
+wait 4
+stick L 0.60 -0.00
+wait 4
+stick L 0.59 0.08
+wait 4
+stick L 0 0
+wait 20
+shot w11-grain-15-playing
+wait 150
+shot w11-grain-16-playing-later
+# Steps, then row 2: the reach, there and back
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 30
+shot w11-grain-17-steps
+stick R 0 -1
+wait 90
+stick R 0 0
+tap R2
+wait 20
+stick R 0 1
+wait 3
+stick R 0 0
+wait 6
+stick R 0 1
+wait 3
+stick R 0 0
+wait 40
+shot w11-grain-18-row2
+# The sound it steers, and the undo of the gesture
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 60
+shot w11-grain-19-steered
+tap Start
+wait 120

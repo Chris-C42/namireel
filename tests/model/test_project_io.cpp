@@ -313,7 +313,7 @@ TEST_CASE("project io: what the file looks like") {
     CHECK(root["format"] == 1);
     CHECK(text.compare(0, 14, "{\n \"format\": 1") == 0);
     CHECK(projectFormatFor(doc.project()) == 1);
-    CHECK(kProjectFormat == 3);
+    CHECK(kProjectFormat == 4);
 
     // A module slot is its id plus exactly 32 numbers.
     const json& instrument = root["sounds"][0]["instrument"];
@@ -739,9 +739,10 @@ TEST_CASE("project io: a tape with a pattern is written as format 2, which older
 TEST_CASE("project io: a file from a newer format is refused, older and unmarked ones are read") {
     Project p;
     std::string error;
-    CHECK_FALSE(projectFromJson(R"({"format": 4, "name": "from the future"})", &p, &error));
+    CHECK_FALSE(projectFromJson(R"({"format": 5, "name": "from the future"})", &p, &error));
     CHECK(error.find("newer") != std::string::npos);
     CHECK_FALSE(projectFromJson(R"({"format": 999999999999})", &p, &error));
+    CHECK(projectFromJson(R"({"format": 4})", &p, &error));
     CHECK(projectFromJson(R"({"format": 3})", &p, &error));
     CHECK(projectFromJson(R"({"format": 2})", &p, &error));
     CHECK(projectFromJson(R"({"format": 1})", &p, &error));

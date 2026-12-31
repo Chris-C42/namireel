@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "core/types.h"
+#include "model/automation.h"
 #include "model/pattern.h"
 #include "ui/theme.h"
 
@@ -77,6 +78,61 @@ void drawPatternOnTape(Canvas& c, const Clip& clip, int track, double bpm, doubl
         }
         if (any) c.stroke(pass == 0 ? t.neutral : mix(t.neutral, t.background, 0.45f), 2.5f, Cap::Butt);
     }
+}
+
+void drawMoveOnTape(Canvas& c, const Clip& clip, double bpm, double pos, double pxPerFrame, float cx, float x0,
+                    float x1, float top, float h) {
+    const AutoLane* lane = nullptr;
+    float widest = -1.f;
+    for (const AutoLane& l : clip.lanes) {
+        if (!l.curve || l.points.empty()) continue;
+        float lo = 1.f, hi = 0.f;
+        for (const AutoPoint& p : l.points) {
+            if (p.value < 0.f) continue;
+            lo = std::min(lo, p.value);
+            hi = std::max(hi, p.value);
+        }
+        if (hi - lo <= widest) continue;
+        widest = hi - lo;
+        lane = &l;
+    }
+    if (!lane) return;
+    auto X = [&](int64_t tick) { return float(double(cx) + (double(ticksToFrames(tick, bpm)) - pos) * pxPerFrame); };
+    auto Y = [&](float v) { return top + h - 3.f - v * (h - 6.f); };
+    const int64_t content = std::max<int64_t>(clipContent(clip), 1), end = clip.start + clip.length;
+    const float passW = X(clip.start + content) - X(clip.start);
+    bool any = false;
+    for (int64_t base = clip.start; base < end; base += content) {
+        // So far out that a pass is a sliver, the first one stands for them all.
+        if (base > clip.start && passW < 8.f) break;
+        const int64_t stop = std::min(base + content, end);
+        if (X(stop) < x0) continue;
+        if (X(base) > x1) break;
+        float v = laneValueAt(*lane, 0), px = X(base);
+        bool pen = v >= 0.f;
+        if (!any) c.beginPath();
+        any = true;
+        if (pen) c.moveTo(px, Y(v));
+        for (const AutoPoint& p : lane->points) {
+            if (p.tick <= 0 || base + p.tick > stop) continue;
+            const float x = X(base + p.tick);
+            if (p.value < 0.f) {
+                if (pen) c.lineTo(x, Y(v));
+                pen = false;
+                continue;
+            }
+            // Points closer than the eye can tell apart add nothing but cost.
+            if (pen && x - px < 1.5f && p.value - v < 0.1f && v - p.value < 0.1f) continue;
+            if (!pen) c.moveTo(x, Y(p.value));
+            else if (lane->hold) c.lineTo(x, Y(v));
+            if (pen) c.lineTo(x, Y(p.value));
+            pen = true;
+            v = p.value;
+            px = x;
+        }
+        if (pen) c.lineTo(X(stop), Y(laneValueBefore(*lane, stop - base)));
+    }
+    if (any) c.stroke(mix(theme().body, theme().neutral, 0.4f), 2.f, Cap::Round);
 }
 
 }  // namespace nr

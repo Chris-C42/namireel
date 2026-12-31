@@ -24,6 +24,8 @@ void drawGullScene(Canvas& canvas, const SceneInput& in);
 void drawWakeScene(Canvas& canvas, const SceneInput& in);
 void drawBeaconScene(Canvas& canvas, const SceneInput& in);
 void drawArcadeScene(Canvas& canvas, const SceneInput& in);
+void drawSiltScene(Canvas& canvas, const SceneInput& in);
+void drawTillerScene(Canvas& canvas, const SceneInput& in);
 void drawCleanMachine(Canvas& canvas, const TapeMachineView& view);
 void drawPocketMachine(Canvas& canvas, const TapeMachineView& view);
 void registerMoreTapeMachines();   // machines_more.cpp: the machines after the first two
@@ -41,6 +43,8 @@ void registerBuiltinScenes() {
     registerAmpScene("nami.beacon");
     registerScene("nami.arcade", drawArcadeScene);         // ENGINE and VIBRATO: the arcade on the pier
     registerAmpScene("nami.arcade");
+    registerScene("nami.silt", drawSiltScene);             // wave 11: ENGINE and GRAINS, the sea floor by lamplight
+    registerAmpScene("nami.silt");
     // Drums: one page of their own.
     registerScene("nami.shingle", drawShingleScene);
     registerScene("nami.flotsam", drawFlotsamScene);   // every page: the strand after the tide
@@ -56,6 +60,7 @@ void registerBuiltinScenes() {
     registerScene("nami.buoy", drawBuoyScene);
     registerScene("nami.gull", drawGullScene);
     registerScene("nami.wake", drawWakeScene);
+    registerScene("nami.tiller", drawTillerScene);         // wave 11: stick motion
     // Tape machines.
     registerTapeMachine("nami.clean", drawCleanMachine);
     registerTapeMachine("nami.pocket", drawPocketMachine);

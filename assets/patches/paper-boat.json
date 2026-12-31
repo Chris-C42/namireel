@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "paper boat",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.halyard",
+  "params": {"pluck": 0.3, "ring": 0.7, "tone": 0.38, "body": 0.6, "strings": 0.1, "stretch": 0.05, "mute": 0.45, "drive": 0.0, "attack": 0.0, "decay": 0.85, "sustain": 0.8, "release": 0.55, "mode": 0.0, "glide": 0.0, "velocity": 0.6, "volume": 0.9}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.85, "bits": 0.85, "wear": 0.25, "mix": 0.55, "kind": 0.5, "jitter": 0.15, "filter": 0.85, "gate": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.35, "decay": 0.4, "tone": 0.45, "mix": 0.22, "kind": 0.0, "predelay": 0.03, "motion": 0.25, "hold": 0.0}
+  }
+ ]
+}

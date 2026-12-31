@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "sunken chapel",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 1.0, "start": 0.0, "length": 1.0, "tone": 0.72, "tune": 0.5, "loop": 0.5, "reverse": 0.0, "fade": 0.3, "attack": 0.3, "decay": 0.85, "sustain": 0.85, "release": 0.82, "mode": 0.0, "glide": 0.0, "velocity": 0.4, "volume": 0.863, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "textures/06-drowned bells"}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.8, "bits": 0.8, "wear": 0.45, "mix": 0.6, "kind": 0.5, "jitter": 0.3, "filter": 0.8, "gate": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.76, "tone": 0.45, "mix": 0.4, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ]
+}

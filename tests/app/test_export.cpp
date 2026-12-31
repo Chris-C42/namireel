@@ -151,7 +151,9 @@ TEST_CASE("export: the mix is a WAV in the exports folder, as long as the song, 
     const int64_t body = 3 * kBarFrames;
 
     startExport(d, false);
-    CHECK_FALSE(d.core().desk().sheetOpen());   // the sheet steps aside
+    CHECK(d.core().desk().sheetOpen());   // the sheet stays up (wave 11), and B closes it
+    d.tap(Btn::B);
+    CHECK_FALSE(d.core().desk().sheetOpen());
     CHECK(d.core().exporting());
     CHECK(s.flash == "exporting " + kTapes[0]);
     // Under way: the strip says how far it has got, and nothing is locked.

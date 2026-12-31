@@ -84,6 +84,17 @@ public:
     // sound as it was just before; redo brings back the sound as it was when undo was pressed,
     // so knob changes made in between are not lost either way. Also sets the revert point.
     void setSound(int track, const Sound& sound, const char* label);
+    // The same for a run of changes that is one undo step however long it gets: stepping through
+    // a track's quick slots, rolling a page's values again and again (wave 11). `run` names the
+    // run (newRun()). While the latest step is this run's own, with nothing to redo, it grows
+    // instead of a new step being added: undo still goes back to the sound before the run began.
+    // A run that comes back to that sound leaves no step behind.
+    void setSoundInRun(int track, const Sound& sound, const char* label, uint32_t run);
+    uint32_t newRun() { return ++lastRun_; }
+    // Goes up whenever a track's whole sound is replaced (either of the above, undo and redo of
+    // such a step, another project), and not when a knob is turned: what was remembered about
+    // the sound from before no longer fits it.
+    uint32_t soundSwaps(int track) const;
     // Replaces the module in one of the master's slots, as an undoable step (choosing a send's
     // effect in MIX). Slots: 0 the master effect, 1 send A, 2 send B (as AudioEngine::setParam
     // numbers them with kMasterTrack). Undo brings back the module as it was just before, redo
@@ -106,6 +117,9 @@ public:
     void setSoundOctave(int track, int octave);
     void setSoundSurface(int track, PlaySurface surface);
     void setSoundPerform(int track, const PerformSettings& perform);   // brought into range first
+    // Fills a track's quick slot, or empties it (null). The project keeps its own copy, with the
+    // surface and the perform settings at their defaults.
+    void setQuickSlot(int track, int slot, const Sound* sound);
     void setStrip(int track, const Strip& strip);
     void setMaster(const Master& master);
     void setFocusTrack(int track);          // limited to 0..kTracks-1
@@ -130,8 +144,9 @@ public:
     // ---- sample names (wave 7) ----
 
     // A library sample was renamed: every sound that names `from` names `to` instead, in the
-    // project, in every sound step of the history (before and after), and in the revert points,
-    // so undo and redo bring back sounds under the new name. Not a history step; a change to
+    // project, in its quick slots, in every sound step of the history (before and after), and in the
+    // revert points, so
+    // undo and redo bring back sounds under the new name. Not a history step; a change to
     // the sounds (soundRevision) when the project's own sounds changed. Returns how many of the
     // project's tracks changed.
     int renameSample(const std::string& from, const std::string& to);
@@ -159,6 +174,7 @@ private:
         int track = 0;
         Sound before;
         Sound after;
+        uint32_t run = 0;    // setSoundInRun: the run this step belongs to; 0 none
     };
     struct MasterChange {
         int slot = 0;
@@ -174,6 +190,7 @@ private:
     };
 
     void pushStep(Step&& step);
+    void swapped(int track) { ++swaps_[size_t(track)]; }
     void applyMutes(uint32_t tracks, uint32_t muted);
     void touchSound() { ++soundRevision_; }
     void touchArrangement() { ++arrangementRevision_; }
@@ -185,6 +202,8 @@ private:
     uint64_t arrangementRevision_ = 1;
     uint64_t soundRevision_ = 1;
     std::array<Sound, kTracks> revert_;
+    std::array<uint32_t, kTracks> swaps_{};
+    uint32_t lastRun_ = 0;
 };
 
 }  // namespace nr

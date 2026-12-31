@@ -127,6 +127,12 @@ public:
     // ---- commands: call between blocks, in the order they should take effect ----
     void applySnapshot(SnapshotPacket& packet);
     void setParam(int track, int slot, int index, float value);
+    // A hand on one of a track's parameters (any SoundSlot): it stays at this value, whatever the
+    // sound or the clips under the tape say, until letParam(); then what plays there takes over
+    // again, or the sound's own value. Each call raises a ParamHeld event with the tape position
+    // where it took effect, and letting go a ParamLet, for recording the move (app/recorder.h).
+    void holdParam(int track, int slot, int index, float value);
+    void letParam(int track, int slot, int index);
     void setStrip(int track, const Strip& strip);
     void setMasterLevel(float level);
     void noteOn(int track, int note, float velocity);
@@ -228,6 +234,7 @@ private:
         uint32_t valid = 0;                      // bit i: the module declares parameter i
         uint32_t autoNow = 0, autoPrev = 0;      // parameters under automation this block / last block
         uint32_t locked = 0;                     // parameters a pattern step holds (audio/pattern_locks.cpp)
+        uint32_t curved = 0;                     // ... and those a clip's move holds (audio/clip_moves.cpp)
         float base[kParamsPerModule] = {};       // the sound's own values
         float sent[kParamsPerModule] = {};       // what the module was last told
     };
@@ -281,8 +288,24 @@ private:
         uint32_t ns = 0;                         // how long it took
         float cost = 0.f;                        // ... smoothed, for sharing the tracks out
     };
+    // A module swapped while it sounds takes its sound with it. The step that would leave is
+    // carried on from the last sample and eased away over kMendBlocks, so a patch switched while
+    // playing does not click (wave 11). Nothing is touched when no module was swapped.
+    static constexpr int kMendBlocks = 4;   // 5.3 ms
+    struct Mend {
+        float last[2] = {0.f, 0.f};         // the last sample that went through here
+        float step[2] = {0.f, 0.f};
+        int left = 0;
+        void begin() { left = last[0] != 0.f || last[1] != 0.f ? kMendBlocks : 0; }
+        // One block. `alone`: what sounded was a part of l and r that is no longer in them (an
+        // instrument taken out beside tape that plays on).
+        void run(float* l, float* r, bool alone = false);
+        void silent() { last[0] = last[1] = 0.f; }
+    };
+
     struct TrackState {
         SlotState slots[3];
+        Mend mendInst, mendFx;                   // after the instrument, and after both effects
         ClipNote sounding[kMaxClipNotes];
         int soundingCount = 0;
         int clipDir = 0;                         // direction the sounding clip notes were started in
@@ -293,6 +316,9 @@ private:
         TapePlaybackStage playback;
         int regionTail = 0;
         uint32_t notesStarted = 0;               // clip notes started on this track
+        // Parameters under a hand (holdParam), for each slot of the sound, and where it holds them.
+        uint32_t held[kSoundSlots] = {};
+        float heldAt[kSoundSlots][kParamsPerModule] = {};
     };
 
     void pushEvent(EngineEventType type, int track, int note, float velocity, double frame);
@@ -309,6 +335,8 @@ private:
     void fireClipNotes(int track, double from, double to, bool reverse = false);
     void automate(int track, bool running, double tick);
     void lockSteps(int track, bool running, double tick);   // audio/pattern_locks.cpp
+    void moveParams(int track, bool running, double tick);   // audio/clip_moves.cpp
+    void moveSource(int track, int source, uint32_t now, const float* values);
     void scheduleClicks(const Segment* seg, int nseg, double step, int& clickAt, bool& accent);
     bool readRegions(const TrackSnap& ts, double q0, double step, int n, float* l, float* r) const;
     void trackEvents(int track);

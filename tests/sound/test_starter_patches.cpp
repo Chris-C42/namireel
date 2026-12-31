@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 
+#include "audio/module_data.h"
 #include "doctest.h"
 #include "engines/inst/sample_library.h"
 #include "engines/registry.h"
@@ -91,6 +92,8 @@ Take render(const Sound& snd) {
     inst->prepare(kSampleRate);   // after the samples are loaded: Drift takes them here
     inst->reset();
     for (int i = 0; i < kParamsPerModule; ++i) inst->setParam(i, snd.instrument.params[(size_t)i]);
+    const std::shared_ptr<const ModuleData> data = instrumentData(snd.instrument);   // the sample it names
+    inst->setData(data.get());
     std::unique_ptr<Effect> fx[2];
     for (int k = 0; k < 2; ++k) {
         if (snd.fx[k].id.empty()) continue;
@@ -209,12 +212,13 @@ void loadAssets(PatchLibrary& lib) {
     SampleLibrary& samples = sampleLibrary();
     samples.clear();
     REQUIRE(samples.loadFolder(fs::join(NR_ASSET_DIR, "samples")) == 8);
+    REQUIRE(samples.loadUnslotted(fs::join(NR_ASSET_DIR, "textures"), true) == 12);
     lib.scan(fs::join(NR_ASSET_DIR, "patches"), "", &registry());
 }
 
 }  // namespace
 
-TEST_CASE("starter patches: in four styles, over six instruments, each effect used") {
+TEST_CASE("starter patches: in four styles, over seven instruments, each effect used") {
     PatchLibrary lib;
     loadAssets(lib);
     CHECK(lib.skipped() == 0);
@@ -222,10 +226,10 @@ TEST_CASE("starter patches: in four styles, over six instruments, each effect us
     // The 28 of wave 4 are still there as they were (pinned by hash below, with wave 8's); wave 8
     // added at least eight for each of its two engines, and wave 9 at least four for each of its
     // two effects, on any instrument.
-    const int kInstruments = 6;
-    int perInstrument[kInstruments] = {0, 0, 0, 0, 0, 0};
+    const int kInstruments = 7;   // wave 11: at least eight for Silt too
+    int perInstrument[kInstruments] = {};
     const char* instruments[kInstruments] = {"nami.tide", "nami.halyard", "nami.drift", "nami.shingle", "nami.beacon",
-                                             "nami.arcade"};
+                                             "nami.arcade", "nami.silt"};
     int perStyle[kPatchStyles] = {0, 0, 0, 0};
     const int kEffects = 7;
     int perEffect[kEffects] = {0, 0, 0, 0, 0, 0, 0};
@@ -285,8 +289,8 @@ TEST_CASE("starter patches: in four styles, over six instruments, each effect us
             }
             for (int k = 0; k < kEffects; ++k) perEffect[k] += sl->id == effects[k] ? 1 : 0;
         }
-        // Drift patches name a shipped sample, and find it.
-        if (p.instrument.id == "nami.drift") {
+        // Drift and Silt patches name a shipped sample, and find it.
+        if (p.instrument.id == "nami.drift" || p.instrument.id == "nami.silt") {
             REQUIRE(p.instrument.samples.size() == 1);
             bool found = false;
             for (int k = 0; k < sampleLibrary().count(); ++k)

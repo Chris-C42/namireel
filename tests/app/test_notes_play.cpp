@@ -490,3 +490,60 @@ TEST_CASE("drum grid, PLAY: step entry with the pads, as with keys; L1 / R1 the 
         for (const Note& n : c->notes) recorded = recorded || (c->start + n.start >= 4 * kBar && n.pitch == 41);
     CHECK(recorded);
 }
+
+TEST_CASE("notes: entering with the playhead exactly where one clip ends and the next begins opens on the next") {
+    // At 97.3 BPM a bar line falls between two frames, and the playhead stands on the frame before it.
+    for (double bpm : {97.3, 100.0, 133.7}) {
+        CAPTURE(bpm);
+        TempDir dir;
+        Driver d(dir.path);
+        d.doc().commit("tempo", setTempo(d.doc().arrangement(), bpm));
+        for (int i = 0; i < 6; ++i) {
+            Clip c;
+            c.start = i * kBar;
+            c.length = kBar;
+            Note n;
+            n.length = int32_t(kStep);
+            n.pitch = uint8_t(60 + i);
+            c.notes = {n};
+            d.doc().commit("clip", insertClip(d.doc().arrangement(), 0, c, d.doc()));
+        }
+        for (int i = 1; i < 6; ++i) {
+            d.chord(Btn::Menu, Btn::Right);
+            d.studio().locate(d.studio().frameAtTick(i * kBar));   // as a marker jump does
+            d.frames(3);
+            CHECK(d.studio().playheadTick() == i * kBar);
+            toNotes(d);
+            CHECK(roll(d).cursorTick() == i * kBar);
+        }
+    }
+}
+
+TEST_CASE("step entry: walking out of the loop's end leaves the playhead at its start, for Start to play it") {
+    TempDir dir;
+    Driver d(dir.path);
+    d.doc().commit("loop", setLoop(d.doc().arrangement(), true, kBar, 2 * kBar));
+    toNotes(d);
+    roll(d).setCursor(d.studio(), 2 * kBar - 2 * kStep, 60);
+    d.slider(true);
+    d.frame();
+    d.tap(Btn::Down);
+    CHECK(d.studio().playheadTick() == 2 * kBar - kStep);   // inside, it follows the cursor
+    d.tap(Btn::Left);
+    CHECK(roll(d).cursorTick() == 2 * kBar);
+    CHECK(d.studio().playheadTick() == kBar);
+    d.tap(Btn::Up);                                          // entry goes on past the loop
+    CHECK(roll(d).cursorTick() == 2 * kBar + kStep);
+    CHECK(d.studio().playheadTick() == kBar);
+    d.tap(Btn::Start);
+    d.frames(30);
+    CHECK(d.studio().playheadTick() > kBar);
+    CHECK(d.studio().playheadTick() < 2 * kBar);
+    d.tap(Btn::Start);
+    // Moved by hand, the cursor has the playhead again, wherever it goes.
+    d.slider(false);
+    d.frame();
+    roll(d).setCursor(d.studio(), 2 * kBar + kStep, 60);
+    d.tap(Btn::Right);
+    CHECK(d.studio().playheadTick() == 2 * kBar + 2 * kStep);
+}

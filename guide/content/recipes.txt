@@ -16,14 +16,14 @@ The Brick has a microphone. Drift, the sampler, can record straight from it and 
   do On the first page of **SOUND**, hold [Select] and press [Up] until the list reaches **Drift**, the sampler.
   why The list runs upwards from Tide: Halyard, then Drift. The blue cell is its sample, a short tine to start with.
 
-- shot r-mic-sample-02-record
-  press up:x6
-  do Press [Up] until the list stops at its last row: **record**. Each press jumps ten samples.
-  why Your own samples join this list too, so the more you record, the longer the walk.
+- shot r-mic-sample-02-list
+  press right
+  do Press [Right]: the list of samples comes up, with the next one highlighted and heard.
+  why [Left] and [Right] go one at a time, [Up] and [Down] ten. [A] would take the one you hear.
 
 - shot r-mic-sample-03-panel
-  press a
-  do Press [A]: the record panel opens and its meter listens.
+  press y
+  do While the list is up, tap [Y]: the record panel opens and its meter listens.
   why The four cells belong to the panel now: gain, threshold, start, and normalise.
 
 - shot r-mic-sample-04-take
@@ -132,7 +132,7 @@ Turn a bar of the tape into a sample, then cut it into sixteen slices on Flotsam
 - shot r-chop-05-sample
   press x up left a
   check track 2 sample recorded
-  do Press [X] for the green cell, **sample**. Press [Up] until the list stops at **record**, then [Left] once, back to the sample you just kept. Press [A] to put it on pad 1.
+  do Press [X] for the green cell, **sample**. Press [Up], ten samples a press, until the list stops at **record**, then [Left] once, back to the sample you just kept. Press [A] to put it on pad 1.
   why Each sample plays on the pad as the highlight rests on it. Ears first, eyes second.
 
 - shot r-chop-06-chop
@@ -332,6 +332,76 @@ Arcade sounds like the machines at the end of the pier: pulses and noise, a fast
   do Press [R1] until it stops at the last page, **PATCH**. Press [Right] until the filter says **arcade**. Press [Down] until **gull dive** is highlighted, and press [A].
   why A square that dives three octaves onto the key. Named after a professional.
 
+== silt | A tour of Silt, the granular instrument | sounds
+Silt takes one moment of a sample and stirs it into a cloud: pads out of anything. The tape's own sounds work as well as the shipped ones. Its page in **Sounds** has every cell.
+
+- shot r-silt-01-chosen
+  press select:held up:x5
+  check track 1 instrument Silt
+  do On the first page of **SOUND**, hold [Select] and press [Up] until the list reaches **Silt**.
+  why It lies at the end of the synths, under Arcade's pier. Things settle there.
+
+- shot r-silt-02-vowel
+  press right:x2 a
+  do Press [Right] until {blue:sample} says **vowel**, and press [A] to use it.
+  why The list plays each sample as you rest on it. Your own samples are further down.
+
+- shot r-silt-03-playing
+  press l2:held down up b
+  do Hold [L2] and play [Down], [Up], and [B]: a chord that hangs on one moment of the vowel for as long as you hold it.
+  why The lamp hangs over the moment. Push the left stick **up** or **down** to move it.
+
+- shot r-silt-04-scan
+  press r2 ls:up l2:held down up b
+  do Tap [R2] for row 2. Give the left stick a short push **up** ({green:scan} about **15 %**) and play the chord again: now the lamp crawls through the sound.
+  why The pitch stays where the keys put it. Scan is only how fast the lamp drifts; in the middle it stands still.
+
+- shot r-silt-05-octave
+  press r1:x2 r2 ls:right l2:held down up b
+  gesture flick
+  do Press [R1] until the page is **grains**, and tap [R2]. Push the left stick **right**, a push at a time, until {blue:interval} says **+12**, and play: some of the grains sing an octave up.
+  why {green:share} says how many of them do.
+
+- shot r-silt-06-glass-shoal
+  press r1:x5 right down:x2 a
+  check track 1 patch glass shoal
+  do Press [R1] until it stops at the last page, **PATCH**. Press [Right] until the filter says **silt**. Press [Down] until **glass shoal** is highlighted, and press [A].
+  why Nine ways to stir a sample. This one is a pad made of a single struck glass.
+
+== motion | Make a sound move the way your hand does | sounds
+Tiller records the left stick and plays it back in time with the tape. You need a two-bar chord on track 1 (Tide) with the loop on and the tape running.
+
+- shot r-motion-01-tiller
+  press r1:x4 select:held up:x4
+  check track 1 mod-a Tiller
+  do In **SOUND**, press [R1] until the page is **MOD A**. Hold [Select] and press [Up] until the list reaches **Tiller**.
+  why A boat at its mooring: nothing has been recorded yet.
+
+- shot r-motion-02-depth
+  press l1:x4 l3 ls:up
+  do Press [L1] until you are back on the first page. Tap [L3], push the left stick **up** until {green:cutoff} reads about **+60 %**, and tap [L3] again.
+  why That is what the gesture will move, and how far. Any cell that is not a list can have a depth.
+
+- shot r-motion-03-armed
+  press r1:x4 l3
+  do Press [R1] until the page is **MOD A** again, and tap [L3]. The strip says **push the left stick**.
+  why It waits for you. Nothing is recorded until the stick moves.
+
+- shot r-motion-04-recording
+  press ls:up ls:down
+  do Move the left stick up and down as you listen. After two bars it stops by itself, and what you did plays round and round.
+  why You hear it as you make it. Tap [L3] to stop sooner, [F2] to take it back, or [L3] to do it again.
+
+- shot r-motion-05-playing
+  do Watch the boat follow the course you steered. It is in the same place each time the tape is.
+  why The green cell smooths a shaky hand. Nobody needs to know.
+
+- shot r-motion-06-slower
+  press ls:right
+  gesture flick
+  do Push the left stick **right** once: {blue:length} **4 bars**, the same gesture at half the speed.
+  why Keep the sound as a patch, and your hand goes with it.
+
 == export | Export a song and take it to a computer | finish
 An export is a WAV file of the whole tape, ready for a computer, a phone, or a radio station that owes you a favour. With **export mix + tracks** you get each track as a file of its own too.
 
@@ -342,11 +412,11 @@ An export is a WAV file of the whole tape, ready for a computer, a phone, or a r
 
 - shot r-export-02-exporting
   press a
-  do Press [A]. The sheet closes and the status strip counts up: **exporting 44 %**.
+  do Press [A]. The status strip counts up: **exporting 44 %**.
   why Keep playing if you like: it exports the tape as it was when you pressed [A].
 
 - shot r-export-03-exported
-  do Done: **exported**, here with **1 track**. The files are in the **exports** folder on the card, named after the tape.
+  do Done: **exported**, here with **1 track**. [B] closes the sheet. The files are in the **exports** folder on the card, named after the tape.
   why Each file runs the length of the song, so they line up in any other program.
 
 after Then, on a computer
@@ -428,6 +498,47 @@ A patch is a whole track sound: the instrument and its settings, both effects, b
   do Press [Right] until the filter says **mine**: your own patches alone. Highlight one and press [A] to load it on any track.
   why [Left] and [Right] go round the filters: all, this instrument, mine, and four styles.
 
+== slots | Eight sounds under your thumbs, and a roll of the dice | sounds
+Each track has eight quick slots, one behind each button. Fill them once, then switch the track's sound while you play. When you run out of ideas, let the dice find one.
+
+- shot r-slots-01-page
+  press r1
+  do In **SOUND**, press [R1] until it stops at the last page: **PATCH**.
+  why Any sound you like can go in a slot: a shipped patch, your own, or one you have only just bent out of shape.
+
+- shot r-slots-02-first
+  press down a select:held
+  check track 1 slot 1 low lantern
+  do Press [Down] until **low lantern** is highlighted and press [A] to load it. Then hold [Select] and press [A]: it is kept in **slot 1**.
+  why With [Select] held, the slots show where the patch's details were.
+
+- shot r-slots-03-second
+  press down a select:held
+  check track 1 slot 2 paper boat
+  do Load **paper boat** the same way. Hold [Select], press [Down] to pick **slot 2**, and press [A].
+  why A slot keeps the sound itself, so nothing you do to the patch later changes it.
+
+- shot r-slots-04-play
+  gesture slider
+  press slider:play select:held
+  do Slider up to **PLAY** and hold [Select]: the eight buttons are the slots. [Down] is the first, then clockwise, as on the keys.
+  why On the chords, hold [R2] as well: [Select] alone is the progression's there.
+
+- shot r-slots-05-switch
+  press select:held down
+  do Press [Down]: **low lantern** is on the track at once. Let go of [Select] and play. An empty slot, pressed, keeps the sound you have.
+  why However often you switch, one [F2] brings back the sound from before.
+
+- shot r-slots-06-roll
+  press slider:edit select:held r1
+  do Slider down, and turn back to the first page with [L1]. Hold [Select] and press [R1]: every value on the page is rolled. Again for another.
+  why Volume and tuning are never rolled, so a bad throw is only ugly, never loud.
+
+- shot r-slots-07-back
+  press select:held l1
+  do Went past a good one? Hold [Select] and press [L1]: back a roll at a time, as far as where you began.
+  why Keep the good one in a slot before you roll on.
+
 == machine | Change the tape machine | tape
 The tape machine colours everything on the tape: wobble, hiss, saturation, a softened top. Every new tape starts on Pocket, a cassette; six more wait on the sheet.
 
@@ -451,6 +562,44 @@ The tape machine colours everything on the tape: wobble, hiss, saturation, a sof
   press b
   do Press [B] to close the sheet: the TAPE room now shows Worn's reels.
   why Prints and bounces bake in the machine. Pick it before you print, or print again after.
+
+== make-move | Make a sound move | sounds
+[F1] records what your thumbs do to the sound, and the clip plays it back: a filter that opens, an echo that swells. You need something on a loop, here a chord two bars long, with the tape running.
+
+- shot r-make-move-01-record
+  press f1
+  do In **SOUND**, on the first page, press [F1]: the tape records.
+  why With the slider at EDIT you play no notes. This time the sticks are the instrument.
+
+- shot r-make-move-02-sweep
+  press ls:down
+  do Push the left stick **down** and hold it: {green:cutoff} closes, with a red dot by its name.
+  why The dot says the tape is taking it down. Your sound's own setting stays as it was.
+
+- shot r-make-move-03-open
+  press ls:up
+  do Push it **up** again, slower if you like, and let go. The cutoff stays where you leave it until the loop comes round.
+  why Nothing to lose: [F2] takes the whole pass back.
+
+- shot r-make-move-04-plays
+  press f1
+  do Wait for the loop to come round, and press [F1] to stop recording. The cutoff goes by itself: the band on its cell is the way it goes, the ring is where it is.
+  why The moon dips and climbs every time round. So does the tide, come to think of it.
+
+- shot r-make-move-05-curve
+  press menu:held left r3
+  do Go to **NOTES** ([Menu] + [Left]) and tap [R3]: your move, drawn under the notes.
+  why Only a few points: a line between two of them is all a sweep needs.
+
+- shot r-make-move-06-bend
+  press rs:up
+  do Press [Right] until you are half way along, and push the right stick **up**: the curve bends to meet you.
+  why Where there is no point, {orange:value} makes one. [B] takes it away again.
+
+- shot r-make-move-07-draw
+  press r1 x:held right up
+  do Press [R1] until the strip says **FX 1**, hold [X], and go along with the D-pad, [Right] and [Up] in turn: you are drawing the echo's **time**.
+  why Any cell of the instrument, the effects, and the modulators can move like this, all in one clip.
 
 == modulate | Make a parameter move by itself | sounds
 A modulator moves a parameter for you: a slow sway, a wobble, a pulse in time. Buoy is the simplest, a wave going up and down. You need something playing on the track, here a chord on a loop.

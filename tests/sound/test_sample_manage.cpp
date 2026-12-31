@@ -403,7 +403,7 @@ TEST_CASE("the sample browser: groups, hearing, renaming on the keyboard, and de
     SampleBrowser& b = openBrowser(d);
     // Yours first (alpha, beta), then the shipped ones and the shipped kits.
     CHECK(b.selected() == lib.find("alpha"));
-    CHECK(b.sampleCount() == 2 + 8 + 48);
+    CHECK(b.sampleCount() == 2 + 8 + 12 + 6 * 16);   // two of ours, the first eight, the textures, six kits
     d.tap(Btn::Down);
     CHECK(b.selected() == lib.find("beta"));
     d.tap(Btn::R1);   // the next group: shipped

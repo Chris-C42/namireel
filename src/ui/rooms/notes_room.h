@@ -44,12 +44,19 @@
 // tape in passes (or bars, for a loop that is not whole bars). Y copies the cursor's step, or the
 // steps the selection spans: notes, chance and ratchet, and locks; Select + Y lays them on the
 // cursor's step and those after it, or with a selection fills its steps with them. A tap of a
-// stick click (L3 or R3) turns lock mode on and off: the four colours are then a page of the
+// click of the left stick (L3) turns lock mode on and off: the four colours are then a page of the
 // step: first the step itself (blue chance, green ratchet), then the track's sound (instrument,
 // FX 1, FX 2; L1 / R1 turn the pages, R2 shows a page's second row), and moving one sets or
 // locks it on the cursor's step. Select + a colour's button clears that lock, B held clears the
 // step's locks, Y copies them and X lays them on the cursor's step and moves on, A plays the
 // step. Step entry in a pattern goes round its loop.
+//
+// A tap of R3 shows the moves (wave 11; model/automation.h, notes_curves.cpp): a strip under the notes with
+// the curve of one parameter of the track's sound in the clips. The colours are then the cursor's
+// time (blue) and height (green), which parameter (white), and the value of the point under the
+// cursor (orange). A puts a point or drags the one there, X held draws, B deletes; Select stretches
+// a selection, Y copies and Select + Y pastes, Select + B held clears the parameter's move; L1 / R1
+// go through the sound's pages, with Select through the moves the clip has.
 //
 // With the tape stopped the playhead follows the cursor, so Start plays from where the work
 // is. Placing a note outside every clip makes ground for it, and a note that outgrows its
@@ -63,6 +70,7 @@
 #include "model/edit.h"
 #include "model/pattern.h"
 #include "ui/kit/hold.h"
+#include "ui/rooms/moves.h"
 #include "ui/rooms/page_model.h"
 #include "ui/rooms/room.h"
 
@@ -159,7 +167,7 @@ public:
     int cursorStep(const Studio& s) const;
     // Lock mode: the colours are a page of the cursor's step: the step itself, or the track's
     // sound, locked on the step.
-    bool lockMode() const { return page > 0; }
+    bool lockMode() const { return page > 0 && page < kCurvePage; }
     // The page lock mode shows, or showed last: 0 .. lockPageCount() - 1.
     int lockPage() const { return lockPage_; }
     // The step page (chance and ratchet), then the instrument's pages, FX 1's, and FX 2's.
@@ -171,8 +179,18 @@ public:
     const CopiedSteps& copiedLocks() const { return lockClip_; }
     bool clipboardHoldsSteps() const { return clipSteps_; }
 
+    // ---- moves (notes_curves.cpp) ----
+    static constexpr int kCurvePage = 99;   // Room::page while the moves show, past any lock page
+    bool curveMode() const { return page == kCurvePage; }
+    // The parameter whose move the strip shows; nullptr on a track without a sound.
+    const MoveTarget* curveTarget() const;
+    float cursorHeight() const { return height_; }
+    // The point under the cursor (an index into its curve), or -1.
+    int cursorPoint(const Studio& s) const;
+    bool curveSelected() const { return curveSel_; }
+
 private:
-    enum HoldAction { kHoldDeleteClip = 1, kHoldPattern = 2, kHoldClearLocks = 3 };
+    enum HoldAction { kHoldDeleteClip = 1, kHoldPattern = 2, kHoldClearLocks = 3, kHoldClearCurve = 4 };
 
     // One page of the sound in lock mode: a slot (0 instrument, 1 and 2 the effects) and a
     // page of its module.
@@ -187,7 +205,7 @@ private:
         explicit Pages(NotesRoom& room) : room_(room) {}
         // Page 0 is the cursor's four values; in a pattern, pages 1.. are the lock pages.
         int pageCount(const Studio& s) const override;
-        std::string pageName(const Studio&, int) const override { return "notes"; }
+        std::string pageName(const Studio&, int page) const override { return page == kCurvePage ? "moves" : "notes"; }
         CellInfo cell(const Studio& s, int page, int row, int hue) const override;
         float norm(const Studio& s, int page, int row, int hue) const override;
         std::string text(const Studio& s, int page, int row, int hue) const override;
@@ -207,7 +225,8 @@ private:
     // moves on.
     struct Gesture {
         // Shape: the pattern's step count turned by the stick; Chance: a step's chance.
-        enum Kind : uint8_t { None = 0, Drag, Length, Velocity, Step, Lock, Shape, Chance };
+        // The last three are the moves': points dragged, a curve drawn, points turned by orange.
+        enum Kind : uint8_t { None = 0, Drag, Length, Velocity, Step, Lock, Shape, Chance, CurveDrag, CurveDraw, CurveTurn };
         Kind kind = None;
         const char* label = "";
         ArrangementPtr base;           // the arrangement it began from
@@ -301,6 +320,39 @@ private:
     void drawLocks(Canvas& c, Studio& s, float x0, float x1, float top, float bottom, int64_t view0,
                    double pxPerTick, int touched);
 
+    // ---- moves (notes_curves.cpp) ----
+    void toggleCurveMode(Studio& s);
+    void refreshTargets(const Studio& s);
+    void pickTarget(Studio& s, int at);
+    void turnCurvePage(Studio& s, int dir);
+    void nextMove(Studio& s, int dir);
+    std::string curveModule(const Studio& s) const;
+    const AutoLane* curveLane(const Studio& s, const Clip& c) const;   // the target's awake curve in a clip
+    float curveValue(const Studio& s) const;      // ... at the cursor; the sound's own value without one
+    void rideCurve(const Studio& s);              // the cursor's height goes to the curve
+    bool curveStretch(const Studio& s, int64_t* a, int64_t* b) const;
+    bool moveCurveCursor(Studio& s, int steps);
+    bool moveHeight(Studio& s, float to);
+    bool turnCurve(Studio& s, float delta, int steps);
+    bool beginCurve(Studio& s, Gesture::Kind kind, const char* label);
+    bool curveGesture() const;
+    bool applyCurve(Studio& s, AutoLane lane);
+    void applyHeld(Studio& s);
+    void drawColumn(int64_t local, float value);
+    void applyDraw(Studio& s);
+    void curvePressA(Studio& s);
+    void curveDelete(Studio& s);
+    void curveCopy(Studio& s);
+    void curvePaste(Studio& s);
+    void clearCurve(Studio& s);
+    bool curveButton(Studio& s, const BtnEvent& e);
+    CellInfo curveCell(const Studio& s, int hue) const;
+    float curveNorm(const Studio& s, int hue) const;
+    std::string curveText(const Studio& s, int hue) const;
+    void drawCurve(Canvas& c, Studio& s, float x0, float x1, float top, float bottom, int64_t view0, int64_t view1,
+                   double pxPerTick, int touched);
+    void curveHints(const Studio& s, std::vector<kit::Hint>& out) const;
+
     // ---- sound ----
     void audition(Studio& s, int pitch, int velocity);
     void quiet(Studio& s);
@@ -353,6 +405,9 @@ private:
     int stepHeld_ = 0;
     std::vector<NoteRef> lastStep_;   // the notes of the last step entered: what a tie lengthens
     bool tieHeld_ = false;
+    // Step entry has walked out of the tape's loop at its end: the playhead waits at the loop's
+    // start, so that Start plays what was entered, until the cursor is moved some other way.
+    bool walkedOff_ = false, stepping_ = false;
     bool stickLatched_ = false;       // PLAY: the left stick is past its threshold
     double stickRepeatAt_ = 0.0;
 
@@ -370,9 +425,29 @@ private:
     struct Lent {
         int slot = 0, index = 0;
     };
-    Lent lent_[3 * kParamsPerModule];
+    Lent lent_[kSoundSlots * kParamsPerModule];
     int lentCount_ = 0, lentTrack_ = 0;
     double lentUntil_ = 0.0;
+
+    // Moves: what the strip can show, which one it does, and the one last shown on each track.
+    std::vector<MoveTarget> targets_;
+    int curveAt_ = -1;
+    int curveSlot_[kTracks] = {-1, -1, -1, -1, -1, -1, -1, -1};
+    int curveParam_[kTracks] = {};
+    float height_ = 0.f;            // the cursor's height, 0..1
+    bool curveSel_ = false;         // a stretch is selected, in tape ticks
+    int64_t curveFrom_ = 0, curveTo_ = 0;
+    std::vector<AutoPoint> curveClip_;   // what Y copied, from the start of its stretch
+    int64_t curveSpan_ = 0;
+    // The gesture in hand: the arrangement it works on (g_.base, or that with a clip made for it), the
+    // curve as it was, the points it holds, and what has been drawn.
+    ArrangementPtr curveBase_;
+    AutoLane curveLane0_;
+    int64_t curveContent_ = 1;
+    std::vector<int> curveHeld_;
+    std::vector<AutoPoint> curveDrawn_;
+    float height0_ = 0.f, curveTurned_ = 0.f;
+    bool curveTook_ = false;   // orange is (or was, until it is let go) recording a move
 
     // The notes in view, gathered once a frame so each kind goes to the canvas as one stroke.
     // Kept between frames: drawing allocates nothing once it has grown.

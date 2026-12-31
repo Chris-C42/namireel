@@ -424,6 +424,7 @@ void Renderer::pushEvent(EngineEventType type, int track, int note, float veloci
     e.type = type;
     e.track = (int8_t)track;
     e.note = (uint8_t)note;
+    e.slot = 0;
     e.velocity = velocity;
     e.frame = (int64_t)std::floor(frame);
     e.tick = (int64_t)std::llround((double)e.frame / snap_->framesPerTick);
@@ -466,7 +467,7 @@ void Renderer::applySnapshot(SnapshotPacket& packet) {
     struct Sync {
         static void fresh(SlotState& sl, const ModuleState& ms, const ModuleInfo* info) {
             sl.valid = info ? validMask(*info) : 0;
-            sl.autoNow = sl.autoPrev = 0;
+            sl.autoNow = sl.autoPrev = sl.curved = 0;
             for (int i = 0; i < kParamsPerModule; ++i) sl.base[i] = sl.sent[i] = ms.params[(size_t)i];
         }
     };
@@ -492,7 +493,9 @@ void Renderer::applySnapshot(SnapshotPacket& packet) {
             Instrument* m = mods_.instrument[t];
             Sync::fresh(st.slots[kSlotInstrument], ts.instrument, m ? &m->info() : nullptr);
             st.soundingCount = 0;      // those notes left with the old instance
+            st.held[kSlotInstrument] = 0;
             st.transpose = 0.f;
+            st.mendInst.begin();
         } else {
             same(t, kSlotInstrument, ts.instrument);
         }
@@ -502,6 +505,8 @@ void Renderer::applySnapshot(SnapshotPacket& packet) {
         for (int k = 0; k < 2; ++k) {
             if (packet.swapFx[t][k]) {
                 std::swap(mods_.fx[t][k], packet.modules.fx[t][k]);
+                st.mendFx.begin();
+                st.held[k + 1] = 0;
                 Effect* m = mods_.fx[t][k];
                 Sync::fresh(st.slots[k + 1], ts.fx[(size_t)k], m ? &m->info() : nullptr);
             } else {
@@ -510,6 +515,10 @@ void Renderer::applySnapshot(SnapshotPacket& packet) {
         }
         if (packet.swapMod[t]) std::swap(mods_.mod[t], packet.modules.mod[t]);
         if (packet.swapModB[t]) std::swap(mods_.modB[t], packet.modules.modB[t]);
+        if (mods_.mod[t]) mods_.mod[t]->setData(ts.modData.get());
+        if (mods_.modB[t]) mods_.modB[t]->setData(ts.modDataB.get());
+        if (packet.swapMod[t]) st.held[kSlotMod] = 0;
+        if (packet.swapModB[t]) st.held[kSlotModB] = 0;
         modSync(t, ts, packet.swapMod[t], packet.swapModB[t]);
         st.strip = ts.strip;
     }
@@ -573,6 +582,27 @@ void Renderer::setParam(int track, int slot, int index, float value) {
         sendParam(track, slot, index, v);
         sl->sent[index] = v;
     }
+}
+
+void Renderer::holdParam(int track, int slot, int index, float value) {
+    if (track < 0 || track >= kTracks || slot < 0 || slot >= kSoundSlots || index < 0 || index >= kParamsPerModule) return;
+    const float v = value >= 0.f ? (value <= 1.f ? value : 1.f) : 0.f;
+    TrackState& st = tracks_[track];
+    st.held[slot] |= 1u << index;
+    st.heldAt[slot][index] = v;
+    const int n = eventCount_;
+    pushEvent(EngineEventType::ParamHeld, track, index, v, pos_);
+    if (eventCount_ > n) events_[n].slot = (uint8_t)slot;   // full: the event is lost, the hand is not
+}
+
+void Renderer::letParam(int track, int slot, int index) {
+    if (track < 0 || track >= kTracks || slot < 0 || slot >= kSoundSlots || index < 0 || index >= kParamsPerModule) return;
+    TrackState& st = tracks_[track];
+    if (!(st.held[slot] & (1u << index))) return;
+    st.held[slot] &= ~(1u << index);
+    const int n = eventCount_;
+    pushEvent(EngineEventType::ParamLet, track, index, st.heldAt[slot][index], pos_);
+    if (eventCount_ > n) events_[n].slot = (uint8_t)slot;   // full: the event is lost, the hand is not
 }
 
 void Renderer::setStrip(int track, const Strip& strip) {
@@ -681,6 +711,7 @@ void Renderer::setMetronome(float level) { metronome_ = clamp(level >= 0.f ? lev
 void Renderer::panic() {
     for (int t = 0; t < kTracks; ++t) {
         tracks_[t].soundingCount = 0;
+        for (uint32_t& held : tracks_[t].held) held = 0;
         if (Instrument* m = mods_.instrument[t]) {
             m->allNotesOff();
             m->reset();
@@ -916,14 +947,16 @@ void Renderer::automate(int track, bool running, double tick) {
     if (running) {
         const TrackSnap& ts = snap_->tracks[(size_t)track];
         const Clip* c = ts.lane->clips.empty() ? nullptr : clipAt(*ts.lane, tick);
-        // A pattern's lanes are its step locks, which lockSteps() has already set.
+        // A pattern's lanes are its step locks, which lockSteps() has already set, and moves are
+        // moveParams()'s: what is left are the lanes of before wave 11.
         if (c && !c->lanes.empty() && !isPattern(*c)) {
             double local = tick - (double)c->start;
             if (c->loopLength > 0 && c->loopLength < c->length) local = std::fmod(local, (double)c->loopLength);
             for (const AutoLane& lane : c->lanes) {
-                if (lane.slot > 2 || lane.param >= kParamsPerModule || lane.points.empty()) continue;
+                if (lane.curve || lane.slot > 2 || lane.param >= kParamsPerModule || lane.points.empty()) continue;
                 SlotState& sl = st.slots[lane.slot];
                 const uint32_t bit = 1u << lane.param;
+                if (st.held[lane.slot] & bit) continue;
                 const float raw = evalLane(lane, local);
                 if (raw < 0.f) continue;   // kNoLock: the sound's own value here
                 const float v = raw <= 1.f ? raw : 1.f;
@@ -1065,7 +1098,7 @@ uint32_t Renderer::clipNotesStarted() const {
     return n;
 }
 
-// One track's events at the block's edge: its clip notes, pattern locks, automation,
+// One track's events at the block's edge: pattern locks and moves, clip notes, older automation,
 // modulation, and transposition, in that order, before any of its audio. Like renderTrack()
 // it writes only this track's state.
 void Renderer::trackEvents(int t) {
@@ -1078,6 +1111,7 @@ void Renderer::trackEvents(int t) {
         st.clipDir = dir;
     }
     lockSteps(t, b.running, b.lockTick);
+    moveParams(t, b.running, b.lockTick);
     if (b.forward) {
         if (b.wrapped) releaseClipNotes(t);
         else dueClipNoteOffs(t, b.noteTo);
@@ -1098,6 +1132,25 @@ void Renderer::trackEvents(int t) {
         inst->setTranspose(b.transpose);
         st.transpose = b.transpose;
     }
+}
+
+void Renderer::Mend::run(float* l, float* r, bool alone) {
+    if (left > 0) {
+        if (left == kMendBlocks) {
+            step[0] = last[0] - (alone ? 0.f : l[0]);
+            step[1] = last[1] - (alone ? 0.f : r[0]);
+        }
+        const int done = (kMendBlocks - left) * kBlock;
+        for (int i = 0; i < kBlock; ++i) {
+            const float u = 1.f - ((float)(done + i) / (float)(kMendBlocks * kBlock));
+            const float w = u * u * (3.f - 2.f * u);
+            l[i] += step[0] * w;
+            r[i] += step[1] * w;
+        }
+        --left;
+    }
+    last[0] = l[kBlock - 1];
+    last[1] = r[kBlock - 1];
 }
 
 // One track's part of the block: its events, then what its tape plays, its instrument, its
@@ -1198,7 +1251,9 @@ void Renderer::renderTrack(int t) {
         }
     }
 
-    if (!inst && !regionAudio && !fx0 && !fx1) {
+    if (!inst && !regionAudio && !fx0 && !fx1 && st.mendInst.left == 0 && st.mendFx.left == 0) {
+        st.mendInst.silent();
+        st.mendFx.silent();
         st.peak[0] *= kPeakDecay;
         st.peak[1] *= kPeakDecay;
         return;
@@ -1211,6 +1266,7 @@ void Renderer::renderTrack(int t) {
             profile_.instNs[t] += now - mark;
             mark = now;
         }
+        st.mendInst.run(tl, tr);
         if (t == tapTrack_) {
             // For a recording straight to tape: the instrument alone, as a print takes it.
             std::memcpy(tapL_, tl, sizeof(float) * kBlock);
@@ -1229,6 +1285,10 @@ void Renderer::renderTrack(int t) {
     } else {
         zero(tl, tr);
     }
+    if (!inst) {
+        if (st.mendInst.left > 0) st.mendInst.run(tl, tr, true);   // to an empty slot: what sounded eases out
+        st.mendInst.silent();
+    }
 
     if (modTracks_[t].listen) modTracks_[t].hear(tl, tr, kBlock, false);
     if (fx0) {
@@ -1241,6 +1301,7 @@ void Renderer::renderTrack(int t) {
         fx1->process(tl, tr, kBlock, b.clock);
         if (timed) profile_.fxNs[t][1] += nowNs() - mark;
     }
+    st.mendFx.run(tl, tr);
     if (modTracks_[t].listen) modTracks_[t].hear(tl, tr, kBlock, true);
 
     // Level, pan, mute, and solo as one pair of gains, eased across the block. The sums into

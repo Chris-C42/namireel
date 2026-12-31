@@ -113,8 +113,8 @@ Clip quantizeNotes(const Clip& clip, int32_t grid, float strength, bool starts =
                    bool lengths = false, const std::vector<int>* indexes = nullptr);
 // Adds a batch of notes, as overdub recording does. Same rules as addNote for each.
 Clip mergeNotes(const Clip& clip, const std::vector<Note>& batch);
-// Sets the automation for one parameter (lane.slot, lane.param), replacing what was there.
-// A lane without points removes it.
+// Sets the lane of one parameter (its slot, param, curve mark, and module), replacing what was
+// there. A lane without points removes it. For moves see withCurve() in automation.h.
 Clip setAutoLane(const Clip& clip, AutoLane lane);
 
 // ---- regions (frames) ----

@@ -52,7 +52,10 @@ tap Down
 tap Down
 tap Down
 tap Down
-tap Down                                # crate dust, the seventh in hip-hop (storm bass came in third)
+tap Down
+tap Down
+tap Down
+tap Down                                # crate dust, the tenth in hip-hop (wave 11 brought three before it)
 wait 4                                  # four frames less, for the sixth Down: the song keeps its timing
 shot quickstart-03-crate-dust
 tap A
@@ -199,7 +202,10 @@ tap Up
 tap Up
 tap Up
 tap Up
-tap Up                                  # deep keel (five up from crate dust)
+tap Up
+tap Up
+tap Up
+tap Up                                  # deep keel (eight up from crate dust)
 wait 4                                  # four frames less, for the fifth Up
 tap A
 wait 12
@@ -465,7 +471,7 @@ wait 30
 shot quickstart-12-exporting
 wait 120
 shot quickstart-12-exported
-wait 4                                  # (A closed the sheet; this keeps the song's timing as it was)
+tap B                                   # the sheet stayed up while it wrote; four frames, as ever
 wait 10
 tap Start                               # one last listen, all eight bars
 wait 1500

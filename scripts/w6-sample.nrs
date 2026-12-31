@@ -70,7 +70,17 @@ tap Up
 tap Up
 tap Up
 tap Up
-tap Down                        # ...and back one: the sample just made
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Left                        # ...and back one: the sample just made
 tap A                           # wave 7: A chooses the list's highlight
 wait 4
 shot w6-sample-on-drift

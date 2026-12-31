@@ -40,6 +40,8 @@ struct ClipAux {
     int32_t after = 0;     // ... or this many ticks before it (negative micro)
     int32_t longest = 0;   // the longest note, in ticks: how far before the tape position a note
                            // that is still sounding can have started (for playing backwards)
+    bool moves = false;    // some of its lanes are moves (model/automation.h) ...
+    std::vector<uint8_t> plays;   // ... and which: one per lane, 1 for a move whose module is in its slot
 };
 
 struct TrackSnap {
@@ -51,6 +53,7 @@ struct TrackSnap {
     std::array<ModuleState, 2> fx;
     ModuleState mod;                         // the modulation source (engines/module.h, Modulator)
     ModuleState modB;                        // the second source, which can also move the first
+    std::shared_ptr<const ModuleData> modData, modDataB;   // what the sources keep besides; may be null
     Strip strip;
 };
 

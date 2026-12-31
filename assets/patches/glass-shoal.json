@@ -1,0 +1,18 @@
+{
+ "format": 1,
+ "name": "glass shoal",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.silt",
+  "params": {"sample": 0.0968, "position": 0.12, "size": 0.8116, "density": 0.917, "tune": 0.5, "scan": 0.5, "scatter": 0.6677, "spread": 1.0, "attack": 0.8324, "decay": 0.8671, "sustain": 0.9, "release": 0.8671, "mode": 0.0, "glide": 0, "velocity": 0.3, "volume": 0.9444, "waver": 0.03, "reverse": 0.3, "shape": 0.5, "tone": 0.8368, "interval": 1.0, "share": 0.35, "timing": 0.5, "clock": 0.0},
+  "samples": {"sample": "04-glass"}
+ },
+ "fx": [
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.85, "decay": 0.8, "tone": 0.45, "mix": 0.42, "kind": 0.6667, "predelay": 0.1, "motion": 0.4, "hold": 0}
+  },
+  {"id": ""}
+ ]
+}

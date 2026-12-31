@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "model/automation.h"
+
 namespace nr {
 
 namespace {
@@ -21,43 +23,19 @@ ArrangementPtr same(const Arrangement& a) { return std::make_shared<Arrangement>
 
 bool validStepCount(int steps) { return steps >= 1 && steps <= kMaxPatternSteps; }
 
-// A lane's value at a tick: straight lines between points, flat outside them, the later of two
-// points at one tick winning. A lock lane is flat between its points, so this reads it exactly;
-// it never blends a value into kNoLock.
-float valueAt(const AutoLane& lane, int64_t tick) {
-    const std::vector<AutoPoint>& p = lane.points;
-    if (p.empty()) return kNoLock;
-    if (tick < p.front().tick) return p.front().value;
-    if (tick >= p.back().tick) return p.back().value;
-    size_t lo = 0, hi = p.size();   // the first point after the tick
-    while (lo < hi) {
-        const size_t mid = (lo + hi) / 2;
-        if (int64_t(p[mid].tick) <= tick) lo = mid + 1;
-        else hi = mid;
-    }
-    const AutoPoint& a = p[lo - 1];
-    const AutoPoint& b = p[lo];
-    if (a.value == b.value || a.value < 0.f || b.value < 0.f) return a.value;
-    const double f = double(tick - a.tick) / double(b.tick - a.tick);
-    return float(double(a.value) + (double(b.value) - double(a.value)) * f);
-}
-
-// The value just before a tick: where two points share it, the earlier one.
-float valueBefore(const AutoLane& lane, int64_t tick) {
-    for (const AutoPoint& p : lane.points)
-        if (int64_t(p.tick) == tick) return p.value;
-    return valueAt(lane, tick);
-}
+// Whether a pattern's lane holds step locks: not a move (model/automation.h), nor anything on the
+// modulation slots.
+bool isLocks(const AutoLane& l) { return !l.curve && l.slot <= 2; }
 
 const AutoLane* findLane(const Clip& c, int slot, int param) {
     for (const AutoLane& l : c.lanes)
-        if (l.slot == slot && l.param == param) return &l;
+        if (l.slot == slot && l.param == param && !l.curve) return &l;
     return nullptr;
 }
 
 // What a lane holds on step i of a pattern, read at the step's middle: kNoLock, or 0..1.
 float stepValue(const AutoLane& lane, int i, int32_t step) {
-    const float v = valueAt(lane, int64_t(i) * step + step / 2);
+    const float v = laneValueAt(lane, int64_t(i) * step + step / 2);
     return v >= 0.f ? (v <= 1.f ? v : 1.f) : kNoLock;
 }
 
@@ -90,13 +68,48 @@ std::vector<AutoLane> rebuildLanes(const std::vector<AutoLane>& from, int steps,
     std::vector<AutoLane> out;
     float v[kMaxPatternSteps];
     for (const AutoLane& l : from) {
-        if (l.slot > 2) continue;   // the modulation slot takes no locks
+        if (!isLocks(l)) continue;
         for (int i = 0; i < steps; ++i) v[i] = value(l, i);
         AutoLane lane = stepLane(l.slot, l.param, v, steps, step);
         if (!lane.points.empty()) out.push_back(std::move(lane));
     }
     return out;
 }
+
+void addPoint(AutoLane& lane, int64_t tick, float value) {
+    if (!lane.points.empty() && lane.points.back().tick == tick && lane.points.back().value == value) return;
+    lane.points.push_back({int32_t(tick), value});
+}
+
+// A lane over one pass of a clip's content, repeated until `length` ticks are filled.
+AutoLane repeated(const AutoLane& l, int64_t content, int64_t length) {
+    if (length <= content) return sliceLane(l, 0, length);
+    AutoLane out = l;
+    out.points.clear();
+    for (int64_t base = 0; base < length; base += content) {
+        const AutoLane part = sliceLane(l, 0, std::min(content, length - base));
+        const int64_t end = std::min(base + content, length);
+        // A pass is a jump from the one before it wherever the curve does not come back to its start.
+        addPoint(out, base, laneValueAt(l, 0));
+        for (const AutoPoint& p : part.points) addPoint(out, base + p.tick, p.value);
+        addPoint(out, end, laneValueBefore(l, end - base));
+    }
+    return out;
+}
+
+// The lanes of `from` that are not locks, over `content` ticks each pass, laid over a loop of
+// `length`; and every tick changed by `scale`.
+template <typename Scale>
+void keepMoves(const Clip& from, int64_t content, int64_t length, Scale scale, std::vector<AutoLane>& out) {
+    for (const AutoLane& l : from.lanes) {
+        if (isLocks(l) || l.points.empty()) continue;
+        AutoLane lane = repeated(l, content, length);
+        for (AutoPoint& p : lane.points) p.tick = int32_t(scale(int64_t(p.tick)));
+        out.push_back(std::move(lane));
+    }
+}
+
+int64_t sameTicks(int64_t t) { return t; }
 
 // Where the next clip starts after the one at `index`, or the end of the tape.
 int64_t nextStart(const Arrangement& a, int track, int index) {
@@ -127,11 +140,6 @@ bool writtenOut(const Clip& c, int64_t upTo, std::vector<Note>& out) {
         }
     }
     return true;
-}
-
-void addPoint(AutoLane& lane, int64_t tick, float value) {
-    if (!lane.points.empty() && lane.points.back().tick == tick && lane.points.back().value == value) return;
-    lane.points.push_back({int32_t(tick), value});
 }
 
 bool noteBefore(const Note& x, const Note& y) { return x.start < y.start; }
@@ -267,9 +275,38 @@ ArrangementPtr makePattern(const Arrangement& a, uint32_t clipId, int steps, IdS
     }
     std::stable_sort(out.notes.begin(), out.notes.end(), noteBefore);
     out.lanes = rebuildLanes(old.lanes, n, step, [step](const AutoLane& l, int i) { return stepValue(l, i, step); });
+    keepMoves(old, clipContent(old), loop, sameTicks, out.lanes);
     evenSteps(out);
     if (change) *change = ch;
     return replaceClip(a, clipId, out, ids);
+}
+
+std::vector<AutoLane> playedLanes(const Clip& c) {
+    if (!isPattern(c)) return c.lanes;
+    const int32_t step = patternStep(c);
+    std::vector<AutoLane> out;
+    std::vector<uint8_t> done(c.lanes.size(), 0);
+    for (size_t i = 0; i < c.lanes.size(); ++i) {
+        const AutoLane& l = c.lanes[i];
+        if (!l.curve) continue;
+        AutoLane lane = l;
+        // The steps locked on the same parameter stand out of the curve.
+        for (size_t k = 0; k < c.lanes.size(); ++k) {
+            const AutoLane& locks = c.lanes[k];
+            if (!isLocks(locks) || locks.slot != l.slot || locks.param != l.param) continue;
+            done[k] = 1;
+            for (int st = 0; st < c.steps; ++st) {
+                const float v = stepValue(locks, st, step);
+                if (v < 0.f) continue;
+                const int64_t a = int64_t(st) * step, b = a + step;
+                lane = laySpan(lane, a, b, {{int32_t(a), v}, {int32_t(b), v}}, c.loopLength);
+            }
+        }
+        out.push_back(std::move(lane));
+    }
+    for (size_t i = 0; i < c.lanes.size(); ++i)
+        if (!c.lanes[i].curve && !done[i]) out.push_back(c.lanes[i]);
+    return out;
 }
 
 ArrangementPtr unmakePattern(const Arrangement& a, uint32_t clipId, IdSource& ids) {
@@ -280,19 +317,19 @@ ArrangementPtr unmakePattern(const Arrangement& a, uint32_t clipId, IdSource& id
     out.steps = 0;
     out.loopLength = 0;
     if (!heardPatternNotes(old, hit.track, out.notes)) return same(a);
-    const int64_t loop = old.loopLength;
     out.lanes.clear();
-    for (const AutoLane& l : old.lanes) {
+    for (const AutoLane& l : playedLanes(old)) {
         if (l.points.empty()) continue;
-        AutoLane lane;
-        lane.slot = l.slot;
-        lane.param = l.param;
+        // One pass after another, up to where the clip ends.
+        AutoLane lane = l;
+        lane.points.clear();
+        const int64_t loop = old.loopLength;
         for (int64_t base = 0; base < old.length; base += loop) {
             const int64_t passLen = std::min(loop, old.length - base);
-            addPoint(lane, base, valueAt(l, 0));
+            addPoint(lane, base, laneValueAt(l, 0));
             for (const AutoPoint& p : l.points)
                 if (p.tick > 0 && int64_t(p.tick) < passLen) addPoint(lane, base + p.tick, p.value);
-            addPoint(lane, base + passLen, valueBefore(l, passLen));
+            addPoint(lane, base + passLen, laneValueBefore(l, passLen));
         }
         out.lanes.push_back(std::move(lane));
     }
@@ -325,6 +362,7 @@ ArrangementPtr setPatternSteps(const Arrangement& a, uint32_t clipId, int steps,
     }
     std::stable_sort(out.notes.begin(), out.notes.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
     out.lanes = rebuildLanes(old.lanes, steps, step, [was, step](const AutoLane& l, int i) { return stepValue(l, i % was, step); });
+    keepMoves(old, oldLoop, loop, sameTicks, out.lanes);
     // At least one whole pass, where the next clip leaves room for it.
     if (out.length < loop) out.length = std::max(out.length, std::min(loop, nextStart(a, hit.track, hit.index) - old.start));
     return replaceClip(a, clipId, out, ids);
@@ -404,6 +442,7 @@ ArrangementPtr setPatternStepTicks(const Arrangement& a, uint32_t clipId, int32_
     std::stable_sort(out.notes.begin(), out.notes.end(), noteBefore);
     out.lanes = rebuildLanes(old.lanes, old.steps, stepTicks,
                              [was](const AutoLane& l, int i) { return stepValue(l, i, int32_t(was)); });
+    keepMoves(old, old.loopLength, old.loopLength, scale, out.lanes);
     // As many passes as before, where there is room for them.
     out.length = clamp<int64_t>(scale(old.length), 1, roomFrom(a, hit));
     return replaceClip(a, clipId, out, ids);
@@ -424,9 +463,9 @@ uint64_t lockedSteps(const Clip& c) {
     const int n = std::min<int>(c.steps, 64);
     uint64_t bits = 0;
     for (const AutoLane& l : c.lanes) {
-        if (l.slot > 2) continue;
+        if (!isLocks(l)) continue;
         for (int i = 0; i < n; ++i)
-            if (valueAt(l, int64_t(i) * s + s / 2) >= 0.f) bits |= uint64_t(1) << i;
+            if (laneValueAt(l, int64_t(i) * s + s / 2) >= 0.f) bits |= uint64_t(1) << i;
     }
     return bits;
 }
@@ -448,9 +487,9 @@ Clip withoutLocks(const Clip& c, int step) {
     out.lanes = rebuildLanes(c.lanes, c.steps, s, [step, s](const AutoLane& l, int i) {
         return i == step ? kNoLock : stepValue(l, i, s);
     });
-    // The modulation slot's lanes are not locks: they stay as they were.
+    // Moves are not locks: they stay as they were.
     for (const AutoLane& l : c.lanes)
-        if (l.slot > 2) out.lanes.push_back(l);
+        if (!isLocks(l)) out.lanes.push_back(l);
     return out;
 }
 
@@ -612,7 +651,7 @@ CopiedSteps copySteps(const Clip& c, int first, int count, bool notes) {
             }
         }
         for (const AutoLane& l : c.lanes) {
-            if (l.slot > 2 || l.points.empty()) continue;
+            if (!isLocks(l) || l.points.empty()) continue;
             const float v = stepValue(l, src, s);
             if (v < 0.f) continue;
             CopiedSteps::Lock lock;
@@ -679,7 +718,7 @@ Clip pasteSteps(const Clip& c, int at, int span, const CopiedSteps& from, unsign
     };
     std::vector<AutoLane> lanes;
     for (const AutoLane& l : c.lanes) {
-        if (l.slot > 2) {
+        if (!isLocks(l)) {
             lanes.push_back(l);
             continue;
         }
@@ -712,7 +751,7 @@ bool rejoinPatternLanes(const Clip& left, const Clip& right, Clip& k) {
         if (!lane) return kNoLock;
         int64_t local = onLeft ? tick : tick - left.length;
         if (piece.loopLength > 0 && piece.loopLength < piece.length) local = floorMod(local, piece.loopLength);
-        const float v = valueAt(*lane, local);
+        const float v = laneValueAt(*lane, local);
         return v >= 0.f ? v : kNoLock;
     };
     std::vector<AutoLane> lanes;
@@ -720,6 +759,7 @@ bool rejoinPatternLanes(const Clip& left, const Clip& right, Clip& k) {
     const Clip* sides[2] = {&left, &right};
     for (const Clip* side : sides) {
         for (const AutoLane& any : side->lanes) {
+            if (any.curve) continue;           // a move: below
             if (any.slot > 2) return false;   // not a lock: written out instead
             const std::pair<int, int> key(any.slot, any.param);
             if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
@@ -740,6 +780,35 @@ bool rejoinPatternLanes(const Clip& left, const Clip& right, Clip& k) {
             AutoLane lane = stepLane(any.slot, any.param, v, k.steps, s);
             if (!lane.points.empty()) lanes.push_back(std::move(lane));
         }
+    }
+    // Moves: the whole pass is in the piece that holds one. The curve is right when the pieces play
+    // it, at every place it could turn and just before.
+    const bool fromLeft = left.length >= loop;
+    if (!fromLeft && right.length < loop && (curveCount(left) > 0 || curveCount(right) > 0)) return false;
+    const Clip& whole = fromLeft ? left : right;
+    const int64_t turn = fromLeft ? 0 : floorMod(-left.length, loop);
+    for (const Clip* side : sides)
+        for (const AutoLane& l : side->lanes)
+            if (l.curve && !l.points.empty() && !findCurve(whole, l.slot, l.param, l.module)) return false;
+    for (const AutoLane& l : whole.lanes) {
+        if (!l.curve || l.points.empty()) continue;
+        AutoLane lane = turn == 0 ? sliceLane(l, 0, loop) : rotateLane(l, turn, loop);
+        const AutoLane* sideLane[2] = {findCurve(left, l.slot, l.param, l.module), findCurve(right, l.slot, l.param, l.module)};
+        for (int k2 = 0; k2 < 2; ++k2) {
+            if (!sideLane[k2]) return false;
+            const Clip& piece = *sides[k2];
+            const int64_t at = k2 == 0 ? 0 : left.length;
+            std::vector<int64_t> ticks;
+            for (const AutoPoint& p : sideLane[k2]->points) ticks.push_back(p.tick);
+            for (const AutoPoint& p : lane.points) ticks.push_back(floorMod(p.tick - at, loop));
+            for (int64_t t : ticks) {
+                if (t >= std::min(piece.length, loop)) continue;
+                const float want = laneValueAt(*sideLane[k2], t), got = laneValueAt(lane, floorMod(at + t, loop));
+                if (want - got > 0.002f || got - want > 0.002f) return false;
+            }
+        }
+        thinPoints(lane.points, 0.0005f, lane.hold);
+        lanes.push_back(std::move(lane));
     }
     k.lanes.swap(lanes);
     return true;

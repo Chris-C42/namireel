@@ -74,6 +74,7 @@ private:
     void noteOn(Studio& s, int note);
     void noteOff(Studio& s, int note);
     void sendOffsets(Studio& s, bool force);
+    bool holdOffset(Studio& s, int i, float off);
     void sendHeld(Studio& s, bool strike);
 
     int track_ = -1;              // where the sounding notes went
@@ -92,6 +93,11 @@ private:
     float offX_ = 0.f, offY_ = 0.f;      // right-stick offsets now
     int offTrack_ = -1;                  // the track they were sent to
     float sentX_ = -1.f, sentY_ = -1.f;  // values last sent
+    // The offsets as a hand on the parameter (AudioEngine::holdParam): while F1 records them as a
+    // move, or while a clip's move plays the parameter they are laid on.
+    int holdTrack_[2] = {-1, -1};        // the track they are held on; -1: not held
+    bool holdTaken_[2] = {false, false}; // ... for the recorder
+    float holdSent_[2] = {0.f, 0.f};
 };
 
 }  // namespace nr

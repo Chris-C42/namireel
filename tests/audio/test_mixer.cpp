@@ -333,8 +333,9 @@ TEST_CASE("modules: a changed id swaps the instance, and the old one is freed of
         CHECK(FakeGain::alive.load() == gainsAtStart);
         REQUIRE(FakeSine::instances().size() == 1);
         CHECK(FakeSine::instances()[0] != first);
-        // The note that was sounding belonged to the old instance; the new one starts clean.
-        CHECK(firstSound(out) == -1);
+        // The note that was sounding belonged to the old instance: it eases out over four blocks
+        // (Renderer::Mend) and the new one starts clean.
+        CHECK(peakOf(out, 4 * kBlock, 4800) == 0.f);
 
         // The same snapshot again changes nothing.
         e.setSnapshot(makeSnapshot(p, takes));

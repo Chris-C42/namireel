@@ -96,7 +96,10 @@ public:
     // The text for the filter cell: the instrument filter shows the instrument's name.
     std::string filterLabel(const Studio& s, int filter) const;
 
-    void draw(Canvas& c, const Studio& s) const;
+    // The list, and beside it the highlighted patch in full, unless `details` is false: the room
+    // draws the quick slots there instead (infoArea).
+    void draw(Canvas& c, const Studio& s, bool details = true) const;
+    static Rect infoArea();
     // The keyboard, over everything else in the scene.
     void drawKeyboard(Canvas& c) const;
     void hints(const Studio& s, std::vector<kit::Hint>& out) const;

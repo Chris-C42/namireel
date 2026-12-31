@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <memory>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -749,8 +750,13 @@ TEST_CASE("patches: the shipped ones of wave 4 carry no modulation and load as t
     PatchLibrary lib;
     lib.scan(fs::join(NR_ASSET_DIR, "patches"), "", &d.core().registry());
     // Wave 4's 28 are the ones for the first four instruments; wave 8's engines brought their
-    // own, which may use modulation (below), and so did wave 9's effects, on any instrument.
+    // own, which may use modulation (below), and so did wave 9's effects, on any instrument, and
+    // wave 11's patches. The list of pinned takes says which were there before those.
+    static const std::map<std::string, uint64_t> kPinned = {
+#include "starter_patch_hashes.inc"
+    };
     auto old = [](const PatchEntry& e) {
+        if (kPinned.count(e.patch.name) == 0) return false;
         const std::string& id = e.patch.instrument.id;
         for (const PatchSlot& fx : e.patch.fx)
             if (fx.id == "nami.breaker" || fx.id == "nami.spindrift") return false;
@@ -873,7 +879,7 @@ TEST_CASE("patches: X keeps a sound with both sources; loading it puts them back
 TEST_CASE("mod scenes: each source's picture is under 150 draw calls a frame on either row, at either width, with no heap") {
     registerBuiltinScenes();
     const ModuleRegistry& reg = builtins();
-    for (const char* id : {"nami.buoy", "nami.gull", "nami.wake"}) {
+    for (const char* id : {"nami.buoy", "nami.gull", "nami.wake", "nami.tiller"}) {
         CAPTURE(id);
         REQUIRE(findScene(id, 0) != nullptr);
         std::unique_ptr<Modulator> m(reg.makeModulator(id));

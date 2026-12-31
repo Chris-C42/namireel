@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "felt hammer",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 1.0, "start": 0.0, "length": 1.0, "tone": 0.72, "tune": 0.5, "loop": 0.0, "reverse": 0.0, "fade": 0.0, "attack": 0.0, "decay": 0.9, "sustain": 0.9, "release": 0.58, "mode": 0.0, "glide": 0.0, "velocity": 0.65, "volume": 0.8167, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "textures/10-felt key"}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.88, "bits": 0.9, "wear": 0.2, "mix": 0.5, "kind": 0.5, "jitter": 0.2, "filter": 0.85, "gate": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.45, "decay": 0.4, "tone": 0.45, "mix": 0.22, "kind": 0.0, "predelay": 0.03, "motion": 0.25, "hold": 0.0}
+  }
+ ]
+}

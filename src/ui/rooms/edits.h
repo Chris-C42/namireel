@@ -21,6 +21,11 @@ constexpr int32_t kMinRecordedNote = 30;   // ticks
 bool mergeRecordedNotes(Document& doc, int track, int64_t rangeStart, int64_t rangeEnd,
                         const std::vector<Note>& notes, std::vector<uint32_t>& takeClips, const char* label,
                         bool overdub = false);
+// The same with the moves of the pass (model/automation.h, layMoves), laid after the notes and into
+// the clips those have made: one undo step for both.
+bool mergeRecording(Document& doc, int track, int64_t rangeStart, int64_t rangeEnd, const std::vector<Note>& notes,
+                    const std::vector<RecordedMove>& moves, std::vector<uint32_t>& takeClips, const char* label,
+                    bool overdub = false);
 
 // What F1 does now, for the hint bar: "stop rec" while recording. Otherwise a take in the
 // player's record mode: "rec" or "punch" (TAPE with a selection) to replace, "overdub" or

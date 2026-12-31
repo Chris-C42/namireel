@@ -150,6 +150,19 @@ protected:
     bool shapesEnvelope_ = false;
     virtual void shapeEnvelope(int v, float* env, int n) {}
 
+    // Wave 11. An engine that sets this (in its constructor) writes its voices in stereo:
+    // voiceRenderStereo() is called in place of voiceRender(), for the same frames, and the
+    // voice's envelope and place are applied to both sides. finishMix() is then given the voices'
+    // sum before the volume, once per stretch of at most a control period while anything sounds:
+    // a filter all the voices share. Engines that leave it off render exactly as before.
+    bool stereoVoices_ = false;
+    virtual void voiceRenderStereo(int v, float* left, float* right, int n) {}
+    virtual void finishMix(float* left, float* right, int n) {}
+    // Within a render call: frames from the start of the stretch being rendered to the next
+    // control period, and the clock the call was given.
+    int framesToTick() const { return untilTick_; }
+    const HostClock& hostClock() const { return hostClock_; }
+
 private:
     struct Slot {
         Adsr amp;

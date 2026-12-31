@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "name": "kelp strings",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.halyard",
+  "params": {"pluck": 0.15, "ring": 0.95, "tone": 0.45, "body": 0.7, "strings": 0.6, "stretch": 0.02, "mute": 0.05, "drive": 0.0, "attack": 0.6, "decay": 0.95, "sustain": 0.95, "release": 0.82, "mode": 0.0, "glide": 0.0, "velocity": 0.3, "volume": 0.7445},
+  "depth": {"tone": 0.12}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.28, "depth": 0.6, "colour": 0.3, "mix": 0.55, "kind": 0.3333, "spread": 0.85, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.8, "tone": 0.45, "mix": 0.45, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ],
+ "mod": {
+  "id": "nami.buoy",
+  "params": {"rate": 0.3, "shape": 0.0, "phase": 0.0, "fade": 0.0, "sync": 0.0, "trigger": 0.0, "polarity": 0.0, "smooth": 0.0}
+ }
+}

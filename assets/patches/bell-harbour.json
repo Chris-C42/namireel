@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "bell harbour",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.4667, "depth": 0.2, "strike": 0.3, "fade": 0.75, "algorithm": 0.7143, "feedback": 0.0, "detune": 0.35, "blend": 0.5, "attack": 0.35, "decay": 0.95, "sustain": 0.5, "release": 0.86, "mode": 0.0, "glide": 0.0, "velocity": 0.4, "volume": 0.7074, "touch": 0.5, "taper": 0.6, "swell": 0.3, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.swell",
+   "params": {"rate": 0.25, "depth": 0.5, "colour": 0.25, "mix": 0.35, "kind": 0.3333, "spread": 0.8, "sync": 0.0, "stages": 0.4}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.76, "tone": 0.45, "mix": 0.42, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ]
+}

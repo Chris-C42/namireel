@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "make-move": the cutoff of track 1 (Tide) recorded from the left stick over a
+# looping chord, the move played, bent in NOTES, and a second one drawn on FX 1.
+#   wsl-build.sh guide r-make-move
+
+wait 30
+# Set-up (the recipe's introduction says so): a two-bar chord on track 1, recorded live.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+# The loop on in TAPE, back to SOUND, the tape running (set-up)
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3
+tap A
+wait 6
+down Menu
+tap Up
+up Menu
+wait 6
+tap Start
+wait 20
+
+# --- 1. F1: recording ---
+tap F1
+wait 12
+shot r-make-move-01-record
+
+# --- 2. The left stick down ---
+stick L 0 -0.8
+wait 40
+shot r-make-move-02-sweep
+wait 30
+stick L 0 0
+wait 10
+
+# --- 3. And up again ---
+stick L 0 0.7
+wait 40
+shot r-make-move-03-open
+wait 30
+stick L 0 0
+
+# --- 4. The loop comes round (two bars are 288 frames), F1 stops ---
+wait 160
+tap F1
+wait 60
+shot r-make-move-04-plays
+tap Start
+wait 10
+
+# --- 5. NOTES, and R3 ---
+down Menu
+tap Left
+up Menu
+wait 8
+tap L1                                  # the cursor to the start
+tap L1
+wait 4
+tap R3
+wait 100
+shot r-make-move-05-curve
+
+# --- 6. Half way along, the right stick up ---
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+tap Right
+stick R 0 1
+wait 24
+stick R 0 0
+wait 4
+shot r-make-move-06-bend
+
+# --- 7. R1 until FX 1, and X held: drawing ---
+tap R1
+tap R1
+wait 100
+down X
+tap Right
+tap Up
+tap Right
+tap Up
+tap Right
+tap Up
+tap Right
+tap Up
+shot r-make-move-07-draw
+up X
+wait 10

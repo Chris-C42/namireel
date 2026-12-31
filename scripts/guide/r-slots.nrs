@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "slots": two patches into quick slots, a switch in PLAY, and rolling a page.
+#   wsl-build.sh guide r-slots
+# The build checks what the slots hold, so when the patch list grows and a count below is wrong, it stops.
+
+wait 30
+# --- 1. The PATCH page ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 10
+shot r-slots-01-page
+
+# --- 2. low lantern (the highlight starts at the top of the list), kept in slot 1 ---
+tap Down
+tap Down
+tap Down
+tap A
+wait 6
+down Select
+wait 4
+tap A
+wait 10
+shot r-slots-02-first
+up Select
+wait 6
+
+# --- 3. paper boat, in slot 2 ---
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap A
+wait 6
+down Select
+wait 4
+tap Down
+tap A
+wait 10
+shot r-slots-03-second
+up Select
+wait 6
+
+# --- 4. PLAY, Select held: the slots ---
+slider play
+wait 6
+down Select
+wait 10
+shot r-slots-04-play
+
+# --- 5. Down: slot 1 ---
+tap Down
+wait 10
+shot r-slots-05-switch
+up Select
+wait 6
+down Down
+wait 40
+up Down
+wait 20
+
+# --- 6. EDIT, the first page, rolled twice ---
+slider edit
+wait 6
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+tap L1
+wait 6
+down Select
+wait 4
+tap R1
+wait 30
+tap R1
+wait 8
+shot r-slots-06-roll
+tap L1
+wait 8
+shot r-slots-07-back
+up Select
+wait 20

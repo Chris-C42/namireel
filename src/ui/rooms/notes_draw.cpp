@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 #include "model/music.h"
@@ -37,6 +38,7 @@ constexpr float kRight = 1000.f;       // its right edge; the velocity meter sit
 constexpr float kTopGap = 62.f;        // caption and ruler above the grid
 constexpr float kBottomGap = 10.f;
 constexpr float kLockStrip = 96.f;     // a pattern's locks, under its steps
+constexpr float kCurveStrip = 190.f;   // the moves, under the notes
 
 // Kinds of note bar, each drawn as one stroke. kChancy: a pattern step's notes that play by chance.
 enum BarKind : uint8_t { kSoft = 0, kMedium, kLoud, kBetween, kChancy, kChosen, kBarKinds };
@@ -76,8 +78,10 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     const bool stepping = stepEntry(s);
     const ClipHit pat = pattern(s);
 
-    const float x0 = pads ? kLeftNamed : (pat ? kLeftLocks : kLeft), x1 = kRight;
-    const float y0 = sc.y + kTopGap, y1 = sc.bottom() - kBottomGap - (pat ? kLockStrip : 0.f);
+    const bool curves = curveMode();
+    const bool onNotes = !lockMode() && !curves;   // the sticks are the note cursor's
+    const float x0 = pads ? kLeftNamed : (pat || curves ? kLeftLocks : kLeft), x1 = kRight;
+    const float y0 = sc.y + kTopGap, y1 = sc.bottom() - kBottomGap - (curves ? kCurveStrip : (pat ? kLockStrip : 0.f));
     const int shown = rowsShown(s);
     const float rowH = (y1 - y0) / float(shown);
     const int64_t barTicks = bar(s);
@@ -267,7 +271,7 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     // A pattern step's notes with a chance are a paler kind; a ratchet cuts each into as many
     // strokes as it plays, where they play in the step. Neither costs another draw call but the
     // pale kind's one.
-    const NoteHit hit = under(s);
+    const NoteHit hit = curves ? NoteHit() : under(s);
     const int64_t hitTick = hit ? hit.tick() : -1;
     bars_.clear();
     for (const std::shared_ptr<const Clip>& cp : lane.clips) {
@@ -344,14 +348,16 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     const Color blue = hueColor(Hue::Blue), green = hueColor(Hue::Green), white = hueColor(Hue::White);
     if (cursorInView) {
         const float cx = X(tick_);
-        c.fillRect(cx, y0, stepW, y1 - y0, blue.alpha(touched == 0 && !lockMode() ? 0.24f : 0.16f));
+        c.fillRect(cx, y0, stepW, y1 - y0, blue.alpha(touched == 0 && onNotes ? 0.24f : 0.16f));
         c.fillRect(cx, y0 - 6.f, stepW, 5.f, blue);
     }
-    c.fillRect(x0, cursorY - rowH * 0.5f, x1 - x0, rowH, green.alpha(touched == 1 && !lockMode() ? 0.2f : 0.12f));
-    c.fillRect(x0 - 6.f, cursorY - rowH * 0.5f, 5.f, rowH, green);
+    if (!curves) {
+        c.fillRect(x0, cursorY - rowH * 0.5f, x1 - x0, rowH, green.alpha(touched == 1 && onNotes ? 0.2f : 0.12f));
+        c.fillRect(x0 - 6.f, cursorY - rowH * 0.5f, 5.f, rowH, green);
+    }
 
     // The selection being stretched: a frame from where Select went down to the cursor.
-    if (selectHeld_ && selectMoved_) {
+    if (selectHeld_ && selectMoved_ && !curves) {
         const int h0 = map.half(std::min(anchorPitch_, pitch_)), h1 = map.half(std::max(anchorPitch_, pitch_));
         const float sx0 = std::max(X(selFrom_), x0), sx1 = std::min(X(selTo_), x1);
         const float sy0 = std::max(midY(h1) - rowH * 0.5f, y0), sy1 = std::min(midY(h0) + rowH * 0.5f, y1);
@@ -359,7 +365,7 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     }
 
     // The box: round the note under the cursor, or the note that A would place.
-    {
+    if (!curves) {
         int64_t from = tick_, to = tick_ + int64_t(pendingLength(s));
         if (hit) {
             from = hit.tick();
@@ -369,7 +375,7 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
             const float bx0 = std::max(X(from), x0), bx1 = std::min(X(to), x1 + 2.f);
             const float bw = bx1 - bx0 > 6.f ? bx1 - bx0 : 6.f;
             c.strokeRoundedRect(bx0 - 1.f, cursorY - rowH * 0.5f + 0.5f, bw + 1.f, rowH - 1.f, 4.f, white,
-                                touched == 2 && !lockMode() ? 3.5f : 2.5f);
+                                touched == 2 && onNotes ? 3.5f : 2.5f);
         }
     }
 
@@ -401,27 +407,28 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
         const int p = map.pitchOfRow(rowLow_ + i);
         // The cursor's row is named below, in green; a name right beside it would run into that.
         const int away = 2 * (rowLow_ + i) - cursorHalf;
-        if (away >= -1 && away <= 1) continue;
+        if (!curves && away >= -1 && away <= 1) continue;
         if (!pads && p % 12 != a.root % 12) continue;
         const std::string name = rowName(s, p);
         c.text(x0 - 12.f, midY(2 * (rowLow_ + i)) + 1.f, name.c_str(), Font::Medium, 12.f, kit::dim(),
                AlignRight | AlignMiddle, 0.5f);
     }
-    {
+    if (!curves) {
         const std::string name = rowName(s, pitch_);
         c.text(x0 - 12.f, cursorY + 1.f, name.c_str(), Font::SemiBold, 13.f, green, AlignRight | AlignMiddle, 0.5f);
     }
 
     // ---- velocity: a meter up the right edge ----
-    {
+    if (!curves) {
         const int v = hit ? int(hit.note().velocity) : defVelocity_;
         const float mx = x1 + 12.f, top = y1 - (y1 - y0) * float(v) / 127.f;
         c.line(mx, y0, mx, y1, t.body, 4.f, Cap::Butt);
-        c.line(mx, top, mx, y1, hueColor(Hue::Orange), touched == 3 && !lockMode() ? 6.f : 4.f, Cap::Butt);
+        c.line(mx, top, mx, y1, hueColor(Hue::Orange), touched == 3 && onNotes ? 6.f : 4.f, Cap::Butt);
     }
 
-    // ---- a pattern's locks ----
-    if (pat) drawLocks(c, s, x0, x1, y1 + 8.f, sc.bottom() - 6.f, view0, pxPerTick, lockMode() ? touched : -1);
+    // ---- the moves, or a pattern's locks ----
+    if (curves) drawCurve(c, s, x0, x1, y1 + 8.f, sc.bottom() - 6.f, view0, view1, pxPerTick, touched);
+    else if (pat) drawLocks(c, s, x0, x1, y1 + 8.f, sc.bottom() - 6.f, view0, pxPerTick, lockMode() ? touched : -1);
 
     // ---- the caption ----
     char title[16], info[112];
@@ -442,6 +449,11 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
         std::snprintf(info, sizeof info, "%d %s  %d %s", clipBars, clipBars == 1 ? "bar" : "bars", count, things);
     } else {
         std::snprintf(info, sizeof info, "no clip here");
+    }
+    // How many parameters the clip moves, so they are not forgotten while the strip is away.
+    if (const int moves = clip ? curveCount(*clip.clip) : 0) {
+        const size_t n = std::strlen(info);
+        std::snprintf(info + n, sizeof info - n, "  %d %s", moves, moves == 1 ? "move" : "moves");
     }
     // Laid out as drawRoomCaption lays it out: the room, the track, what is here.
     {
@@ -470,6 +482,8 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
             } else {
                 std::snprintf(view, sizeof view, "locks");
             }
+        } else if (curves) {
+            std::snprintf(view, sizeof view, "grid %s", gridName(int(g)));
         } else if (pads) {
             std::snprintf(view, sizeof view, "pads   grid %s", gridName(int(g)));
         } else if (s.prefs.rollAllTwelve) {
@@ -482,6 +496,7 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
         const char* doing = nullptr;
         char picked[32];
         if (lockMode()) doing = "locks";
+        else if (curves) doing = "moves";
         else if (stepping) doing = "step entry";
         else if (!selection_.empty()) {
             std::snprintf(picked, sizeof picked, "%d selected", int(selection_.size()));
@@ -497,13 +512,16 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
         case kHoldDeleteClip: what = pat ? "delete pattern" : "delete clip"; break;
         case kHoldPattern: what = pat ? "to notes" : "make pattern"; break;
         case kHoldClearLocks: what = "clear step"; break;
+        case kHoldClearCurve: what = "clear move"; break;
         default: break;
         }
-        kit::holdRing(c, clamp(X(tick_) + 44.f, x0 + 30.f, x1 - 170.f), clamp(cursorY, y0 + 30.f, y1 - 30.f),
+        // Beside the cursor: over the notes, or over the moves.
+        const float ringY = curves ? y1 + 0.5f * kCurveStrip : clamp(cursorY, y0 + 30.f, y1 - 30.f);
+        kit::holdRing(c, clamp(X(tick_) + 44.f, x0 + 30.f, x1 - 170.f), ringY,
                       hold_.progress(s.time), what);
     }
 
-    if (lane.clips.empty()) {
+    if (lane.clips.empty() && !curves) {
         // In the upper part of the grid, clear of the cursor's row in the middle.
         const float cx = (x0 + x1) * 0.5f, cy = y0 + (y1 - y0) * 0.22f;
         kit::caps(c, cx, cy, "nothing on this track yet", 16.f, kit::dim(), AlignCenter | AlignBaseline);
@@ -534,6 +552,10 @@ void NotesRoom::hints(const Studio& s, std::vector<kit::Hint>& out) const {
                                                          : holdHint("B", "", "clear step"));
         out.push_back(capHint("SELECT", "+ colour: clear"));
         out.push_back(dpadHint(kArmLeft | kArmRight, "step"));
+        return;
+    }
+    if (curveMode()) {
+        curveHints(s, out);
         return;
     }
     if (s.isHeld(Btn::Select)) {
@@ -571,6 +593,7 @@ void NotesRoom::hints(const Studio& s, std::vector<kit::Hint>& out) const {
     if (pat) {
         // In a pattern its own controls come before the rest, which the hint bar may drop.
         out.push_back(capHint("L3", "locks"));
+        out.push_back(capHint("R3", "moves"));
         out.push_back(capHint("R2", "shape", s.altRow));
         out.push_back(capHint("Y", "copy step"));
         out.push_back(capHint2("L1", "R1", "leave"));
@@ -578,6 +601,7 @@ void NotesRoom::hints(const Studio& s, std::vector<kit::Hint>& out) const {
         out.push_back(capHint("X", "quantize"));
         return;
     }
+    out.push_back(capHint("R3", "moves"));
     out.push_back(capHint("X", "quantize"));
     out.push_back(capHint2("L1", "R1", "bar"));
     out.push_back(capHint("SELECT", "select"));

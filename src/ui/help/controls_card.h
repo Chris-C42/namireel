@@ -66,6 +66,7 @@ public:
         const char* page = "";                  // the guide's page for it: "maps/tape.html"
     };
     View view(const Studio& s) const;
+    const char* editLayer() const;
     // The labels it draws for a view, in the order of its layer.
     struct Label {
         std::string control;   // a brick.json id, or a stick's axis ("ls-x")

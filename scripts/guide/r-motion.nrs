@@ -1,0 +1,236 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "motion": Tiller in MOD A of track 1 (Tide), a depth on the
+# cutoff, and a gesture of the left stick recorded for two bars while a recorded chord plays.
+#   wsl-build.sh guide r-motion
+
+wait 30
+# Set-up (the recipe's introduction says so): a two-bar chord on track 1, recorded live.
+slider play
+tap F1
+down Down
+down Up
+down B
+wait 272
+up Down
+up Up
+up B
+wait 8
+tap F1
+tap Start
+slider edit
+wait 10
+# The loop on in TAPE, back to SOUND, the tape running (set-up)
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3
+tap A
+wait 6
+down Menu
+tap Up
+up Menu
+wait 6
+tap Start
+wait 20
+
+# --- 1. R1 four times: MOD A; Select held, Up until Tiller ---
+tap R1
+tap R1
+tap R1
+tap R1
+wait 12
+down Select
+tap Up
+tap Up
+tap Up
+tap Up
+wait 30
+shot r-motion-01-tiller
+up Select
+wait 30
+
+# --- 2. L1 four times: back to ENGINE; L3, the left stick up, L3 ---
+tap L1
+tap L1
+tap L1
+tap L1
+wait 6
+tap L3
+wait 6
+stick L 0 1
+wait 30
+stick L 0 0
+wait 12
+shot r-motion-02-depth
+tap L3
+wait 6
+
+# --- 3. R1 four times; L3: armed ---
+tap R1
+tap R1
+tap R1
+tap R1
+wait 12
+tap L3
+wait 20
+shot r-motion-03-armed
+
+# --- 4. The left stick for two bars (288 frames) ---
+stick L 0 0.13
+wait 4
+stick L 0 0.08
+wait 4
+stick L 0 0.15
+wait 4
+stick L 0 0.21
+wait 4
+stick L 0 0.25
+wait 4
+stick L 0 0.28
+wait 4
+stick L 0 0.29
+wait 4
+stick L 0 0.29
+wait 4
+stick L 0 0.27
+wait 4
+stick L 0 0.26
+wait 4
+stick L 0 0.24
+wait 4
+stick L 0 0.23
+wait 4
+stick L 0 0.23
+wait 4
+stick L 0 0.25
+wait 4
+stick L 0 0.29
+wait 4
+stick L 0 0.35
+wait 4
+stick L 0 0.42
+wait 4
+stick L 0 0.50
+wait 4
+stick L 0 0.58
+wait 4
+stick L 0 0.66
+wait 4
+stick L 0 0.73
+wait 4
+stick L 0 0.78
+wait 4
+stick L 0 0.81
+wait 4
+stick L 0 0.81
+wait 4
+stick L 0 0.78
+wait 4
+stick L 0 0.73
+wait 4
+stick L 0 0.66
+wait 4
+stick L 0 0.57
+wait 4
+stick L 0 0.48
+wait 4
+stick L 0 0.38
+wait 4
+stick L 0 0.29
+wait 4
+stick L 0 0.21
+wait 4
+stick L 0 0.15
+wait 4
+stick L 0 0.09
+wait 4
+stick L 0 0.05
+wait 4
+stick L 0 0.02
+wait 4
+stick L 0 0.00
+wait 4
+stick L 0 -0.02
+wait 4
+stick L 0 -0.05
+wait 4
+stick L 0 -0.09
+wait 4
+stick L 0 -0.15
+wait 4
+stick L 0 -0.21
+wait 4
+stick L 0 -0.29
+wait 4
+stick L 0 -0.38
+wait 4
+stick L 0 -0.48
+wait 4
+shot r-motion-04-recording
+stick L 0 -0.57
+wait 4
+stick L 0 -0.66
+wait 4
+stick L 0 -0.73
+wait 4
+stick L 0 -0.78
+wait 4
+stick L 0 -0.81
+wait 4
+stick L 0 -0.81
+wait 4
+stick L 0 -0.78
+wait 4
+stick L 0 -0.73
+wait 4
+stick L 0 -0.66
+wait 4
+stick L 0 -0.59
+wait 4
+stick L 0 -0.50
+wait 4
+stick L 0 -0.42
+wait 4
+stick L 0 -0.35
+wait 4
+stick L 0 -0.29
+wait 4
+stick L 0 -0.25
+wait 4
+stick L 0 -0.23
+wait 4
+stick L 0 -0.23
+wait 4
+stick L 0 -0.24
+wait 4
+stick L 0 -0.26
+wait 4
+stick L 0 -0.27
+wait 4
+stick L 0 -0.29
+wait 4
+stick L 0 -0.29
+wait 4
+stick L 0 -0.28
+wait 4
+stick L 0 -0.25
+wait 4
+stick L 0 -0.21
+wait 4
+stick L 0 -0.15
+wait 4
+stick L 0 -0.08
+wait 4
+stick L 0 0
+wait 90
+shot r-motion-05-playing
+
+# --- 5. The left stick right: length, one push, 4 bars ---
+stick L 1 0
+wait 3
+stick L 0 0
+wait 40
+shot r-motion-06-slower
+tap Start
+wait 10

@@ -5,6 +5,7 @@
 
 #include "engines/inst/drift.h"
 #include "engines/inst/flotsam.h"
+#include "engines/inst/silt.h"
 
 namespace nr {
 namespace kitui {
@@ -21,7 +22,8 @@ static_assert(kPadStart == 0 && kPadEnd == 1 && kPadTune == 2 && kPadLevel == 3 
 }  // namespace
 
 bool isKit(const ModuleState& ms) { return ms.id == Flotsam::moduleInfo().id; }
-bool isDrift(const ModuleState& ms) { return ms.id == Drift::moduleInfo().id; }
+static_assert((int)Drift::kSample == (int)Silt::kSample && Drift::kSlots == Silt::kSlots, "Silt keeps its sample as Drift does");
+bool isSampler(const ModuleState& ms) { return ms.id == Drift::moduleInfo().id || ms.id == Silt::moduleInfo().id; }
 
 int cellOfValue(int kitValue) { return kitValue >= 0 && kitValue < kKitValues ? kValueCells[kitValue] : -1; }
 
@@ -177,7 +179,7 @@ void pinDrift(ModuleState& ms, int index) {
 }
 
 bool pinDriftToSlot(ModuleState& ms) {
-    if (!isDrift(ms) || !ms.sample.empty()) return false;
+    if (!isSampler(ms) || !ms.sample.empty()) return false;
     const int slot = stepOf(clamp(ms.params[Drift::kSample], 0.f, 1.f), Drift::kSlots);
     const SampleLibrary& lib = sampleLibrary();
     const int index = lib.looseAt(slot);
@@ -218,7 +220,7 @@ bool currentNames(ModuleState& ms) {
 
 bool uses(const ModuleState& ms, int index) {
     if (index < 0) return false;
-    if (isDrift(ms)) return driftSample(ms) == index;
+    if (isSampler(ms)) return driftSample(ms) == index;
     if (!isKit(ms)) return false;
     const SampleLibrary& lib = sampleLibrary();
     if (!ms.kit) {

@@ -34,6 +34,9 @@
 // its sixteen pads, each with its sample by name and its settings (model/kit_json.h). A pad whose
 // sample is not in the library is silent, and keeps its name.
 //
+// Wave 11: a Tiller keeps its recorded stick gesture as "motion" (model/motion.h), optional and
+// ignored by older builds, which do not have the module either.
+//
 // Modulation is optional, so patches made before it load as they always did: "depth" lists
 // only the parameters the source moves (by id, -1..1; the rest are 0), and a patch without
 // "mod" has an empty modulation slot. Older builds ignore both keys.
@@ -77,6 +80,7 @@ struct PatchSlot {
     std::vector<PatchValue> depth;           // modulation depths, -1..1; only those that are not 0
     std::vector<PatchValue> depthB;          // the second source's, the same way ("depthB")
     KitPtr kit;                              // a sample kit's pads ("kit", model/kit_json.h); null for other modules
+    MotionPtr motion;                        // a recorded stick gesture ("motion", model/motion_json.h); null for other modules
     bool on = true;
 };
 

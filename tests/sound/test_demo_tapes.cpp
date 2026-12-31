@@ -55,6 +55,7 @@ void shippedSamples() {
     lib.clear();
     const std::string samples = fs::join(NR_ASSET_DIR, "samples");
     lib.loadFolder(samples, true);
+    lib.loadUnslotted(fs::join(NR_ASSET_DIR, "textures"), true);
     lib.loadKits(samples, true);
 }
 

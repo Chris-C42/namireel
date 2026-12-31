@@ -14,6 +14,8 @@
 //     L1 / R1 switches between the two; Select held shows the perform page (strum, arpeggio)
 //     in the parameter band for the sticks to set, and Select + L2 turns the arpeggio on / off. EDIT: the sticks and colour buttons move
 //     the room's page (ParamController); the rest of the buttons go to the room.
+//     With Select held (on chords, Select + R2) the eight buttons are the track's patch quick
+//     slots (ui/sound/quick_slots.h).
 //   - The second row of parameters: R2 held, or in a room that says so (SOUND) R2 toggles it,
 //     and it goes back to the main row when the page or the room changes.
 //   - The D-pad in EDIT: with a colour button held, fine adjust for that colour. Otherwise the
@@ -33,6 +35,7 @@
 #include "ui/rooms/perform_page.h"
 #include "ui/rooms/room.h"
 #include "ui/rooms/system_sheet.h"
+#include "ui/sound/quick_slots.h"
 
 namespace nr {
 
@@ -90,6 +93,7 @@ public:
 private:
     void edge(const BtnEvent& e);
     void playEdge(const BtnEvent& e);
+    bool slotsShowing() const;  // the quick slots have the eight buttons
     void editEdge(const BtnEvent& e);
     void updateMode();
     void watch();               // releases notes and gestures when mode, room, or focus changed
@@ -108,6 +112,7 @@ private:
     KeySurface keys_;
     ChordSurface chords_;
     PerformPage performPage_;
+    QuickSlots quick_;                // the track's patch slots, on the eight buttons
     ParamController performParams_;   // the sticks on the perform page
     bool performWas_ = false;         // it was showing last frame
     uint32_t playSwallowed_ = 0;      // PLAY buttons whose press the Desk kept: their releases too

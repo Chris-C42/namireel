@@ -19,10 +19,16 @@ avoid losing my work? | The tape saves itself 20 seconds after a change, and whe
 == Sounds
 find out what a parameter does? | Every instrument, effect, machine, and modulator has a page in Sounds: its pictures, page by page, with each colour explained. | sounds/index.html
 see what a starter patch is made of? | Each module's page in Sounds lists the shipped patches that use it. | sounds/index.html
+record a filter sweep, or any move of the sound? | In SOUND, press [F1] and move a stick; the clip keeps it. | recipes/make-move.html
+draw a move, or change one? | In NOTES, tap [R3]. | maps/notes.html#notes-moves
 make a parameter move by itself? | Put Buoy in MOD A, then tap [L3] on the instrument's page and push a stick: a depth. | recipes/modulate.html
 keep my sound as a patch, and name it? | PATCH page: [X] keeps it, [Select] + [X] renames it. | recipes/patches.html
+switch between sounds while I play? | Slider at PLAY, hold [Select] and press a button: eight quick slots a track. An empty one keeps the sound you have. | recipes/slots.html
+get a new sound without thinking? | On any page of SOUND, hold [Select] and press [R1]: it is rolled. [Select] + [L1] goes back. | recipes/slots.html
 try Beacon, the FM synth? | SOUND's first page: hold [Select] and press [Up] until the list reaches Beacon. | recipes/beacon.html
 try Arcade, the chip synth? | SOUND's first page: hold [Select] and press [Up] until the list reaches Arcade. | recipes/arcade.html
+turn a sample into a pad, or freeze a moment of it? | Silt, the granular instrument: hold [Select] on SOUND's first page and press [Up] until the list reaches it. | recipes/silt.html
+make a sound move the way I move the stick? | Put Tiller in MOD A, tap [L3] there, and move the left stick. | recipes/motion.html
 change a track's instrument? | In SOUND, hold [Select] and press [Up] or [Down]. | maps/sound.html#sound-select
 load a patch? | SOUND, the last page (PATCH): highlight one, press [A]. | quickstart.html#drums
 save my sound as a patch? | On the PATCH page, press [X]. | maps/sound.html#sound-patch

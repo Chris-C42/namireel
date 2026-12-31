@@ -154,6 +154,9 @@ struct Wild {
                 p.value = rng.chance(5) ? std::numeric_limits<float>::quiet_NaN() : float(rng.range(-200, 1200)) / 1000.f;
                 lane.points.push_back(p);
             }
+            lane.curve = rng.chance(50);
+            lane.hold = lane.curve && rng.chance(30);
+            if (lane.curve && rng.chance(50)) lane.module = rng.chance(50) ? "nami.tide" : "nami.beacon";
             c.lanes.push_back(lane);
         }
         return c;

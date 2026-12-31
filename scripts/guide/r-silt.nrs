@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "silt": a short tour of Silt, the granular instrument, on track 1 of a new
+# tape: chosen (Select + Up until it shows), the sample vowel, a chord with L2 held (PLAY
+# borrowed), another place in the sample, a crawl through it, an interval, and the starter patch
+# "glass shoal" from the PATCH page (the filter "silt").
+#   wsl-build.sh guide r-silt
+
+wait 30
+
+# --- 1. Select held, Up: Silt ---
+down Select
+wait 4
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+wait 20
+shot r-silt-01-chosen
+up Select
+wait 30
+
+# --- 2. The sample cell two along, A ---
+tap Right
+tap Right
+wait 24
+shot r-silt-02-vowel
+tap A
+wait 110
+
+# --- 3. L2 held and a chord ---
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 70
+shot r-silt-03-playing
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 40
+
+# --- 4. R2, scan (green) up a little, the chord again ---
+tap R2
+wait 6
+stick L 0 1
+wait 5
+stick L 0 0
+wait 12
+shot r-silt-04-scan
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 150
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 40
+
+# --- 5. GRAINS (R1 twice), row 2, interval (blue) two pushes: +12 ---
+tap R1
+tap R1
+tap R2
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 8
+stick L 1 0
+wait 3
+stick L 0 0
+wait 12
+shot r-silt-05-octave
+down L2
+wait 4
+down Down
+down Up
+down B
+wait 70
+up Down
+up Up
+up B
+wait 4
+up L2
+wait 40
+
+# --- 6. PATCH: the filter silt, glass shoal ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+wait 6
+tap Right
+wait 6
+tap Down
+tap Down
+wait 6
+tap A
+wait 12
+shot r-silt-06-glass-shoal
+wait 30

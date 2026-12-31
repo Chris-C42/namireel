@@ -397,7 +397,7 @@ void AppCore::finishSample() {
             if (job->assignTrack >= 0 && job->assignTrack < kTracks) {
                 Sound snd = doc_.project().sounds[(size_t)job->assignTrack];
                 ModuleState& ms = snd.instrument;
-                if (kitui::isDrift(ms)) {
+                if (kitui::isSampler(ms)) {
                     kitui::pinDrift(ms, at);
                     doc_.setSound(job->assignTrack, snd, "recording");
                 } else if (kitui::isKit(ms)) {
@@ -689,7 +689,7 @@ bool AppCore::auditionSample(int index, bool asSound) {
     a->index = index;
     a->track = s.focus();
     const ModuleState& inst = doc_.project().sounds[(size_t)a->track].instrument;
-    a->plain = !asSound || !(kitui::isDrift(inst) || kitui::isKit(inst));
+    a->plain = !asSound || !(kitui::isSampler(inst) || kitui::isKit(inst));
     if (a->plain) {
         plainPlayer(registry_, inst.id, sample, a->player, a->data, a->note, a->stopNote, a->noteOff);
         a->seconds = sample->seconds();
@@ -697,7 +697,7 @@ bool AppCore::auditionSample(int index, bool asSound) {
         // The track's own sampler, as it would be with this sample chosen.
         a->player = inst;
         a->velocity = kAsSoundVelocity;
-        if (kitui::isDrift(inst)) {
+        if (kitui::isSampler(inst)) {
             kitui::pinDrift(a->player, index);
             a->note = 60;
             a->noteOff = true;

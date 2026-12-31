@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The guide's recipe "mic-sample": Drift on track 1, its sample cell past the last sample to the
-# record row, a take from the microphone, kept under the name offered, and played on the keys.
+# The guide's recipe "mic-sample": Drift on track 1, its sample list and Y for the record
+# panel, a take from the microphone, kept under the name offered, and played on the keys.
 # A scripted run's microphone hears a soft hum (src/platform/capture_device.h).
 # Every shot is a picture in the guide; every step here is what the guide tells the reader to
 # press. Change one, change the other.
@@ -17,18 +17,13 @@ up Select
 wait 12
 shot r-mic-sample-01-drift
 
-# --- 2. The sample cell (blue, the last touched on a new page), ten a press: the record row ---
-tap Up
-tap Up
-tap Up
-tap Up
-tap Up
-tap Up
+# --- 2. The sample cell (blue, the last touched on a new page): a nudge brings up the list ---
+tap Right
 wait 10
-shot r-mic-sample-02-record
+shot r-mic-sample-02-list
 
-# --- 3. A: the record panel, listening ---
-tap A
+# --- 3. Y, a tap while the list is up: the record panel, listening ---
+tap Y
 wait 40
 shot r-mic-sample-03-panel
 

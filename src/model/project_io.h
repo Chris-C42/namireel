@@ -24,7 +24,11 @@ namespace nr {
 //      notes' chance and ratchet but play them as an ordinary clip's: chance diced afresh for
 //      each note and each time round a tape loop, a ratchet spread over the note's length
 //      rather than its step. The tape would not sound as it does here, so they refuse it.
-constexpr int kProjectFormat = 3;
+//   4  a move (wave 11, model/automation.h) that an older build would not play as it does here: of a
+//      modulation source or a selector, on a pattern, or asleep because its module is not in the
+//      slot. A move of a dial of the instrument or an effect, on an ordinary clip, needs no more
+//      than 1: every build since wave 1 plays it.
+constexpr int kProjectFormat = 4;
 int projectFormatFor(const Project& project);
 constexpr const char* kProjectFileName = "project.json";
 

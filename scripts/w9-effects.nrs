@@ -16,9 +16,8 @@ tap Up
 tap Up
 tap Up
 
-# --- FX 1: Select + D-pad up from empty, to the end of the list. (From an empty slot the first
-# press goes two places, to Grotto: the page list changes under the held key. Four more reach
-# Breaker, after Sluice, Swell, and Barnacle.) ---
+# --- FX 1: Select + D-pad up from Cove, which a new tape has there: five places on is Breaker,
+# after Grotto, Sluice, Swell, and Barnacle. ---
 tap R1
 wait 4
 down Select

@@ -1,0 +1,18 @@
+{
+ "format": 1,
+ "name": "sand clock",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.silt",
+  "params": {"sample": 0.1935, "position": 0.03, "size": 0.5207, "density": 0.6, "tune": 0.5, "scan": 0.5, "scatter": 0.4475, "spread": 0.8, "attack": 0.0814, "decay": 0.8477, "sustain": 0.5, "release": 0.6242, "mode": 0.0, "glide": 0, "velocity": 0.5, "volume": 0.9444, "waver": 0.01, "reverse": 0, "shape": 0.95, "tone": 0.7703, "interval": 1.0, "share": 0.4, "timing": 0.0, "clock": 0.625},
+  "samples": {"sample": "07-stab"}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.68, "feedback": 0.45, "age": 0.35, "mix": 0.28, "sync": 0.6667, "spread": 0.5, "lowcut": 0.45, "hold": 0}
+  },
+  {"id": ""}
+ ]
+}

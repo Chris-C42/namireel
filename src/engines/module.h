@@ -90,10 +90,10 @@ inline bool hostCell(const ModuleInfo& info, int index) {
     return index >= 0 && index < kParamsPerModule && (info.hostCells >> index) & 1u;
 }
 
-// State an instrument keeps besides its parameters: the pads of a sample kit, or the sample a
-// sampler is pinned to by name. Built off the audio thread from the sound (audio/module_data.h)
+// State an instrument or a modulation source keeps besides its parameters: the pads of a sample
+// kit, the sample a sampler is pinned to by name, or a recorded stick gesture (nami.tiller). Built off the audio thread from the sound (audio/module_data.h)
 // and never changed afterwards; the snapshot owns it. `module` says which module it is for, so
-// an instrument never takes another's data for its own.
+// a module never takes another's data for its own.
 struct ModuleData {
     explicit ModuleData(const char* moduleId) : module(moduleId) {}
     virtual ~ModuleData() {}
@@ -222,6 +222,9 @@ public:
     virtual void prepare(double sampleRate) = 0;
     virtual void reset() = 0;
     virtual void setParam(int index, float value) = 0;
+    // The source's own state from the sound, as Instrument::setData(): on the audio thread between
+    // blocks whenever a new snapshot arrives, valid until the next call.
+    virtual void setData(const ModuleData* data) {}
 
     // True when tick() reads ModInput::levelPre or levelPost; the host measures them only then.
     virtual bool wantsLevel() const { return false; }

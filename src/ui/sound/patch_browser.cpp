@@ -357,7 +357,9 @@ std::string PatchBrowser::filterLabel(const Studio& s, int filter) const {
 
 // ---- drawing ----
 
-void PatchBrowser::draw(Canvas& c, const Studio& s) const {
+Rect PatchBrowser::infoArea() { return {kInfoX, layout::kScene.y + kListTop, kInfoW, kRowH * kVisible}; }
+
+void PatchBrowser::draw(Canvas& c, const Studio& s, bool details) const {
     const Theme& t = theme();
     const Rect a = layout::kScene;
     const Color blue = hueColor(0), green = hueColor(1);   // blue moves the highlight, green the filter
@@ -441,7 +443,7 @@ void PatchBrowser::draw(Canvas& c, const Studio& s) const {
 
     // The highlighted patch, in full.
     const PatchEntry* e = highlighted();
-    if (!e) return;
+    if (!e || !details) return;
     const float px = kInfoX, py = y0, ph = kRowH * kVisible;
     c.fillRoundedRect(px, py, kInfoW, ph, 14.f, t.panel);
     c.strokeRoundedRect(px + 0.75f, py + 0.75f, kInfoW - 1.5f, ph - 1.5f, 14.f, holding ? t.neutral : t.body,
@@ -513,12 +515,12 @@ void PatchBrowser::hints(const Studio& s, std::vector<kit::Hint>& out) const {
     out.push_back(capHint("A", "load"));
     out.push_back(capHint("X", "save"));
     if (mine) out.push_back(holdHint("B", "", "delete"));
-    out.push_back(dpadHint(kArmUp | kArmDown, "patch"));
-    out.push_back(dpadHint(kArmLeft | kArmRight, "filter"));
+    out.push_back(dpadHint(kArmUp | kArmDown | kArmLeft | kArmRight, "patch, filter"));
     // On the player's own patch (a sound already heard) "try" makes way for the delete hint,
     // so the bar keeps room for F2's undo, which matters more after a load. L1 / R1 turn pages
     // here as everywhere, and give their hint up for the same reason.
     if (!mine) out.push_back(capHint("L2", "try"));
+    out.push_back(capHint("SELECT", "slots"));   // held: the track's quick slots
 }
 
 }  // namespace nr

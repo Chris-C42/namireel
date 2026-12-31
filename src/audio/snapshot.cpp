@@ -6,6 +6,8 @@
 #include <algorithm>
 
 #include "audio/module_data.h"
+#include "core/slots.h"
+#include "model/automation.h"
 #include "model/pattern.h"
 
 namespace nr {
@@ -44,7 +46,7 @@ bool sameAudioContinues(const RegionPlay& a, const RegionPlay& b) {
                              : a.region.offset + a.region.length == b.region.offset;
 }
 
-void fillClips(TrackSnap& ts) {
+void fillClips(TrackSnap& ts, const Sound& sound) {
     ts.clips.reserve(ts.lane->clips.size());
     for (const std::shared_ptr<const Clip>& cp : ts.lane->clips) {
         const Clip& c = *cp;
@@ -67,7 +69,14 @@ void fillClips(TrackSnap& ts) {
         // 121: swing never moves a note later than 120 ticks, plus one tick for rounding.
         aux.before = (int32_t)std::min<int64_t>(late + 121, 1 << 30);
         aux.after = (int32_t)std::min<int64_t>(early + 1, 1 << 30);
-        ts.clips.push_back(aux);
+        for (const AutoLane& l : c.lanes) aux.moves = aux.moves || (l.curve && !l.points.empty());
+        if (aux.moves) {
+            aux.plays.reserve(c.lanes.size());
+            for (const AutoLane& l : c.lanes)
+                aux.plays.push_back(l.curve && !l.points.empty() && l.slot < kSoundSlots && l.param < kParamsPerModule &&
+                                    curveAwake(l, slotModule(sound, l.slot)));
+        }
+        ts.clips.push_back(std::move(aux));
     }
 }
 
@@ -151,7 +160,7 @@ SnapshotPtr makeSnapshot(const Project& project, const TakeStore& takes) {
     for (int t = 0; t < kTracks; ++t) {
         TrackSnap& ts = s.tracks[(size_t)t];
         ts.lane = usableLane(a.tracks[(size_t)t]);
-        fillClips(ts);
+        fillClips(ts, project.sounds[(size_t)t]);
         fillRegions(ts, takes);
         const Sound& sound = project.sounds[(size_t)t];
         ts.instrument = cleanState(sound.instrument);
@@ -160,6 +169,8 @@ SnapshotPtr makeSnapshot(const Project& project, const TakeStore& takes) {
         ts.fx[1] = cleanState(sound.fx[1]);
         ts.mod = cleanState(sound.mod);
         ts.modB = cleanState(sound.modB);
+        ts.modData = modulatorData(ts.mod);
+        ts.modDataB = modulatorData(ts.modB);
         ts.strip = cleanStrip(project.strips[(size_t)t]);
     }
 

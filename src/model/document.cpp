@@ -173,6 +173,7 @@ bool Document::undo() {
         step.sound->after = live;          // what redo will bring back
         live = step.sound->before;
         revert_[size_t(step.sound->track)] = live;
+        swapped(step.sound->track);
         touchSound();
     } else {
         project_.arrangement = step.before;
@@ -195,6 +196,7 @@ bool Document::redo() {
         step.sound->before = live;         // what undo will bring back
         live = step.sound->after;
         revert_[size_t(step.sound->track)] = live;
+        swapped(step.sound->track);
         touchSound();
     } else {
         project_.arrangement = step.after;
@@ -217,23 +219,41 @@ void Document::clearHistory() {
     cursor_ = 0;
 }
 
-void Document::setSound(int track, const Sound& sound, const char* label) {
+void Document::setSound(int track, const Sound& sound, const char* label) { setSoundInRun(track, sound, label, 0); }
+
+void Document::setSoundInRun(int track, const Sound& sound, const char* label, uint32_t run) {
     if (!validTrack(track)) return;
     Sound& live = project_.sounds[size_t(track)];
     revert_[size_t(track)] = sound;
     if (equal(live, sound)) return;
+    swapped(track);
 
-    Step step;
-    step.label = label ? label : "";
-    step.sound.reset(new SoundChange);
-    step.sound->track = track;
-    step.sound->before = live;
-    step.sound->after = sound;
-    pushStep(std::move(step));
+    Step* last = run != 0 && canUndo() && !canRedo() ? &steps_[cursor_ - 1] : nullptr;
+    if (last && last->sound && last->sound->run == run && last->sound->track == track) {
+        if (equal(last->sound->before, sound)) {
+            // Back where the run began: there is nothing left to undo.
+            steps_.pop_back();
+            cursor_ = steps_.size();
+        } else {
+            last->label = label ? label : "";
+            last->sound->after = sound;
+        }
+    } else {
+        Step step;
+        step.label = label ? label : "";
+        step.sound.reset(new SoundChange);
+        step.sound->track = track;
+        step.sound->before = live;
+        step.sound->after = sound;
+        step.sound->run = run;
+        pushStep(std::move(step));
+    }
 
     live = sound;
     touchSound();
 }
+
+uint32_t Document::soundSwaps(int track) const { return validTrack(track) ? swaps_[size_t(track)] : 0; }
 
 void Document::setMasterModule(int slot, const ModuleState& state, const char* label) {
     if (slot < 0 || slot > 2) return;
@@ -310,6 +330,23 @@ void Document::setSoundPerform(int track, const PerformSettings& perform) {
     const PerformSettings p = sanitized(perform);
     if (samePerform(project_.sounds[size_t(track)].perform, p)) return;
     project_.sounds[size_t(track)].perform = p;
+    touchSound();
+}
+
+void Document::setQuickSlot(int track, int slot, const Sound* sound) {
+    if (!validTrack(track) || slot < 0 || slot >= kQuickSlots) return;
+    SoundPtr& held = project_.quick[size_t(track)][size_t(slot)];
+    if (!sound) {
+        if (!held) return;
+        held.reset();
+        touchSound();
+        return;
+    }
+    auto copy = std::make_shared<Sound>(*sound);
+    copy->surface = PlaySurface::Keys;
+    copy->perform = PerformSettings();
+    if (held && equal(*held, *copy)) return;
+    held = std::move(copy);
     touchSound();
 }
 
@@ -412,7 +449,17 @@ int Document::renameSample(const std::string& from, const std::string& to) {
         renameSampleInSound(step.sound->after, from, to);
     }
     for (Sound& s : revert_) renameSampleInSound(s, from, to);
-    if (changed > 0) touchSound();
+    bool slots = false;
+    for (QuickSlotRow& row : project_.quick) {
+        for (SoundPtr& held : row) {
+            if (!held) continue;
+            Sound s = *held;
+            if (!renameSampleInSound(s, from, to)) continue;
+            held = std::make_shared<const Sound>(std::move(s));
+            slots = true;
+        }
+    }
+    if (changed > 0 || slots) touchSound();
     return changed;
 }
 
@@ -454,6 +501,7 @@ void Document::replaceProject(Project project) {
     project_ = std::move(project);
     clearHistory();
     revert_ = project_.sounds;
+    for (int t = 0; t < kTracks; ++t) swapped(t);
     touchArrangement();
     touchSound();
 }

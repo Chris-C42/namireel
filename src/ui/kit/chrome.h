@@ -64,6 +64,7 @@ struct CellView {
     bool sweepA = false, sweepB = false;
     float aLo = 0.f, aHi = 0.f, bLo = 0.f, bHi = 0.f;
     int sweepFocus = 0;
+    bool recording = false;      // a hand is recording a move of it: a red dot before its name
 };
 // rowMark: 0 when the page has one row; 1 when it has two and the main row is showing; 2 when
 // the second row is showing. With two rows the band wears a pair of numbered marks at its top

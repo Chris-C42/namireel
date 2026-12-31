@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "name": "grey morning",
+ "tags": ["lo-fi"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.6, "cutoff": 0.4, "resonance": 0.12, "sweep": 0.15, "detune": 0.6, "sub": 0.25, "contour": 0.7, "drive": 0.3, "attack": 0.7, "decay": 0.75, "sustain": 0.8, "release": 0.76, "mode": 0.0, "glide": 0.0, "velocity": 0.35, "volume": 0.8445},
+  "depth": {"cutoff": 0.06}
+ },
+ "fx": [
+  {
+   "id": "nami.barnacle",
+   "params": {"rate": 0.78, "bits": 0.8, "wear": 0.4, "mix": 0.7, "kind": 0.5, "jitter": 0.2, "filter": 0.8, "gate": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.8, "decay": 0.66, "tone": 0.35, "mix": 0.34, "kind": 0.6667, "predelay": 0.15, "motion": 0.55, "hold": 0.0}
+  }
+ ],
+ "mod": {
+  "id": "nami.buoy",
+  "params": {"rate": 0.36, "shape": 0.0, "phase": 0.0, "fade": 0.0, "sync": 0.0, "trigger": 0.0, "polarity": 0.0, "smooth": 0.0}
+ }
+}

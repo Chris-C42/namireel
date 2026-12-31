@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "name": "kelp drift",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.silt",
+  "params": {"sample": 0.0, "position": 0.06, "size": 0.7899, "density": 0.917, "tune": 0.5, "scan": 0.52, "scatter": 0.5589, "spread": 0.9, "attack": 0.6878, "decay": 0.8671, "sustain": 0.85, "release": 0.8477, "mode": 0.0, "glide": 0, "velocity": 0.4, "volume": 0.963, "waver": 0.07, "reverse": 0, "shape": 0.5, "tone": 0.7247, "interval": 0.25, "share": 0.3, "timing": 0.5, "clock": 0.0},
+  "samples": {"sample": "01-tine"},
+  "depth": {"position": 0.08, "scatter": 0.2}
+ },
+ "fx": [
+  {
+   "id": "nami.cove",
+   "params": {"time": 0.68, "feedback": 0.45, "age": 0.35, "mix": 0.25, "sync": 0.0, "spread": 0.5, "lowcut": 0.45, "hold": 0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.7, "decay": 0.72, "tone": 0.45, "mix": 0.35, "kind": 0.6667, "predelay": 0.1, "motion": 0.4, "hold": 0}
+  }
+ ],
+ "mod": {
+  "id": "nami.gull",
+  "params": {"rate": 0.3251, "glide": 0.9, "chance": 1.0, "loop": 0.0, "sync": 0.0, "trigger": 0.0, "polarity": 0.0, "seed": 0.2}
+ }
+}

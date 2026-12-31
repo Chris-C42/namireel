@@ -6,6 +6,7 @@
 #include "engines/inst/flotsam.h"
 #include "engines/inst/halyard.h"
 #include "engines/inst/shingle.h"
+#include "engines/inst/silt.h"
 #include "engines/registry.h"
 
 namespace nr {
@@ -20,6 +21,8 @@ void registerMoreInstruments(ModuleRegistry& registry) {
     // follow Drift; the drum list is unchanged.
     registry.addInstrument(&Beacon::moduleInfo(), []() -> Instrument* { return new Beacon(); });
     registry.addInstrument(&Arcade::moduleInfo(), []() -> Instrument* { return new Arcade(); });
+    // Wave 11: grains, last of the synths for the same reason.
+    registry.addInstrument(&Silt::moduleInfo(), []() -> Instrument* { return new Silt(); });
 }
 
 }  // namespace nr

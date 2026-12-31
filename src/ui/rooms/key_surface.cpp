@@ -5,6 +5,7 @@
 #include <cstdio>
 
 #include "model/music.h"
+#include "ui/rooms/moves.h"
 
 namespace nr {
 
@@ -175,10 +176,41 @@ void KeySurface::sticks(Studio& s, float lx, float ly, float rx, float ry) {
 
 void KeySurface::reapplyOffsets(Studio& s) { sendOffsets(s, true); }
 
+// The offset on parameter `i` where a move is being recorded or played. True when it was dealt with
+// here; false leaves it to a plain setParam, as without moves.
+bool KeySurface::holdOffset(Studio& s, int i, float off) {
+    const int t = s.focus();
+    const ModuleInfo* info = moduleIn(s, t, 0);
+    const bool taken = takingMoves(s, t) && movable(info, i);
+    float base = 0.f;
+    const bool played = off != 0.f && movable(info, i) && clipValue(s, t, 0, i, &base);
+    const bool want = off != 0.f && (taken || played);
+    if (holdTrack_[i] >= 0 && (!want || holdTrack_[i] != t || holdTaken_[i] != taken)) {
+        // Centred, or no longer this track's or the recorder's: back to what plays there.
+        if (holdTaken_[i] && s.moves) s.moves->letMove(s, 0, i);
+        else s.engine.letParam(holdTrack_[i], 0, i);
+        holdTrack_[i] = -1;
+    }
+    if (!want) return false;
+    if (!played) base = docParam(s, t, i);
+    if (base < 0.f) return false;
+    const float v = clamp(base + off, 0.f, 1.f);
+    if (holdTrack_[i] < 0 || v != holdSent_[i]) {
+        const ParamInfo* p = paramAt(*info, i);
+        if (taken) s.moves->moveParam(s, 0, i, v, p->curve == ParamCurve::Stepped, true);
+        else s.engine.holdParam(t, 0, i, v);
+        holdSent_[i] = v;
+    }
+    holdTrack_[i] = t;
+    holdTaken_[i] = taken;
+    return true;
+}
+
 void KeySurface::sendOffsets(Studio& s, bool force) {
     const float off[2] = {offX_, offY_};
     float* sent[2] = {&sentX_, &sentY_};
     for (int i = 0; i < 2; ++i) {
+        if (holdOffset(s, i, off[i])) continue;
         if (off[i] == 0.f) {
             if (*sent[i] >= 0.f) {
                 // Centred: the document's own value again.

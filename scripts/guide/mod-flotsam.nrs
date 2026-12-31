@@ -4,8 +4,9 @@
 #   wsl-build.sh guide mod-flotsam
 
 wait 30
-# Select held, Up 6 times: Flotsam in the instrument slot (the list runs upwards from Tide)
+# Select held, Up 7 times: Flotsam in the instrument slot (the list runs upwards from Tide)
 down Select
+tap Up
 tap Up
 tap Up
 tap Up

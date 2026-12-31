@@ -286,7 +286,7 @@ TEST_CASE("edit: insertClip tidies the clip's contents") {
     CHECK(got.notes[4].velocity == 1);
     CHECK(got.loopLength == 0);
     REQUIRE(got.lanes.size() == 1);
-    CHECK(got.lanes[0].slot == 3);
+    CHECK(got.lanes[0].slot == 4);
     CHECK(got.lanes[0].param == kParamsPerModule - 1);
     REQUIRE(got.lanes[0].points.size() == 3);
     CHECK(got.lanes[0].points[0].tick == 100);

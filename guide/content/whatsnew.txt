@@ -4,6 +4,25 @@
 #   - a change, in a sentence ([A] chips, **bold**, and {blue:colour} chips work as in recipes)
 #   > link | where the guide shows it (a page of the site)
 
+== 0.9 | December 2026 | Sounds that move
+- **Moves.** While [F1] records, whatever the sticks do to the sound is kept in the clip and comes back on every pass: a filter sweep, an echo that opens up, a longer release. Instrument, both effects, and both modulators can all move.
+> recipes/make-move.html | Make a sound move
+- In NOTES, tap [R3] to see a clip's move as a curve: place points, bend them, draw with a stick, copy and paste.
+> maps/notes.html#notes-moves | NOTES: the moves
+- **Silt**, a new instrument: any sample stirred into a cloud of grains. Freeze one moment of it, crawl through it at any pitch, or scatter it wide. Nine patches to start from.
+> recipes/silt.html | A tour of Silt
+- **Tiller**, a new modulator: tap [L3] on its page, move the left stick for a loop, and the sound follows your hand round and round in time with the tape.
+> recipes/motion.html | Make a sound move the way your hand does
+- **Eight quick slots a track.** With the slider at PLAY, hold [Select] and press one of the eight buttons: a filled slot is on the track at once, an empty one keeps the sound you have. They are saved with the tape.
+> recipes/slots.html | Eight sounds under your thumbs
+- **A roll of the dice.** On any page of SOUND, [Select] + [R1] gives the page new values and [Select] + [L1] goes back, roll by roll. Volume, tuning, and the sample never move.
+> recipes/slots.html | Eight sounds under your thumbs
+- Forty new patches, twelve long textures for Drift, and three drum kits: **signal box**, **tar barrel**, and **wreck bell**.
+> sounds/index.html | Sounds
+- Switching instrument while a note sounds no longer clicks. A tap of [Y] in a sample list opens the record panel. The system sheet stays open when an export starts.
+- A tape that uses a move on a pattern, on a modulator, or on a selector cannot be opened by an older NamiReel; update the other Brick first.
+> updates.html | Updates
+
 == 0.8.3 | December 2026 | Bluetooth headphones
 - NamiReel plays through Bluetooth headphones: connect them in the Brick's own settings, then start NamiReel. The strip at the bottom says when the sound goes to them.
 - Bluetooth is late by its nature, so what you press is heard a moment after. It is fine for listening, arranging, and mixing; for playing in time, plug in wired headphones or use the speaker.

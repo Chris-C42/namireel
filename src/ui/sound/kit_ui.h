@@ -18,7 +18,9 @@ namespace nr {
 namespace kitui {
 
 bool isKit(const ModuleState& ms);
-bool isDrift(const ModuleState& ms);
+// An instrument that plays one sample across the keys, by name and slot: Drift, or Silt. (What
+// follows says Drift; Silt keeps its sample exactly as Drift does.)
+bool isSampler(const ModuleState& ms);
 
 // The kit's pad cell (a Flotsam parameter index) that shows a kit value (KitValue), and back
 // (-1 when the cell shows none).

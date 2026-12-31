@@ -390,7 +390,15 @@ void PolySynth::render(float* left, float* right, int frames, const HostClock& c
             s.amp = amp;
             s.gain = gain;
             if (shapesEnvelope_ && live > 0) shapeEnvelope(v, env, live);
-            if (live > 0) {
+            if (live > 0 && stereoVoices_) {
+                float rawR[kControlPeriod];
+                voiceRenderStereo(v, raw, rawR, live);
+                const float panL = s.panL, panR = s.panR;
+                for (int i = 0; i < live; ++i) {
+                    mixL[i] += raw[i] * env[i] * panL;
+                    mixR[i] += rawR[i] * env[i] * panR;
+                }
+            } else if (live > 0) {
                 voiceRender(v, raw, live);
                 const float panL = s.panL, panR = s.panR;
                 for (int i = 0; i < live; ++i) {
@@ -401,6 +409,7 @@ void PolySynth::render(float* left, float* right, int frames, const HostClock& c
             }
             if (live < n) s.active = s.gate = false;
         }
+        if (stereoVoices_) finishMix(mixL, mixR, n);
 
         for (int i = 0; i < n; ++i) {
             const float g = volume_.next();
