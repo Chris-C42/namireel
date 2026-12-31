@@ -128,10 +128,56 @@ int buildChord(const Chord& chord, int root, int scale, int* notesOut, int maxNo
 // Sorts notes ascending and removes repeats, in place. Returns the new count.
 int sortedUniqueNotes(int* notes, int count);
 
-// The chord's root as a pitch class, before voicing and nudges.
+// The chord's root as a pitch class, before voicing and nudges (chordShape().root is after them).
 int chordRootPitchClass(const Chord& chord, int root, int scale);
 
-// "Am7", "Cmaj9", "G7sus4", "Bdim". Voicing, octave, and nudges do not change the name.
+// What a note is in its chord.
+enum class ChordRole : uint8_t {
+    Root = 0,
+    Third,     // a suspended second or fourth too
+    Fifth,
+    Sixth,
+    Seventh,   // the diminished seventh of a dim7 too
+    Ninth,
+    Other      // a note only a nudge makes: a flat ninth, an eleventh, ...
+};
+
+constexpr int kChordHands = 4;   // the voices Chord::nudge moves, lowest first: the clock face's hands
+
+// The chord's notes as buildChord() makes them (nudged, in voice order, before the fold into
+// 0..127), each with what it was in the chord before its nudge. `out` holds kMaxChordNotes.
+struct ChordVoice {
+    int note = 0;
+    ChordRole role = ChordRole::Root;
+};
+int chordVoices(const Chord& chord, int root, int scale, ChordVoice* out);
+
+// True when a nudge moves a voice the chord has.
+bool chordNudged(const Chord& chord, int root, int scale);
+
+// A chord as its root and the intervals above it. A chord nobody has nudged is what it was stored
+// as. A nudged one is read from the notes that sound, so its name and what follows it (model/
+// chord_follow.h) are those of the chord that is heard: C E G with the G nudged to A is Am.
+struct ChordTone {
+    int8_t interval = 0;   // 0..11
+    ChordRole role = ChordRole::Root;
+};
+struct ChordShape {
+    int root = 0;            // pitch class
+    int third = 0;           // 4, 3, 5 (sus4), 2 (sus2), or 0 for none
+    int fifth = 7;           // 7, 6, 8, or -1 for none (a nudged chord only)
+    uint8_t extensions = 0;  // ChordExtension bits
+    uint16_t extra = 0;      // a bit for each interval nothing above covers
+    int count = 0;           // tones, each interval once, the root first
+    ChordTone tone[kMaxChordNotes];
+};
+ChordShape chordShape(const Chord& chord, int root, int scale);
+
+// The chord on another step of the voicing ladder, each nudge staying with the note it moves.
+Chord withVoicing(const Chord& chord, int root, int scale, int voicing);
+
+// "Am7", "Cmaj9", "G7sus4", "Bdim". Voicing and octave do not change the name. Nudges do when they
+// change what sounds: see chordShape().
 std::string chordName(const Chord& chord, int root, int scale);
 
 // The Chord::voicing value (within -range..range) whose notes lie closest to the notes that

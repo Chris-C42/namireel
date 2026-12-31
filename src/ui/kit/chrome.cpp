@@ -334,7 +334,9 @@ void diamond(Canvas& c, float cx, float cy, const PlayKeys& k, int first, bool f
         const int key = first + i;
         const float x = cx + ox[i] - w * 0.5f, y = cy + oy[i] - h * 0.5f;
         const bool lit = k.held[key];
+        if (!lit && k.mark[key]) c.fillRoundedRect(x, y, w, h, face ? h * 0.5f : 5.f, mix(t.body, t.neutral, 0.25f));
         if (lit) c.fillRoundedRect(x, y, w, h, face ? h * 0.5f : 5.f, t.neutral);
+        else if (k.mark[key] == 2) c.strokeRoundedRect(x + 1.f, y + 1.f, w - 2.f, h - 2.f, face ? h * 0.5f - 1.f : 5.f, t.neutral, 2.f);
         else c.strokeRoundedRect(x + 0.75f, y + 0.75f, w - 1.5f, h - 1.5f, face ? h * 0.5f - 0.75f : 5.f, dim(),
                                  stroke::kHair);
         // A long name (a chord's, "Bm7b5") is set smaller rather than spilling out of its cap.

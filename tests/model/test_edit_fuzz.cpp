@@ -140,7 +140,7 @@ struct Wild {
         c.length = length(4000);
         c.loopLength = rng.chance(25) ? int32_t(rng.range(-10, 2000)) : 0;
         c.drum = rng.chance(20);
-        c.followChords = rng.chance(20);
+        if (rng.chance(20)) c.follow = FollowMode::Root;
         const int count = int(rng.range(0, 12));
         for (int i = 0; i < count; ++i) c.notes.push_back(note(c.length));
         if (rng.chance(30)) {

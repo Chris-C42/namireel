@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "slack water",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.tide",
+  "params": {"shape": 0.38, "cutoff": 0.42, "resonance": 0.2, "sweep": 0.12, "detune": 0.55, "sub": 0.15, "contour": 0.85, "drive": 0.15, "attack": 0.7, "decay": 0.85, "sustain": 0.8, "release": 0.8, "mode": 0.0, "glide": 0.0, "velocity": 0.3, "volume": 0.889}
+ },
+ "fx": [
+  {
+   "id": "nami.eddy",
+   "params": {"time": 0.8, "feedback": 0.72, "size": 0.95, "mix": 0.5, "sync": 0.0, "tone": 0.62, "density": 0.85, "freeze": 0.0, "interval": 0.8571, "share": 0.35, "reverse": 0.3, "spread": 0.9, "clock": 0.0, "scatter": 0.7, "shape": 1.0, "gaps": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.9, "decay": 0.75, "tone": 0.45, "mix": 0.3, "kind": 0.6667, "predelay": 0.05, "motion": 0.4, "hold": 0.0}
+  }
+ ]
+}

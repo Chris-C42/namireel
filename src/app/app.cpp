@@ -10,6 +10,7 @@
 #include "app/app_debug.h"
 #include "app/bench.h"
 #include "app/update_tool.h"
+#include "model/edit.h"
 
 namespace nr {
 
@@ -64,5 +65,19 @@ bool App::selectSheetRow(const std::string& label) {
     return impl_->desk().sheet().selectRow(impl_->studio(), label);
 }
 void App::showWelcome(const std::string& text) { impl_->showWelcome(parseWelcome(text)); }
+
+void App::putChords(const std::vector<int>& degrees) {
+    Document& doc = impl_->doc();
+    ArrangementPtr a = doc.project().arrangement;
+    const int64_t bar = int64_t(kPPQ) * 4 * a->sigNum / (a->sigDen > 0 ? a->sigDen : 4);
+    for (size_t i = 0; i < degrees.size(); ++i) {
+        ChordEvent e;
+        e.start = int64_t(i) * bar;
+        e.length = bar;
+        e.chord.degree = int8_t(degrees[i] - 1);
+        a = insertChordEvent(*a, e);
+    }
+    doc.commit("chords", a);
+}
 
 }  // namespace nr

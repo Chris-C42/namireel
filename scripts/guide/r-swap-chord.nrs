@@ -1,0 +1,123 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "swap-chord": first the tape "one-riff" leaves, then one of its chords changed.
+
+wait 30
+down Menu
+tap Left
+up Menu
+wait 8
+down Select
+tap A
+up Select
+wait 8
+slider play
+wait 6
+tap Down 8                      # C
+tap Up 8                        # E
+tap B 8                         # G
+tap Up 8                        # E
+tap A 8                         # C, the octave
+tap B 8                         # G
+tap Right 8                     # F
+tap Up 8                        # E
+wait 6
+slider edit
+wait 6
+down R2
+stick R 0 1
+wait 2
+stick R 0 0
+wait 8
+stick R 0 1
+wait 2
+stick R 0 0
+wait 8
+stick R 0 1
+wait 2
+stick R 0 0
+wait 8
+up R2
+wait 6
+down Menu
+tap Right
+up Menu
+wait 8
+tap L3
+wait 4
+tap Up
+wait 8
+tap A                           # C
+wait 20
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+tap A                           # F
+wait 20
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+tap A                           # G
+wait 20
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+tap A                           # Am
+wait 20
+tap Down
+wait 4
+tap L3
+wait 4
+down Select
+down R2
+wait 6
+stick L 1 0
+wait 2
+stick L 0 0
+wait 8
+stick L 1 0
+wait 2
+stick L 0 0
+wait 8
+up R2
+up Select
+wait 60
+# --- the recipe ---
+tap L3
+wait 4
+tap Up
+wait 4
+tap Right
+wait 60
+shot r-swap-chord-01-on-it
+stick L 0 -1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 -1
+wait 2
+stick L 0 0
+wait 8
+wait 10
+shot r-swap-chord-02-dm
+stick R 1 0
+wait 2
+stick R 0 0
+wait 8
+wait 10
+shot r-swap-chord-03-longer
+tap L3
+tap Start
+wait 600
+tap Start
+wait 10

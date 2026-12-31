@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "name": "round the rocks",
+ "tags": ["ambient"],
+ "octave": 0,
+ "instrument": {
+  "id": "nami.drift",
+  "params": {"sample": 0.0645, "start": 0.25, "length": 0.5, "tone": 0.85, "tune": 0.5, "loop": 1.0, "reverse": 0.0, "fade": 0.5, "attack": 0.45, "decay": 0.8, "sustain": 0.8, "release": 0.75, "mode": 0.0, "glide": 0.0, "velocity": 0.4, "volume": 0.795, "loopfrom": 0.0, "letgo": 0.0, "rate": 0.0, "bits": 0.0},
+  "samples": {"sample": "03-vowel"}
+ },
+ "fx": [
+  {
+   "id": "nami.eddy",
+   "params": {"time": 0.72, "feedback": 0.6, "size": 0.8, "mix": 0.5, "sync": 0.0, "tone": 0.6, "density": 0.8, "freeze": 0.0, "interval": 1.0, "share": 0.5, "reverse": 0.4, "spread": 1.0, "clock": 0.0, "scatter": 0.6, "shape": 1.0, "gaps": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.85, "decay": 0.7, "tone": 0.45, "mix": 0.28, "kind": 0.6667, "predelay": 0.05, "motion": 0.4, "hold": 0.0}
+  }
+ ]
+}

@@ -19,6 +19,7 @@ void drawSwellScene(Canvas& canvas, const SceneInput& in);
 void drawBarnacleScene(Canvas& canvas, const SceneInput& in);
 void drawBreakerScene(Canvas& canvas, const SceneInput& in);
 void drawSpindriftScene(Canvas& canvas, const SceneInput& in);
+void drawEddyScene(Canvas& canvas, const SceneInput& in);
 void drawBuoyScene(Canvas& canvas, const SceneInput& in);
 void drawGullScene(Canvas& canvas, const SceneInput& in);
 void drawWakeScene(Canvas& canvas, const SceneInput& in);
@@ -56,6 +57,7 @@ void registerBuiltinScenes() {
     registerScene("nami.barnacle", drawBarnacleScene);
     registerScene("nami.breaker", drawBreakerScene);       // wave 9: the sea wall
     registerScene("nami.spindrift", drawSpindriftScene);   // the kite over the spray
+    registerScene("nami.eddy", drawEddyScene);             // wave 12: ECHO and GRAINS, the eddy behind the rock
     // Modulation sources: drawn beside their list on the MOD pages (ui/sound/mod_view.h).
     registerScene("nami.buoy", drawBuoyScene);
     registerScene("nami.gull", drawGullScene);

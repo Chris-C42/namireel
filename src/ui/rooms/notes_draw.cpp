@@ -19,6 +19,9 @@
 #include <cstring>
 #include <string>
 
+#include "audio/toy_play.h"
+#include "model/chord_follow.h"
+#include "model/chord_play.h"
 #include "model/music.h"
 #include "model/pattern.h"
 #include "ui/kit/draw.h"
@@ -26,6 +29,8 @@
 #include "ui/rooms/edits.h"
 #include "ui/rooms/key_surface.h"
 #include "ui/rooms/notes_room.h"
+#include "ui/rooms/toy_tape.h"
+#include "ui/rooms/toy_view.h"
 
 namespace nr {
 
@@ -39,6 +44,7 @@ constexpr float kTopGap = 62.f;        // caption and ruler above the grid
 constexpr float kBottomGap = 10.f;
 constexpr float kLockStrip = 96.f;     // a pattern's locks, under its steps
 constexpr float kCurveStrip = 190.f;   // the moves, under the notes
+constexpr float kChordStrip = 22.f;    // the lane's chords, over the ruler of a tape that has some
 
 // Kinds of note bar, each drawn as one stroke. kChancy: a pattern step's notes that play by chance.
 enum BarKind : uint8_t { kSoft = 0, kMedium, kLoud, kBetween, kChancy, kChosen, kBarKinds };
@@ -68,6 +74,10 @@ void capsAt(Canvas& c, float x, float y, const char* text, Color col, int align 
 }  // namespace
 
 void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
+    if (toyShows(s)) {
+        drawToyRoom(c, s, touched);
+        return;
+    }
     const Theme& t = theme();
     const Rect sc = layout::kScene;
     const Arrangement& a = s.arr();
@@ -81,7 +91,8 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     const bool curves = curveMode();
     const bool onNotes = !lockMode() && !curves;   // the sticks are the note cursor's
     const float x0 = pads ? kLeftNamed : (pat || curves ? kLeftLocks : kLeft), x1 = kRight;
-    const float y0 = sc.y + kTopGap, y1 = sc.bottom() - kBottomGap - (curves ? kCurveStrip : (pat ? kLockStrip : 0.f));
+    const bool chordStrip = !pads && !a.chords.empty();
+    const float y0 = sc.y + kTopGap + (chordStrip ? kChordStrip : 0.f), y1 = sc.bottom() - kBottomGap - (curves ? kCurveStrip : (pat ? kLockStrip : 0.f));
     const int shown = rowsShown(s);
     const float rowH = (y1 - y0) / float(shown);
     const int64_t barTicks = bar(s);
@@ -94,6 +105,14 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     // The middle of a row position counted in half rows (RowMap::half).
     auto midY = [&](int half) { return y1 - (float(half) * 0.5f - float(rowLow_) + 0.5f) * rowH; };
     const float stepW = float(double(g) * pxPerTick);
+
+    // The pass of a pattern that is playing: what its notes sound is that pass's.
+    int64_t passShift = 0;
+    if (pat && !stopped(s)) {
+        const int64_t in = s.playheadTick() - pat.clip->start;
+        if (in >= 0 && in < pat.clip->length) passShift = in - in % pat.clip->loopLength;
+    }
+    if (chordStrip) drawChordStrip(c, s, x0, x1, y0 - 44.f, kChordStrip - 4.f, view0, view1, passShift, pxPerTick);
 
     // ---- rows ----
     c.fillRect(x0, y0, x1 - x0, y1 - y0, t.panel);
@@ -274,16 +293,27 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     const NoteHit hit = curves ? NoteHit() : under(s);
     const int64_t hitTick = hit ? hit.tick() : -1;
     bars_.clear();
+    sounding2_.clear();
     for (const std::shared_ptr<const Clip>& cp : lane.clips) {
-        const Clip& clip = *cp;
+        const ToyPlayPtr toyNow = toyPlay(cp, a, toyPads(s, track));   // a toy: the notes it plays, to look at
+        const Clip& clip = toyNow ? toyNow->clip : *cp;
         if (clip.start >= view1) break;
         if (clip.start + clip.length <= view0) continue;
         const int32_t pstep = isPattern(clip) ? patternStep(clip) : 0;
+        ClipFollower follow(a, clip, pads);
         for (const Note& n : clip.notes) {
             const int64_t from = clip.start + n.start;
             if (from >= view1) break;
             const int64_t to = from + n.length;
             if (to <= view0 || !map.shows(n.pitch)) continue;
+            const int sounds = follow.pitch(n, from + (pat && clip.id == pat.clip->id ? passShift : 0));
+            if (sounds != n.pitch && map.shows(sounds)) {
+                NoteBar b;
+                b.y = midY(map.half(sounds));
+                b.x0 = std::max(X(from), x0) + 0.75f;
+                b.x1 = std::max(std::min(X(to), x1) - 1.5f, b.x0 + 3.f);
+                if (b.y >= y0 && b.y <= y1) sounding2_.push_back(b);
+            }
             const int half = map.half(n.pitch);
             const float y = midY(half);
             if (y < y0 || y > y1) continue;
@@ -323,6 +353,16 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
         }
         // A note between two rows is drawn thinner, astride the line between them.
         if (any) c.stroke(tones[kind], kind == kBetween ? thick * 0.55f : thick, Cap::Butt);
+    }
+
+    // Where the notes that the chords move sound: a thin bright line on the row each one plays.
+    if (!sounding2_.empty()) {
+        c.beginPath();
+        for (const NoteBar& b : sounding2_) {
+            c.moveTo(b.x0, b.y);
+            c.lineTo(b.x1, b.y);
+        }
+        c.stroke(t.neutral, 4.f, Cap::Butt);
     }
 
     // What is being played and has not reached a clip yet.
@@ -434,7 +474,8 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     char title[16], info[112];
     std::snprintf(title, sizeof title, "t%d", (track & 7) + 1);
     const ClipHit clip = clipAt(a, track, tick_);
-    const int count = clip ? int(clip.clip->notes.size()) : 0;
+    const ToyPlayPtr toyHere = toyPlay(clip.clip, a, toyPads(s, track));
+    const int count = toyHere ? int(toyHere->clip.notes.size()) : (clip ? int(clip.clip->notes.size()) : 0);
     const char* things = pads ? (count == 1 ? "hit" : "hits") : (count == 1 ? "note" : "notes");
     if (pat) {
         const Clip& pc = *pat.clip;
@@ -454,6 +495,14 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
     if (const int moves = clip ? curveCount(*clip.clip) : 0) {
         const size_t n = std::strlen(info);
         std::snprintf(info + n, sizeof info - n, "  %d %s", moves, moves == 1 ? "move" : "moves");
+    }
+    // A clip that follows the chords says how, and what it was written on.
+    if (clip && !pads && clip.clip->follow != FollowMode::Off) {
+        const size_t n = std::strlen(info);
+        const ChordRef& ref = clip.clip->written;
+        char name[24];
+        capChordName(ref.chord, ref.root, ref.scale, name, int(sizeof name));
+        std::snprintf(info + n, sizeof info - n, "  follows %s from %s", clip.clip->follow == FollowMode::Root ? "the root" : "close", name);
     }
     // Laid out as drawRoomCaption lays it out: the room, the track, what is here.
     {
@@ -525,13 +574,47 @@ void NotesRoom::draw(Canvas& c, Studio& s, int touched) {
         // In the upper part of the grid, clear of the cursor's row in the middle.
         const float cx = (x0 + x1) * 0.5f, cy = y0 + (y1 - y0) * 0.22f;
         kit::caps(c, cx, cy, "nothing on this track yet", 16.f, kit::dim(), AlignCenter | AlignBaseline);
-        kit::caps(c, cx, cy + 24.f, pads ? "a puts a hit here; select + a makes a pattern" : "a places a note here; select + a makes a pattern",
+        kit::caps(c, cx, cy + 24.f, pads ? "a puts a hit here; select + a makes a pattern, select + x a toy"
+                                              : "a places a note here; select + a makes a pattern, select + x a toy",
                   12.f, kit::dim(), AlignCenter | AlignBaseline);
     }
+    if (toyShelf_ >= 0) drawToyShelf(c, toyShelf_);
+}
+
+// The lane's chords over the notes, each over its stretch with its name.
+void NotesRoom::drawChordStrip(Canvas& c, const Studio& s, float x0, float x1, float top, float h, int64_t view0,
+                               int64_t view1, int64_t shift, double pxPerTick) const {
+    const Theme& t = theme();
+    const Arrangement& a = s.arr();
+    const int64_t now = s.playheadTick();
+    char name[32];
+    for (const ChordEvent& e : a.chords) {
+        const int64_t from = std::max(e.start - shift, view0), to = std::min(e.start + e.length - shift, view1);
+        if (to <= from) continue;
+        const float a0 = float(double(x0) + double(from - view0) * pxPerTick), a1 = float(double(x0) + double(to - view0) * pxPerTick);
+        const bool on = now >= e.start && now < e.start + e.length;
+        c.fillRoundedRect(a0 + 0.75f, top, std::max(a1 - a0 - 1.5f, 1.f), h, 4.f, mix(t.body, t.neutral, on ? 0.35f : 0.08f));
+        const float room = a1 - a0 - 10.f;
+        fullChordName(e.chord, a.root, a.scale, name, int(sizeof name));
+        if (c.textWidth(name, Font::Medium, 13.f) > room) capChordName(e.chord, a.root, a.scale, name, int(sizeof name));
+        if (c.textWidth(name, Font::Medium, 13.f) > room) continue;
+        c.text(a0 + 6.f, top + h * 0.5f + 1.f, name, Font::Medium, 13.f, t.neutral, AlignLeft | AlignMiddle);
+    }
+    (void)x1;
 }
 
 void NotesRoom::hints(const Studio& s, std::vector<kit::Hint>& out) const {
     using namespace kit;
+    if (toyShelf_ >= 0 || toyShows(s)) {
+        toyHints(s, out);
+        return;
+    }
+    if (clipRowShows(s) && !drumGrid(s)) {
+        out.push_back(stickHint(1.f, 0.f, "follow chords"));
+        out.push_back(stickHint(0.f, 1.f, "written on"));
+        out.push_back(capHint2("SEL", "R2", "the clip here", true));
+        return;
+    }
     const bool drum = drumGrid(s);
     const bool pat = bool(pattern(s));
     const int all = kArmUp | kArmDown | kArmLeft | kArmRight;
@@ -561,7 +644,8 @@ void NotesRoom::hints(const Studio& s, std::vector<kit::Hint>& out) const {
     if (s.isHeld(Btn::Select)) {
         const bool onClip = bool(clipAt(s.arr(), s.focus(), tick_));
         out.push_back(dpadHint(all, "select", true));
-        out.push_back(capHint("X", "all"));
+        if (onClip && !drum) out.push_back(capHint("R2", "follow"));
+        out.push_back(capHint("X", onClip ? "all" : "toys"));
         if (!clipSteps_) out.push_back(capHint("Y", "paste"));
         else if (pat && (!selection_.empty() || selectMoved_)) out.push_back(capHint("Y", "fill steps"));
         else out.push_back(capHint("Y", pat ? "paste steps" : "paste notes"));

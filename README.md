@@ -11,11 +11,13 @@ NamiReel is an original work. It is not affiliated with teenage engineering or T
 ## What is in it
 
 - **Eight instruments,** each a drawn scene that moves with the sound: Tide (virtual analog), Halyard (plucked string), Drift (sample synth), Beacon (FM), Arcade (chip and console voices), Silt (granular), Shingle (drum synth), and Flotsam (a sample kit).
-- **Seven effects:** Swell (chorus, phaser, flanger), Cove (tape echo), Grotto (reverb), Sluice (resonant filter), Barnacle (lo-fi), Breaker (drive), and Spindrift (pitch and shimmer). Four modulation sources, two per track, among them Tiller, which replays a gesture recorded from a stick.
+- **Eight effects:** Swell (chorus, phaser, flanger), Cove (tape echo), Grotto (reverb), Sluice (resonant filter), Barnacle (lo-fi), Breaker (drive), Spindrift (pitch and shimmer), and Eddy (granular delay). Four modulation sources, two per track, among them Tiller, which replays a gesture recorded from a stick.
 - **Moves:** while recording, what the sticks do to a sound is kept in the clip and plays back; curves can be drawn and bent in the piano roll.
-- **Patches:** a starter library of ninety-six, eight quick slots a track to switch between while playing, and a roll of the dice for any page of a sound.
+- **Patches:** a starter library of a hundred and six, eight quick slots a track to switch between while playing, and a roll of the dice for any page of a sound.
 - **Tape:** record notes, a track's sound, or the microphone; replace or overdub; split, copy, lift, drop, join, print, and bounce; seven tape machines with a character amount; WAV export.
-- **Notes:** a piano roll with step entry, a drum grid, and pattern clips with per-step locks, chance, and ratchets. Keys, pads, and a chord surface with strum and arpeggio.
+- **Notes:** a piano roll with step entry, a drum grid, and pattern clips with per-step locks, chance, and ratchets. Keys, pads, and a chord surface with strum, arpeggio, and a phrase looper.
+- **Chords:** a chord lane along the tape, recorded or placed by hand; clips that follow it, so one riff serves a whole song; a clock face for shaping a chord voice by voice; a track that plays the lane as a backing.
+- **Toys:** clips that make their own notes: a Euclidean ring, bell buoys that drift in and out of step, and pebbles in a rock pool. Re-roll them, let every pass differ, or keep what they played as notes.
 - **Mixer:** two sends, a master effect, EQ, and a compressor.
 - **Help in the app:** a controls card for the room you are in, QR codes to the guide, and first-day tips.
 - **Updates over Wi-Fi** on the Brick Pro, with the version before kept to go back to.

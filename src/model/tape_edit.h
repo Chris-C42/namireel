@@ -15,7 +15,8 @@
 //   - two clips that touch become one clip with the left one's id and settings. Loops are
 //     written out as notes, unless the right clip was carrying on the left clip's loop (as the
 //     two halves of a cut looping clip do): then the one clip loops as before. A note that was
-//     shortened by a cut stays short;
+//     shortened by a cut stays short. Clips that follow the chord lane in different ways are first
+//     written out as they sound, and the one clip follows nothing;
 //   - two regions that touch become one only when the right one carries on the left one's
 //     audio: the same take, gain, and direction, with the take frames running on without a
 //     gap. Anything else is two different recordings, which only a bounce can make one.

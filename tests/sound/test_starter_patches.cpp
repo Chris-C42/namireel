@@ -231,10 +231,10 @@ TEST_CASE("starter patches: in four styles, over seven instruments, each effect 
     const char* instruments[kInstruments] = {"nami.tide", "nami.halyard", "nami.drift", "nami.shingle", "nami.beacon",
                                              "nami.arcade", "nami.silt"};
     int perStyle[kPatchStyles] = {0, 0, 0, 0};
-    const int kEffects = 7;
-    int perEffect[kEffects] = {0, 0, 0, 0, 0, 0, 0};
+    const int kEffects = 8;   // wave 12: at least four for Eddy too
+    int perEffect[kEffects] = {0, 0, 0, 0, 0, 0, 0, 0};
     const char* effects[kEffects] = {"nami.cove", "nami.grotto", "nami.sluice", "nami.swell", "nami.barnacle", "nami.breaker",
-                                     "nami.spindrift"};
+                                     "nami.spindrift", "nami.eddy"};
     for (int i = 0; i < lib.count(); ++i) {
         const PatchEntry& e = lib.at(i);
         const Patch& p = e.patch;

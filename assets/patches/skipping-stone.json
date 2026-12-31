@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "name": "skipping stone",
+ "tags": ["synth-pop"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.beacon",
+  "params": {"ratio": 0.6667, "depth": 0.22, "strike": 0.45, "fade": 0.4, "algorithm": 0.1429, "feedback": 0.0, "detune": 0.4, "blend": 0.55, "attack": 0.0, "decay": 0.6, "sustain": 0.0, "release": 0.62, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.947, "touch": 0.55, "taper": 0.65, "swell": 0.0, "fine": 0.5}
+ },
+ "fx": [
+  {
+   "id": "nami.eddy",
+   "params": {"time": 0.62, "feedback": 0.62, "size": 0.4, "mix": 0.42, "sync": 0.375, "tone": 0.8, "density": 0.65, "freeze": 0.0, "interval": 0.5714, "share": 0.45, "reverse": 0.0, "spread": 0.85, "clock": 0.5, "scatter": 0.0, "shape": 0.4, "gaps": 0.0}
+  },
+  {
+   "id": "nami.grotto",
+   "params": {"size": 0.5, "decay": 0.6, "tone": 0.45, "mix": 0.16, "kind": 0.3333, "predelay": 0.05, "motion": 0.4, "hold": 0.0}
+  }
+ ]
+}

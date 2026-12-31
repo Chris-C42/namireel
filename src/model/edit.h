@@ -283,6 +283,10 @@ ArrangementPtr rewriteNotes(const Arrangement& a, int track, const std::vector<N
 //     other clip is shared with the input, untouched. Regions are never touched.
 // With no note to place, the result is identical() to the input.
 //
+// A note that goes into a clip which follows the chord lane (model/chord_follow.h) is written as the
+// note that sounds there as it was played, so the recording plays back what was heard. `drums`: the
+// track plays pads, which never follow.
+//
 // `overdub` adds to what is there instead of cutting it (wave 7):
 //   - A note that starts on a clip (not a pattern, not one of this recording's own) is added
 //     into that clip, as a note placed in the roll is: one of the same pitch at the same place
@@ -296,7 +300,7 @@ ArrangementPtr rewriteNotes(const Arrangement& a, int track, const std::vector<N
 //     it, as without overdub.
 ArrangementPtr recordTake(const Arrangement& a, int track, int64_t rangeStart, int64_t rangeEnd,
                           const std::vector<Note>& notes, std::vector<uint32_t>& takeClips, IdSource& ids,
-                          bool overdub = false);
+                          bool overdub = false, bool drums = false);
 
 // ---- the quantize grid, in tape ticks ----
 //

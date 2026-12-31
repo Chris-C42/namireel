@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "phrase": the phrase looper on track 1 (Tide) of a new tape. At 100 BPM a bar is
+# 144 frames.
+#   wsl-build.sh guide r-phrase
+
+wait 30
+slider play
+wait 10
+# --- 1. Select held, R2 tapped: the second page ---
+down Select
+wait 6
+tap R2
+wait 14
+shot r-phrase-01-page
+# --- 2. blue to record ---
+stick L 1 0
+wait 3
+stick L 0 0
+wait 10
+up Select
+wait 14
+shot r-phrase-02-listening
+# --- 3. play it: C E G E, eighths ---
+tap Down 14
+wait 3
+tap Up 14
+wait 3
+tap B 14
+wait 3
+down Up
+wait 10
+shot r-phrase-03-played
+wait 6
+up Up
+# --- 4. a bar's rest ---
+wait 156
+shot r-phrase-04-kept
+# --- 5. the tape running, one key held: Left (D) ---
+tap Start
+wait 10
+down Left
+wait 170
+shot r-phrase-05-one-key
+up Left
+wait 6
+# --- 6. another over it ---
+down Down
+wait 72
+down B
+wait 90
+shot r-phrase-06-two-keys
+up Down
+up B
+wait 20
+tap Start
+wait 10

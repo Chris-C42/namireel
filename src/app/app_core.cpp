@@ -410,7 +410,17 @@ void AppCore::toggleRecord(bool otherMode) {
     } else if (takeRec_.on()) {
         s.say("laying the take down");   // the last one is a moment from the tape
     } else if (!s.refusedWhileLocked()) {   // a recording would edit the tape under a print
-        if (s.prefs.recordAs == RecordAs::Notes) recorder_.start(s, otherMode);
+        if (s.prefs.recordAs == RecordAs::Notes) {
+            recorder_.start(s, otherMode);
+        } else if (s.prefs.recordAs == RecordAs::Chords) {
+            // The chords of the chord surface, to the lane: another surface has none to give.
+            if (!ChordSurface::on(s)) {
+                s.say("record as chords: select + l1 plays chords", 3.0);
+                return;
+            }
+            recorder_.start(s, otherMode, Recorder::What::Chords);
+            if (recorder_.on()) s.say("recording chords to the lane");
+        }
         else startSoundRecording(s.prefs.recordAs, otherMode);
     }
 }

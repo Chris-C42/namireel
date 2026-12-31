@@ -4,11 +4,13 @@
 // A bounce, like a print, renders on the worker from a copy of the project, with the tape
 // locked until the take is on it. An export writes files and puts nothing on the tape, so it
 // locks nothing and runs on a thread of its own (see app_core.h).
+#include <algorithm>
 #include <cstdio>
 
 #include "app/app_core.h"
 #include "audio/tape_render.h"
 #include "model/fs.h"
+#include "model/lane_part.h"
 
 namespace nr {
 
@@ -122,7 +124,7 @@ void AppCore::exportTape(bool tracksToo) {
         plan.tail = false;
     } else {
         plan.from = 0;
-        plan.to = contentEndFrames(a);
+        plan.to = std::max(contentEndFrames(a), s.frameAtTick(laneEndTicks(doc_.project())));
         plan.tail = true;
     }
     if (plan.to <= plan.from) {

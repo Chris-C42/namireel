@@ -459,11 +459,13 @@ TEST_CASE("edit: splitClip") {
     // Flags travel to both halves.
     Clip flagged = makeClip(9, 0, 100);
     flagged.drum = true;
-    flagged.followChords = true;
+    flagged.follow = FollowMode::Close;
+    flagged.written.chord.degree = 3;
     const ArrangementPtr c = splitClip(*insertClip(*emptyArrangement(), 0, flagged, ids), 9, 50, ids, &right);
     CHECK(clipById(*c, 9).clip->drum);
     CHECK(clipById(*c, right).clip->drum);
-    CHECK(clipById(*c, right).clip->followChords);
+    CHECK(clipById(*c, right).clip->follow == FollowMode::Close);
+    CHECK(clipById(*c, right).clip->written.chord.degree == 3);
 }
 
 TEST_CASE("edit: duplicateClip") {

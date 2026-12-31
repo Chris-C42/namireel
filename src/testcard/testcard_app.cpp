@@ -164,6 +164,7 @@ int App::exitCode() const { return 0; }
 void App::saveNow() {}
 bool App::selectSheetRow(const std::string&) { return false; }   // no system sheet here
 void App::showWelcome(const std::string&) {}                    // no welcome here
+void App::putChords(const std::vector<int>&) {}
 
 // --- status strip: 48 px ---
 

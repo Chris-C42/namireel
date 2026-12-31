@@ -8,8 +8,10 @@
 #include <cmath>
 #include <cstdio>
 
+#include "model/chord_follow.h"
 #include "model/music.h"
 #include "model/pattern.h"
+#include "model/toy_clip.h"
 #include "ui/rooms/desk.h"
 #include "ui/rooms/edits.h"
 #include "ui/rooms/key_surface.h"
@@ -120,7 +122,8 @@ bool NotesRoom::drumGrid(const Studio& s) const { return KeySurface::pads(s); }
 
 bool NotesRoom::stopped(const Studio& s) const { return !s.transport && !s.live.playing && !s.live.counting; }
 
-bool NotesRoom::stepEntry(const Studio& s) const { return s.in.play && s.play && stopped(s); }
+// On a toy the keys only play: it makes its own notes.
+bool NotesRoom::stepEntry(const Studio& s) const { return s.in.play && s.play && stopped(s) && !toy(s); }
 
 int64_t NotesRoom::tapeTicks(const Studio& s) const { return tapeLengthTicks(s.arr()); }
 
@@ -917,7 +920,7 @@ void NotesRoom::deleteClip(Studio& s) {
         s.say("no clip here");
         return;
     }
-    const char* label = isPattern(*clip.clip) ? "delete pattern" : "delete clip";
+    const char* label = isPattern(*clip.clip) ? "delete pattern" : (isToy(*clip.clip) ? "delete toy" : "delete clip");
     if (s.commit(label, removeClip(s.arr(), clip.clip->id))) s.say(label);
     selection_.clear();
 }
@@ -949,6 +952,7 @@ void NotesRoom::jumpClip(Studio& s, int dir) {
 
 bool NotesRoom::button(Studio& s, const BtnEvent& e) {
     const Btn b = e.button;
+    if (toyShelf_ >= 0) return shelfButton(s, e);
     // With Select held the face buttons and shoulders have their second meanings, and using
     // one means the Select press was not a tap.
     const bool select = s.isHeld(Btn::Select) && b != Btn::Select;
@@ -969,12 +973,14 @@ bool NotesRoom::button(Studio& s, const BtnEvent& e) {
     }
     if (lockMode() && lockButton(s, e)) return true;
     if (curveMode()) return curveButton(s, e);
+    if (toyShows(s)) return toyButton(s, e);
     switch (b) {
     case Btn::Select:
         if (e.down) {
             syncTrack(s);
             selectHeld_ = true;
-            selectMoved_ = selectUsed_ = false;
+            selectMoved_ = false;
+            selectUsed_ = s.isHeld(Btn::R2);   // with R2 it is the clip's settings, not a tap
             selectAt_ = e.time;
             anchorTick_ = tick_;
             anchorPitch_ = pitch_;
@@ -1011,7 +1017,8 @@ bool NotesRoom::button(Studio& s, const BtnEvent& e) {
         return true;
     case Btn::X:
         if (e.down) {
-            if (select) selectClip(s);
+            if (select && !clipAt(s.arr(), s.focus(), tick_)) openToyShelf(s);   // empty tape: the toys
+            else if (select) selectClip(s);
             else quantize(s);
         }
         return true;
@@ -1051,6 +1058,7 @@ bool NotesRoom::button(Studio& s, const BtnEvent& e) {
 
 void NotesRoom::letGo(Studio& s) {
     aHeld_ = selectHeld_ = false;
+    toyShelf_ = -1;
     hold_.cancel();
     endGesture();
     stepHeld_ = 0;
@@ -1098,6 +1106,7 @@ void NotesRoom::update(Studio& s) {
         tick_ = gridFloor(s, tick_);
     }
     if (lockMode() && !pattern(s)) page = 0;   // lock mode belongs to patterns
+    watchToy(s);
     if (curveMode()) {
         refreshTargets(s);
         if (targets_.empty()) page = 0;
@@ -1140,6 +1149,7 @@ void NotesRoom::update(Studio& s) {
 // Not while recording: the recorder would take it down as something played.
 void NotesRoom::audition(Studio& s, int pitch, int velocity) {
     if (s.rec.on || pitch < 0 || pitch > 127) return;
+    pitch = soundingPitch(s, pitch);
     const int track = s.focus();
     for (int i = 0; i < soundingCount_; ++i) {
         if (sounding_[i].track != track || sounding_[i].pitch != pitch) continue;
@@ -1163,6 +1173,22 @@ void NotesRoom::quiet(Studio& s) {
     for (int i = 0; i < soundingCount_; ++i) s.engine.noteOff(sounding_[i].track, sounding_[i].pitch);
     soundingCount_ = 0;
     restoreLocks(s);
+}
+
+int NotesRoom::soundingPitch(const Studio& s, int pitch) const {
+    if (drumGrid(s)) return pitch;
+    const ClipHit clip = clipAt(s.arr(), s.focus(), tick_);
+    if (!clip || clip.clip->follow == FollowMode::Off) return pitch;
+    const NoteHit hit = noteUnder(s.arr(), s.focus(), tick_, tick_ + gridTicks(s), pitch);
+    if (hit && hit.note().fixed) return pitch;
+    return ClipFollower(s.arr(), *clip.clip).pitch(pitch, hit ? hit.tick() : tick_);
+}
+
+std::vector<uint32_t> NotesRoom::clipMeant(const Studio& s) const {
+    std::vector<uint32_t> out;
+    const ClipHit clip = clipAt(s.arr(), s.focus(), tick_);
+    if (clip && !clip.clip->drum && !drumGrid(s)) out.push_back(clip.clip->id);
+    return out;
 }
 
 // ---- PLAY ----
@@ -1206,6 +1232,17 @@ void NotesRoom::played(Studio& s, int key, int note, bool down) {
         n.length = int32_t(defSteps_ * gridTicks(s));
         n.pitch = uint8_t(clamp(note, 0, 127));
         n.velocity = uint8_t(defVelocity_);
+        if (!drumGrid(s)) {
+            // In a clip that follows the chords, the note that will play what the key just did.
+            const ClipHit into = clipAt(*g_.base, s.focus(), tick_);
+            if (into) writeHeard(*g_.base, *into.clip, tick_, n);
+            for (const Note& had : g_.notes) {
+                if (had.pitch != n.pitch) continue;
+                n.pitch = uint8_t(clamp(note, 0, 127));   // two keys that would be one written note
+                n.fixed = true;
+                break;
+            }
+        }
         g_.notes.push_back(n);
         const std::vector<Note> notes = g_.notes;
         gestureApply(s, rewriteNotes(*g_.base, s.focus(), {}, notes, s.doc));
@@ -1273,15 +1310,18 @@ bool NotesRoom::playSticks(Studio& s, const float axes[4]) {
 
 int NotesRoom::Pages::pageCount(const Studio& s) const {
     if (room_.curveMode()) return kCurvePage + 1;
+    if (room_.toyMode()) return kToyPage + room_.toyPageCount(s);
     return room_.pattern(s) ? 1 + room_.lockPageCount(s) : 1;
 }
 
 CellInfo NotesRoom::Pages::cell(const Studio& s, int page, int row, int hue) const {
     CellInfo c;
+    if (page >= kToyPage && page < kCurvePage) return room_.toyCell(s, page - kToyPage, row, hue);
     if (page == kCurvePage) {
         if (row == 0) return room_.curveCell(s, hue);
         page = 0;   // R2 shows the view, or the pattern's shape, here too
     }
+    if (row == 1 && room_.clipRowShows(s)) return room_.clipRow_.cell(s, room_.clipMeant(s), hue);
     if (page == 1) {
         // The step page: blue the step's chance, green its ratchet. Grey on a step with no notes.
         if (row != 0 || hue > 1) return c;
@@ -1325,10 +1365,12 @@ CellInfo NotesRoom::Pages::cell(const Studio& s, int page, int row, int hue) con
 
 float NotesRoom::Pages::norm(const Studio& s, int page, int row, int hue) const {
     const NotesRoom& r = room_;
+    if (page >= kToyPage && page < kCurvePage) return r.toyNorm(s, page - kToyPage, row, hue);
     if (page == kCurvePage) {
         if (row == 0 && hue > 0) return r.curveNorm(s, hue);
         page = 0;
     }
+    if (row == 1 && r.clipRowShows(s)) return r.clipRow_.norm(s, r.clipMeant(s), hue);
     if (page == 1) {
         const StepPlay play = r.cursorPlay(s);
         if (hue == 0) return float(play.chance) / 100.f;
@@ -1389,10 +1431,12 @@ std::string NotesRoom::Pages::text(const Studio& s, int page, int row, int hue) 
     const NotesRoom& r = room_;
     const Arrangement& a = s.arr();
     char buf[48];
+    if (page >= kToyPage && page < kCurvePage) return r.toyText(s, page - kToyPage, row, hue);
     if (page == kCurvePage) {
         if (row == 0 && hue > 0) return r.curveText(s, hue);
         page = 0;
     }
+    if (row == 1 && r.clipRowShows(s)) return r.clipRow_.text(s, r.clipMeant(s), hue);
     if (page == 1) {
         const StepPlay play = r.cursorPlay(s);
         if (hue == 0) std::snprintf(buf, sizeof buf, "%d %%", play.chance);
@@ -1472,6 +1516,9 @@ std::string NotesRoom::Pages::text(const Studio& s, int page, int row, int hue) 
 bool NotesRoom::Pages::nudge(Studio& s, int page, int row, int hue, float delta) {
     NotesRoom& r = room_;
     if (delta == 0.f || !(s.dt > 0.f)) return false;
+    if (page >= kToyPage && page < kCurvePage)
+        return r.nudgeToy(s, page - kToyPage, row, hue, delta * ParamController::kCrossSeconds / s.dt);
+    if (row == 1 && r.clipRowShows(s)) return false;
     const bool curves = page == kCurvePage;
     if (curves) {
         if (row == 0 && hue == 1) return r.moveHeight(s, r.height_ + delta);
@@ -1527,6 +1574,8 @@ bool NotesRoom::Pages::nudge(Studio& s, int page, int row, int hue, float delta)
 bool NotesRoom::Pages::step(Studio& s, int page, int row, int hue, int steps) {
     NotesRoom& r = room_;
     if (steps == 0) return false;
+    if (page >= kToyPage && page < kCurvePage) return r.moveToyCell(s, page - kToyPage, row, hue, steps, false);
+    if (row == 1 && r.clipRowShows(s)) return r.clipRow_.step(s, r.clipMeant(s), hue, steps);
     if (page == kCurvePage) {
         if (row == 0) {
             const MoveTarget* t = r.curveTarget();
@@ -1591,6 +1640,11 @@ bool NotesRoom::Pages::step(Studio& s, int page, int row, int hue, int steps) {
 
 void NotesRoom::Pages::released(Studio& s, int page, int row, int hue) {
     NotesRoom& r = room_;
+    if (page >= kToyPage && page < kCurvePage) {
+        r.releasedToy(hue);
+        return;
+    }
+    r.clipRow_.released();
     if (page == kCurvePage) {
         if (row == 0 && hue == 3) {
             r.curveTook_ = false;
@@ -1624,6 +1678,7 @@ void NotesRoom::Pages::released(Studio& s, int page, int row, int hue) {
 // cursor is on a note or notes are selected, and time and pitch too while notes are in hand. In
 // lock mode it marks the parameters locked on the cursor's step.
 void NotesRoom::dressCells(const Studio& s, int row, kit::CellView cells[4]) const {
+    if (toyMode()) return;   // the Desk outlines the one the D-pad steps
     if (stepPage()) {
         // A chance below 100 % and a ratchet are what the step page sets: those cells are marked.
         const StepPlay play = cursorPlay(s);

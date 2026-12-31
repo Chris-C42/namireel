@@ -453,8 +453,8 @@ class Tapes(Case):
         self.refused("--archive", self.a, "--tapes", root, "--out", self.out, says="no project.json")
 
     def test_a_newer_format_a_module_the_program_lacks_a_missing_take(self):
-        self.refused("--archive", self.a, "--tapes", self.tape("pier arcade", project={"format": 5}), "--out",
-                     self.out, says="project format 5")
+        self.refused("--archive", self.a, "--tapes", self.tape("pier arcade", project={"format": 6}), "--out",
+                     self.out, says="project format 6")
         shutil.rmtree(os.path.join(self.tmp, "tapes"))
         self.refused("--archive", self.a, "--tapes", self.tape("pier arcade", project={
             "format": 3, "sounds": [{"instrument": {"id": "nami.lantern"}}]}), "--out", self.out, says="nami.lantern")

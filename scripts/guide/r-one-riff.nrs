@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "one-riff": a pattern on track 1 of a new tape, four chords on the lane, and the
+# pattern following them. At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+down Menu
+tap Left
+up Menu
+wait 8
+down Select
+tap A
+up Select
+wait 8
+slider play
+wait 6
+tap Down 8                      # C
+tap Up 8                        # E
+tap B 8                         # G
+tap Up 8                        # E
+tap A 8                         # C, the octave
+tap B 8                         # G
+tap Right 8                     # F
+tap Up 8                        # E
+wait 6
+shot r-one-riff-01-riff
+slider edit
+wait 6
+down R2
+stick R 0 1
+wait 2
+stick R 0 0
+wait 8
+stick R 0 1
+wait 2
+stick R 0 0
+wait 8
+stick R 0 1
+wait 2
+stick R 0 0
+wait 8
+shot r-one-riff-02-four
+up R2
+wait 6
+down Menu
+tap Right
+up Menu
+wait 8
+tap L3
+wait 4
+tap Up
+wait 8
+shot r-one-riff-03-lane
+tap A                           # C
+wait 20
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+tap A                           # F
+wait 20
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+tap A                           # G
+wait 20
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+tap A                           # Am
+wait 20
+shot r-one-riff-04-chords
+tap Down
+wait 4
+tap L3
+wait 4
+down Select
+down R2
+wait 6
+stick L 1 0
+wait 2
+stick L 0 0
+wait 8
+stick L 1 0
+wait 2
+stick L 0 0
+wait 8
+shot r-one-riff-05-follow
+up R2
+up Select
+wait 6
+tap Start
+wait 330
+shot r-one-riff-06-playing
+wait 280
+tap Start
+wait 10

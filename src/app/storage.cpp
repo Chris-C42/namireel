@@ -146,7 +146,10 @@ std::string stateToJson(const PlayerState& state) {
     out += in + kStrengthKey + ": " + std::to_string(percent(p.recordStrength)) + ",\n";
     out += in + kClickKey + ": " + (p.recordClick ? "true" : "false") + ",\n";
     out += in + kRecordModeKey + ": \"" + (p.recordMode == RecordMode::Overdub ? "overdub" : "replace") + "\",\n";
-    out += in + kRecordAsKey + ": \"" + (p.recordAs == RecordAs::Sound ? "sound" : (p.recordAs == RecordAs::Mic ? "mic" : "notes")) +
+    out += in + kRecordAsKey + ": \"" + (p.recordAs == RecordAs::Sound    ? "sound"
+                                            : p.recordAs == RecordAs::Mic    ? "mic"
+                                            : p.recordAs == RecordAs::Chords ? "chords"
+                                                                             : "notes") +
            "\",\n";
     out += in + kZoomKey + ": " + std::to_string(state.zoomBars) + ",\n";
     out += in + kRollGridKey + ": " + std::to_string(gridCode(p.rollGrid)) + ",\n";
@@ -190,7 +193,10 @@ PlayerState stateFromJson(const std::string& text) {
     if (strength >= 0 && strength <= 100) p.recordStrength = (float)strength / 100.f;
     p.recordClick = jsonBool(text, kClickKey, p.recordClick);
     if (jsonString(text, kRecordModeKey, &v)) p.recordMode = v == "overdub" ? RecordMode::Overdub : RecordMode::Replace;
-    if (jsonString(text, kRecordAsKey, &v)) p.recordAs = v == "sound" ? RecordAs::Sound : (v == "mic" ? RecordAs::Mic : RecordAs::Notes);
+    if (jsonString(text, kRecordAsKey, &v)) {
+        p.recordAs = v == "sound" ? RecordAs::Sound : (v == "mic" ? RecordAs::Mic : RecordAs::Notes);
+        if (v == "chords") p.recordAs = RecordAs::Chords;   // wave 12; an older build reads it as notes
+    }
     const int zoom = jsonInt(text, kZoomKey, state.zoomBars);
     for (int i = 0; i < kZoomChoices; ++i)
         if (kZoomBars[i] == zoom) state.zoomBars = zoom;

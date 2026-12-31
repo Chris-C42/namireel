@@ -1555,6 +1555,146 @@
    "gull": "An octave up, shimmer high, a long decay: a pad that glows like the pier at night."
   },
   {
+   "id": "eddy",
+   "module": "nami.eddy",
+   "name": "Eddy",
+   "group": "effect",
+   "kind": "effect",
+   "short": "Granular delay: echoes in pieces, and a freeze.",
+   "blurb": "Granular delay. What drifted past comes round again, in pieces.",
+   "about": "An echo made of grains, short pieces of the last couple of seconds, that can come back moved in pitch, backwards, scattered, or chopped in time with the tape. Reach for it for a wash behind a pad, a rhythm out of one chord, or a moment frozen to play over.",
+   "picture": "An eddy behind a rock in a tidal stream, seen from the bank, with leaves going round in it, one for each grain.",
+   "pages": [
+    {
+     "page": "echo",
+     "row": 1,
+     "cells": {
+      "blue": {
+       "name": "time",
+       "values": "30 .. 2000 ms",
+       "does": "How long until the echo comes back, while sync is free.",
+       "picture": "the eddy's rim, wider for a longer delay"
+      },
+      "green": {
+       "name": "feedback",
+       "values": "0 .. 100 %",
+       "does": "How much of what comes back goes round again.",
+       "picture": "the current winding in, more turns for more"
+      },
+      "white": {
+       "name": "size",
+       "values": "20 .. 500 ms",
+       "does": "How long each grain is: short ones stutter, long ones smear.",
+       "picture": "the leaves, as long as the grains"
+      },
+      "orange": {
+       "name": "mix",
+       "values": "0 .. 100 %",
+       "does": "Dry to wet.",
+       "picture": "a paper boat: on the stream with the dry sound, in the eddy with the wet"
+      }
+     }
+    },
+    {
+     "page": "echo",
+     "row": 2,
+     "cells": {
+      "blue": {
+       "name": "sync",
+       "values": "free, 1/16, 1/8 t, 1/8, 1/8., 1/4 t, 1/4, 1/4., 1/2",
+       "does": "The delay as a note length, by the tape's tempo and speed.",
+       "picture": "mooring posts round the rim"
+      },
+      "green": {
+       "name": "tone",
+       "values": "300 .. 20000 hz",
+       "does": "A low-pass each pass goes through, so repeats grow duller.",
+       "picture": "glitter on the water"
+      },
+      "white": {
+       "name": "density",
+       "values": "0.5 .. 8",
+       "does": "How many grains sound at once. Nothing while clock is on.",
+       "picture": "how many leaves go round"
+      },
+      "orange": {
+       "name": "freeze",
+       "values": "off, on",
+       "does": "Holds what is in the delay and keeps playing grains of it; nothing new goes in.",
+       "picture": "a frost star on the rock, and ice over the eddy"
+      }
+     }
+    },
+    {
+     "page": "grains",
+     "row": 1,
+     "cells": {
+      "blue": {
+       "name": "interval",
+       "values": "off, -12, -7, +7, +12, +-12, +7 +12, any",
+       "does": "What some grains are moved by, in semitones; each pass moves them again.",
+       "picture": "rings over the water, or sunk in it"
+      },
+      "green": {
+       "name": "share",
+       "values": "0 .. 100 %",
+       "does": "How many of the grains are moved.",
+       "picture": "the leaves riding those rings"
+      },
+      "white": {
+       "name": "reverse",
+       "values": "0 .. 100 %",
+       "does": "How many grains play backwards.",
+       "picture": "the arrows along the rim, turned back"
+      },
+      "orange": {
+       "name": "spread",
+       "values": "0 .. 100 %",
+       "does": "Sends each grain to its own side.",
+       "picture": "two rocks, further apart"
+      }
+     }
+    },
+    {
+     "page": "grains",
+     "row": 2,
+     "cells": {
+      "blue": {
+       "name": "clock",
+       "values": "free, 1/4, 1/4 t, 1/8, 1/8 t, 1/16, 1/16 t, 1/32, 1/32 t",
+       "does": "A grain on every step of the tape's grid.",
+       "picture": "pebbles on the bank, one for each grain in a beat"
+      },
+      "green": {
+       "name": "scatter",
+       "values": "0 .. 100 %",
+       "does": "How much further back a grain may reach, and how unevenly they come.",
+       "picture": "the foam outside the rim"
+      },
+      "white": {
+       "name": "shape",
+       "values": "0 .. 100 %",
+       "does": "The grains' edges: chopped at 0, smooth at the top.",
+       "picture": "the outline of a grain on the bank"
+      },
+      "orange": {
+       "name": "gaps",
+       "values": "0 .. 100 %",
+       "does": "The share of grains left out: a rhythm, with the clock on.",
+       "picture": "a row of reeds, some bent away"
+      }
+     }
+    }
+   ],
+   "source": [
+    "src/engines/fx/eddy.cpp",
+    "src/engines/fx/eddy.h",
+    "src/ui/scenes/eddy_scene.cpp",
+    "docs/controls.md (Eddy, the granular delay)"
+   ],
+   "gull": "Freeze the last chord and play over the ice. It holds longer than you would think."
+  },
+  {
    "id": "clean",
    "module": "nami.clean",
    "name": "Clean",

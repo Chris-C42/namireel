@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "clock-face": a kept chord opened on the clock face from the chord surface, and two
+# more led from it.
+
+wait 30
+slider play
+wait 6
+down Select
+tap R1
+up Select
+wait 6
+tap Down 20
+down Select
+wait 6
+tap A
+wait 12
+shot r-clock-face-01-keep
+down Up
+wait 36
+up Up
+up Select
+wait 30
+shot r-clock-face-02-open
+tap Y
+wait 12
+shot r-clock-face-03-duplicate
+stick R 1 0
+wait 2
+stick R 0 0
+wait 8
+stick R 1 0
+wait 2
+stick R 0 0
+wait 8
+wait 20
+shot r-clock-face-04-am
+tap Y
+wait 20
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+wait 20
+shot r-clock-face-05-next
+tap B
+wait 10
+down Select
+wait 12
+shot r-clock-face-06-list
+up Select
+wait 10

@@ -54,6 +54,7 @@ On a synth the eight buttons are degrees of the tape's scale, the eighth being t
 - **Thirds** puts the same stack of thirds on both clusters, the face buttons an octave above the D-pad, so any buttons held together make a chord. **Hold R2** to move every button up one degree (2, 4, 6, 8) for the notes struck while it is down; a note already sounding keeps its pitch. In this layout R2 does not borrow EDIT; flip the slider instead.
 - The hint bar's two diamonds show the note on each button for the layout in use, and follow R2.
 
+- **The lane's chord:** while the chord lane has a chord at the playhead, the caps of the keys that are notes of it are filled, its root's with a bold edge, and the hint bar names it ("Am on the lane"). They follow the tape as it plays. It only shows: every key still plays its own note. The perform page's **marks** cell turns it off for the track.
 - L1 / R1: octave down / up (three each way).
 - L2: sustain while held.
 - Left stick, left/right: pitch bend, two semitones each way. Left stick up: modulation.
@@ -144,7 +145,8 @@ While Select is held the diamonds say what the eight buttons do instead, and the
 |---|---|
 | Select + Left / Right | The progression list's place, back / on (it stops at the ends) |
 | Select + Down | Sound the chord at the place, while held |
-| Select + Up | **List mode** on / off: every button plays the list's chord at the next place and steps on, round to the start at the end. It starts from the place showing. |
+| Select + Up (hold) | The **clock face** on the chord at the place (see "The clock face"): half a second, with a ring by the list |
+| Select + Up (tap) | **List mode** on / off: every button plays the list's chord at the next place and steps on, round to the start at the end. It starts from the place showing. |
 | Select + A | **Keep**: put the sounding chord, or the last one played, into the list after the place; the place moves to it |
 | Select + X | **Replace** the chord at the place with the sounding (or last) one |
 | Select + B (hold) | **Delete** the chord at the place: half a second, with a ring by the list. A tap deletes nothing and says so. |
@@ -159,9 +161,29 @@ While Select is held the diamonds say what the eight buttons do instead, and the
 - **A kept chord is the chord as it sounded**: its degree, quality, extensions, voicing, and octave. A change of key carries it along (Dm7 in C becomes Em7 in D); a diatonic chord takes the new scale's own triad.
 - **In list mode** each chord plays with the voicing it was kept with; a bend and the shoulders held still change it. The diamonds all name the chord the next press plays. With nothing in the list the buttons play the key's chords and a message says the list is empty.
 
+### The clock face
+
+One chord on a ring of the twelve notes, C at twelve o'clock, with a coloured hand for each of its four lowest voices. It opens on a chord of the kept list (chords in PLAY, **Select + Up** held) and on a chord of the chord lane (TAPE, **A** on it), over any room and in either position of the slider. The chord's name is that of the notes that sound, so a C whose G has been moved to A reads "Am/C".
+
+| Control | Action |
+|---|---|
+| Left stick left/right, up/down; right stick left/right, up/down | Voice 1 (blue), 2 (green), 3 (white), 4 (orange) round the clock, a semitone a push; held, it goes on. Past twelve a voice is in the next octave |
+| Y, X, B, A held + D-pad | The same voice (blue, green, white, orange): left / right a semitone, up / down an octave |
+| Select + Y, X, B, A | That voice back to where the chord has it |
+| D-pad left / right | The chord before / after in the list or on the lane |
+| A (tap) | Hear it, on the focused track's sound (or the first synth track's when that plays pads) |
+| Y (tap) | **Duplicate**: the next chord starts from this one, so a progression can be led by moving a voice or two. On the lane the copy goes on the empty ground after the chord |
+| B (tap) | Done |
+| Start, F1, F2, Menu | As ever. Another room closes the clock |
+
+- The rings on the clock are the chord before it.
+- A chord of three notes has no fourth voice. A fifth voice (a ninth, or two added notes) is a pale hand that stays where it is: there are four colours.
+- One turn of one voice is one undo step. A cell wears the outline while its voice stands somewhere else than the chord has it.
+- A chord shaped here keeps its shape wherever it is played: in list mode, through a voicing step (L3 / R3), on the lane, after a change of key.
+
 ## PLAY: the perform page
 
-Hold **Select** in PLAY on a synth track (keys or chords) and the parameter band shows the track's perform settings; the sticks set them as on any page (rate for amounts, a step per push for choices). Hold **R2** as well for the second row. They are saved with the tape, per track; like knobs, they are not undo steps.
+Hold **Select** in PLAY on a synth track (keys or chords) and the parameter band shows the track's perform settings; the sticks set them as on any page (rate for amounts, a step per push for choices). Hold **R2** as well for the second row. **Tap R2** (a press let go within 0.3 s, without moving a stick) for the second page, with the phrase and the chord lane, and again for the first; it opens on the first each time Select is held. They are saved with the tape, per track; like knobs, they are not undo steps.
 
 **Select + L2** turns the arpeggio on and off, on either surface: on, it comes back with the pattern it last played ("up" the first time); off, it keeps that pattern for next time. The status strip says "arp up" or "arp off", and the hint bar's "L2 arp on/off" is lit while it is on. The L2 that turned it does nothing else until it is let go: no sustain on the keys, no major seventh on the chords. (In NOTES step entry L2 alone still ties.) The pattern to come back to is saved with the tape.
 
@@ -180,7 +202,40 @@ Hold **Select** in PLAY on a synth track (keys or chords) and the parameter band
 - **The arpeggio** plays the held notes one at a time: a chord's, or the keys held. It wins over a strum. Its first note sounds at once; the steps after it follow the tempo. While the tape runs forwards they fall on the tape's grid at the rate (so they follow the tape's speed too), the first of them at least half a step after the press; stopped, they run at the tempo from the press. Up + down does not play the top and bottom twice; random never plays the same note twice running. Octaves repeat the pattern higher.
 - **Recording with the arpeggio on** records the notes heard: every step after the first lands exactly on its grid line with its gate's length, so the clip plays back the same with the arpeggio off, and each note can be edited in the piano roll. (The first note is the player's, timed as any played note is.)
 - **Slop** makes each note of a struck chord (strummed or not) and each arpeggio step up to 25 ms late and up to 20 % louder or softer, at the top of its range. Keys played without an arpeggio are left as played. It is the same every time the same thing is played.
+
+**The second page** (Select held, a tap of R2):
+
+| Colour | Main row | Second row (R2 held) |
+|---|---|---|
+| Blue | **phrase**: off, on, record (see "The phrase looper") | **take**: A or B, the last two phrases recorded |
+| Green | **let go**: the phrase *stops* with its key, or *finishes* | **length**: as played, or 1, 2, 3, 4, 6, 8, 12, or 16 beats |
+| White | **lane**: *plays*: the track plays the chord lane (see "A track that plays the lane") | **snap**: the grid the phrase's notes are pulled to: off, 1/8, 1/8 t, 1/16, 1/16 t, 1/32 |
+| Orange | **marks**: whether the keys show the lane's chord | |
+
 - The performer runs on the audio thread, so strums and steps land within 1.3 ms of where they belong whatever the screen is doing.
+
+### The phrase looper
+
+Record a short phrase once; after that each key plays the whole of it, starting from that key.
+
+- **Recording:** step the **phrase** cell to **record** (with no phrase yet, one push from off), let Select go, and play. It begins with your first note, so there is no hurry and no count-in; the tape may run or stand still. It ends by itself when a whole bar has passed without a note, after four bars, or when its 32 notes are used up and let go. To end it sooner, step the cell back to **on**; stepping on to **off** throws it away. "phrase: listening" in the hint bar shows for as long as it listens. The status strip then says what it got: "phrase A: 1 bar, 3 notes".
+- **Its length** is whole bars, as many as its notes reach into. The **length** cell gives it another without changing the phrase: a shorter one leaves out what lies past its end.
+- **Playing:** the phrase's first note sounds on the key at once, and the others keep their distance from it in steps of the tape's scale, at the loudness they were played. They fall on the tape's grid, counted from the grid line nearest the press, pulled to **snap** (the phrase keeps its own timing: snap off plays it as you did). It goes round for as long as the key is held. Let go, it stops, or with **let go** on *finishes* it plays to its end.
+- **Several keys** each play their own, from when each was pressed. **A chord** on the chord surface plays it once, from the chord's root. A phrase that begins with a chord stands on that chord's lowest note.
+- **With chords on the lane**, the rest of the phrase moves when the lane's chord changes under a held key, by as many steps of the scale as the chord's root did, the shorter way.
+- **Recording it with F1** gives the notes heard, each on its grid line, as with the arpeggio.
+- **The phrase and the arpeggio are one at a time:** turning either on turns the other off. Slop applies to the phrase; strum does not.
+- **Two takes** are kept with each track: a new phrase goes into the one not in use, so the one before is a step of the **take** cell away. Both are saved with the tape. They are not part of a patch and not undo steps.
+
+### A track that plays the lane
+
+With **lane** on *plays*, a synth track plays the chord lane while the tape runs: a backing track that follows whatever is on the lane.
+
+- Each chord starts where it starts on the lane and is let go where it ends. The track's strum, arpeggio, slop, and octave apply, and with voicing on *lead* each chord takes the inversion closest to the one before; a chord that was given a voicing or nudges of its own keeps them. With strum on up + down, the chords take turns by their place on the lane.
+- It plays as a clip would: at any tape speed and backwards, and in prints, bounces, and exports, the same every time. Starting the tape in the middle of a chord, that chord is not heard, as with a clip's long note; an arpeggio joins in at its next step.
+- **Where the track has audio on the tape, the audio plays alone.** So a stretch that was printed, bounced, or recorded with the chords in it does not sound them twice.
+- The chords are not notes on the tape: NOTES shows none. To have them as audio, bounce them to another track, or print a clip that lies over them.
+- An earlier version of NamiReel does not open a tape with this on: it would leave the track silent.
 
 ## EDIT: parameter pages
 
@@ -367,6 +422,23 @@ Two pitch-shifted voices a set interval from the sound, detuned apart to thicken
 - **Depths and locks.** Detune, shimmer, mix, decay, tone, rise, and spread can be moved by the modulation sources and locked on pattern steps; interval is a selector (depth mode shows "fixed"), and a pattern step can lock it, so a pattern can change the harmony step by step.
 - **The picture:** a headland at dusk, someone on the cliff flying a kite, the sea below throwing up spindrift. Above the waves ride their echoes, the shifted voices: copies of the water's own line, as high above it as the interval (or sunk below it for an interval down), their waves as much shorter (or longer) (blue); the echo's twin, drawn apart as the detune grows (green); the spray climbing off the sea, as much as the shimmer gives the tail (white); the kite, lying on the cliff top with the dry sound and flying high with the effect (orange). Row 2: the mist bank on the horizon, taller for a longer decay (blue); glints in the spray, more as the tone brightens (green); how high and fast the spray climbs (white, rise); two marker posts at either side of the spray, further apart, and the echoes drawn apart left and right, as the spread widens (orange). The sea's line is the output; the echoes are drawn at the shifted pitch, as tall as the voices are loud; the spray is as thick as the tail is loud.
 
+### Eddy, the granular delay
+
+What went past a moment ago comes back in grains: short pieces, 20 to 500 ms long, read from the last 2.7 seconds. Left plain they add up to a clean echo; from there they can be moved in pitch, turned round, scattered, left out, put on the tape's grid, or held for good. Pick it like any effect (it comes last, after Spindrift), or put it on a send bus or the master. Two pages.
+
+| Page | Blue | Green | White | Orange | Second row (R2) |
+|---|---|---|---|---|---|
+| **echo** | **time**: 30 ms to 2 s (while sync is free) | **feedback**: how much of what comes back goes round again, 0 to 100 % | **size**: a grain's length, 20 to 500 ms | **mix**: dry to wet (equal power) | **sync** (free, or the delay as a note: 1/16, 1/8 t, 1/8, 1/8 dotted, 1/4 t, 1/4, 1/4 dotted, 1/2), **tone** (a low-pass each pass goes through, 300 Hz to 20 kHz), **density** (how many grains sound at once, 0.5 to 8), **freeze** (off, on) |
+| **grains** | **interval**: off, -12, -7, +7, +12, +-12, +7 +12, any (a fifth or an octave, up or down) | **share**: how many of the grains are moved | **reverse**: how many play backwards | **spread**: each grain to its own side | **clock** (free, or a grain on every 1/4 to 1/32, triplets too), **scatter** (how much further back than the delay a grain may reach, up to 0.5 s, and how uneven they come), **shape** (the grain's edges: 0 chopped, 100 smooth), **gaps** (the share of grains left out) |
+
+- **Freeze** holds what is in the delay, at least half a second of it, and goes on playing grains of it for as long as it is on; it neither fades nor builds up, and nothing new goes in. Play over it: the dry sound carries on. Turn it off and the held sound rings out by the feedback. It is a parameter like any other, so a pattern step can lock it, a move can throw it (F1 while you turn it), and a quick slot can hold a sound with it on. With scatter and a size of 200 ms or more the held loop turns into a steady texture; with scatter at 0 it repeats as it was.
+- **Each pass goes through the grains again**, so with an interval the repeats climb (or sink) further each time, by as many grains as the share says.
+- **In time:** sync sets the delay and clock the grains, each by the tape's tempo and speed; while the tape plays, the clock's grains start on the tape's own grid. For chopped repeats set both, take size down to under the clock's step, and shape to 0; gaps then makes a rhythm of it, the same one at the same place on the tape every time. With the clock on, density does nothing.
+- **A grain that is long and fast, or reversed, needs more behind it** than a short delay has: it then reads from further back, by whole delays when sync is on, so it stays in time.
+- **A new time, tempo, or pitch** is heard from the next grain on: nothing bends and nothing clicks.
+- **Depths and locks.** Everything but sync, freeze, interval, and clock can be moved by the modulation sources; a pattern step can lock those too.
+- **The picture:** an eddy behind a rock in a tidal stream, seen from the bank. Echo: the rim, wider for a longer delay (blue); the current winding in, more turns for more feedback (green); leaves going round, one for each grain, as long as the grains (white); a paper boat, going by on the stream with the dry sound, caught in the eddy with the wet (orange). Row 2: mooring posts round the rim, more for a longer note (blue, sync); glitter on the water (green, tone); how many leaves (white, density); a frost star on the rock, and with freeze on, ice over the eddy, which stands still (orange). Grains: rings over the water or sunk in it, as far as the grains are moved (blue, interval), with leaves riding them (green, share); the arrows along the rim, some turned back (white, reverse); two rocks, further apart (orange, spread). Row 2: pebbles, as many as grains in a beat (blue, clock); foam outside the rim (green, scatter); the grain's outline on the bank (white, shape); a row of reeds, some bent away (orange, gaps). A leaf lifts off the water when its grain is moved up and sinks when it is moved down. The near bank's edge is the output.
+
 ### Recording a sample
 
 On Drift's SAMPLE cell, or the pad page's sample cell, step past the last sample to the **record** row, and press A: the record panel opens over the scene, the microphone starts to listen, and its meter moves. While the panel is up, the parameter band is the panel's own four cells, moved by the sticks and the D-pad like any page's (Y or X, or a stick, touches a cell; the D-pad steps the last one touched; Select + a colour puts it back).
@@ -492,7 +564,7 @@ The last page of SOUND is the patch list. A patch is the whole track sound: the 
 
 ## TAPE
 
-The machine, a ruler with the bars and the markers, and the eight tracks under a fixed playhead. This is where a song is arranged: pieces of tape are selected, cut, lifted, copied, dropped, joined, printed, and bounced here. A **piece** is a clip (notes, drawn as an outline) or a region (audio, drawn solid). A clip with moves shows the widest of them as a faint line behind its notes.
+The machine, a ruler with the bars and the markers, the chord lane, and the eight tracks under a fixed playhead. This is where a song is arranged: pieces of tape are selected, cut, lifted, copied, dropped, joined, printed, and bounced here. A **piece** is a clip (notes, drawn as an outline) or a region (audio, drawn solid). A clip with moves shows the widest of them as a faint line behind its notes.
 
 | Parameter | Main row | Second row (R2 held) |
 |---|---|---|
@@ -506,7 +578,7 @@ The machine, a ruler with the bars and the markers, and the eight tracks under a
 | Control | Tap | Hold (half a second) |
 |---|---|---|
 | D-pad left / right | The playhead one grid step | |
-| D-pad up / down | Focus the previous / next track | |
+| D-pad up / down | Focus the previous / next track. Up from track 1: the **chord lane** | |
 | L1 / R1 | The playhead a bar back / on | |
 | A | Loop on / off at this bar. With a selection: the selection becomes the loop | |
 | B | **Copy** | **Lift**: copy, and take off the tape |
@@ -523,8 +595,12 @@ The machine, a ruler with the bars and the markers, and the eight tracks under a
 | R3 | Tape **speed** back to 1.00 | |
 | Select + L3 | **Loop length** back to 2 bars (an undo step, as the green stick's are) | |
 | Select + R3 | The **click** off | |
+| Select + R2 (held) + left stick | The **clips' settings**: follow the chords, and the chord they were written on (see "Clips that follow the chords") | |
+| R2 (held) + A, on a toy | **Re-roll** the toy (see "Toys" under NOTES) | |
+| R2 (held) + X, on a toy | **Vary** on or off | |
+| R2 (held) + Y, on a toy | | Turn it **into notes** |
 
-There is no erase: a lift that is never dropped is one. Every edit is one undo step (F2).
+The three R2 edits act on the toy under the playhead, or on every toy in the selection at once; anywhere else the buttons do under R2 what they do without it. There is no erase: a lift that is never dropped is one. Every edit is one undo step (F2).
 
 ### What an edit applies to
 
@@ -546,7 +622,7 @@ There is no erase: a lift that is never dropped is one. Every edit is one undo s
   - A looping clip goes on looping on both sides, in step.
   - Audio plays through a cut without a dip, reversed or not.
 - **Join** closes a seam. With the playhead on a seam, that seam; inside a piece, the seam at its end, or failing that the one at its start. With a selection, every seam inside it (the selection's own edges stay cut).
-  - Two clips that touch always join. A note the cut shortened stays short (undo brings it back).
+  - Two clips that touch always join, but for toys: a toy joins only a piece it was cut from. A note the cut shortened stays short (undo brings it back).
   - Two pieces of audio join only when the second carries on the first: the same recording, with nothing missing between them. Otherwise: "two recordings: bounce to make one".
 - **Copy** (Y, or a tap of B) takes the piece or the selection into the hand. The corner of the screen says how much is in hand. Nothing changes on the tape.
 - **Lift** (B held) copies and takes it off the tape. A selection is cut out of whatever it crosses.
@@ -572,6 +648,40 @@ There is no erase: a lift that is never dropped is one. Every edit is one undo s
 - A silent stretch makes no sample ("nothing to sample: it was silent"). A sample is **30 seconds at most**: a longer selection gives its first 30 seconds, and says so. When the tracks are mono and centred the sample is mono, which takes half the memory.
 - While the keyboard is up it has the D-pad, A, B, X, Y, L1, R1, and the sticks do nothing; Start, F1, and F2 work as ever.
 
+### The chord lane
+
+The row above the first track holds the song's chords, each over its stretch of tape. **Up** from track 1 reaches it, **Down** goes back; the focus stays on track 1 meanwhile (it is what F1, PLAY, and the clock's sound use). Chords there sound nothing by themselves: clips that follow them move with them (below).
+
+| On the lane | Action |
+|---|---|
+| A, on empty lane | **Place** a chord at the playhead (on the grid): a bar long, or as far as the next chord. The outline shows which and where. The playhead goes on to its end, so presses follow one another, and the kept list goes down in its order |
+| A, on a chord | The **clock face** on it |
+| A, with a selection | Place the chord over the whole selection. Where chords are in the way: hold |
+| Green (left stick up/down) | On a chord: change it, through the kept list. On empty lane: which chord A places next |
+| White (right stick left/right) | The chord's length, a grid step a push. Growing takes ground from the chords after it |
+| B, X, Y | Copy (tap) and lift (hold), split, copy: as on a track, for the chord under the playhead or the selection |
+| Select + Y | Drop. Copied chords land on the lane wherever the cursor is |
+
+- **Which chords.** The kept list of the chord surface; while nothing is kept, the seven chords of the key. A chord sounds for a moment as it is picked or placed.
+- **A selection** may start on the lane or be stretched up to it (Select + Up from track 1): copy, lift, split, and drop then take the chords together with the tracks. On the lane alone it takes only chords.
+- One turn of a stick is one undo step, and so is every edit.
+
+### Clips that follow the chords
+
+A clip can move with the chord lane, so one riff serves a whole song and a chord changed later takes every clip with it. Hold **Select** and **R2** together, in NOTES for the clip under the cursor, in TAPE for the clip under the playhead or for every clip the selection covers at once:
+
+| Colour | Parameter |
+|---|---|
+| Blue (left stick left/right) | **Follow chords**: off; **with the root** (the whole clip shifts by the root's smallest movement, and its shape is kept: bass lines, riffs); **stay close** (each chord note goes to the nearest place the new chord has for it, no two to the same: C E G is C F A over F and C E A over Am: parts, arpeggios) |
+| Green (left stick up/down) | **Written on**: the chord the notes were written over. When following is switched on it is the lane's chord at the clip's start, or the key's first chord where the lane is empty; change it when the riff was meant over another |
+
+- **What a note becomes.** With the root, a note of the written chord becomes the same member of the sounding chord: root to root, third to third (a suspended chord's second or fourth stands for its third), fifth to fifth, seventh to seventh, or the nearest chord note when the new chord has no such member. Any other note keeps its step of the key, counted from the chord's root; where a borrowed chord alters that step (the F sharp of D7 in C major) the altered one is played. A note outside the key keeps its distance from the nearest step. Staying close, the notes between the chord's go along with the chord note below them, so a run stays a run.
+- **The chord at a note's start decides**; a note held across a change goes on sounding. A note up to 25 ms (at 120 BPM) before a change already takes the coming chord. A pattern or a looping clip is moved pass by pass, by where each falls. Where the lane is empty the clip plays as written. A change of key moves following clips as a change of chord does.
+- Clips on drum tracks never follow. Moves and step locks are not touched.
+- **NOTES** shows the lane's chords over the roll, the notes as written, and a thin line where each one sounds when a chord moves it (on a pattern, for the pass that is playing). The caption says "follows close from C". Notes placed with A and written by step entry are heard as they will play. **TAPE** draws a following clip as it plays.
+- **Recording onto a following clip** keeps what was heard: a note overdubbed, folded into a pattern, or written by step entry is stored as the note that sounds there as it was played. For the few pitches no written note leads to, the note is stored as played and stands still ("fixed") while the rest follow. A take that replaces the clip follows nothing.
+- **Joining** two clips that follow in different ways writes both out as they sound; the one clip follows nothing. A print and a bounce hold what is heard.
+
 ### Markers
 
 - **Select + A** drops a marker at the playhead: a small flag on the ruler with a line down the tracks. They are numbered in tape order and saved with the tape.
@@ -595,6 +705,7 @@ F1 starts (and starts the tape if it is stopped). Play in PLAY, or hold L2 in ED
 
 - **Within one recording** (from F1 until it stops), the loop's passes layer: a later pass adds its notes to the take's clip, and takes in the bars it newly plays, cutting what was there only then. Take clips that come to touch become one.
 - **Over a pattern**, what is played folds onto its steps, as in the NOTES room, and the pattern is never cut. A take that lands partly on a pattern folds those notes and goes round it with the rest.
+- **Over a toy** a take cuts as over any clip, and the pieces left play on as they did.
 - **Audio is left alone:** a take over a printed region leaves the region playing under it.
 - A recording in which nothing was played changes nothing. Every pass laid down is one undo step, "record".
 
@@ -602,6 +713,7 @@ F1 starts (and starts the tape if it is stopped). Play in PLAY, or hold L2 in ED
 
 - A note that starts on a clip goes into that clip, as a note placed in the NOTES room does (one of the same pitch at the same place is replaced). On a clip that loops, it lands where it was heard in the loop.
 - A note held past a clip's end makes the clip grow to the end of the bar the note ends in, but never over the next clip: there the clip stops, and so does the note. Notes played later in the grown part go into the clip too.
+- A toy that is played over becomes the notes it was making, and what was played goes in with them.
 - A note on empty tape makes a take clip, as replace does, over the bars that hold its notes, but only over the empty tape there: it goes round every clip, and a note held into one stops at it.
 - Patterns fold, loop passes layer, a punch limits it all to the selection (a clip does not grow past it), and audio is left alone, as in replace.
 
@@ -653,7 +765,7 @@ The recording options in the system sheet:
 
 ### Recording sound: the track's playing, or the microphone
 
-The system sheet's **record as** row says what F1 records: **notes** (everything above, the default), **track sound**, or **microphone**. The last two record audio straight onto the tape, like a four-track: a take, laid as a region on the focused track, in time with the tape. The row is the player's, kept between sessions, and cannot be changed while a recording runs.
+The system sheet's **record as** row says what F1 records: **notes** (everything above, the default), **track sound**, **microphone**, or **chords** (see "Recording chords"). Track sound and microphone record audio straight onto the tape, like a four-track: a take, laid as a region on the focused track, in time with the tape. The row is the player's, kept between sessions, and cannot be changed while a recording runs.
 
 F1, Select + F1, Start, the count-in, the pre-roll, the punch, and the loop work as they do for notes. The status strip says "recording the track's sound" or "recording the microphone", then counts the take at its right ("sound 0:12", "mic 1:05"), and says "take: 12.3 s" when the take is on the tape.
 
@@ -685,6 +797,15 @@ F1, Select + F1, Start, the count-in, the pre-roll, the punch, and the loop work
 - A take shorter than a twentieth of a second is not laid down ("nothing recorded").
 - The microphone serves one thing at a time: with the record panel open F1 says "the record panel has the microphone", and while a microphone take runs the panel says "the tape has the microphone". Without a microphone: "no microphone", and nothing starts.
 - A print or a bounce is refused while a recording runs, and the tape does not save itself until the take is down.
+
+### Recording chords
+
+**Record as: chords** sends the chord surface's chords to the chord lane instead of their notes to the track. The focused track must play chords (Select + L1 / R1 in PLAY); on another F1 only says so. Everything F1 does otherwise (the count-in, the pre-roll, the loop, a punch into TAPE's selection, Select + F1 for the other mode) works as it does for notes.
+
+- **Each chord starts on the beat nearest to where it was struck** and lasts until the next one. The last lasts to the bar line nearest to the stop, or to the end of the loop. The lane is harmony: a chord pushed a little ahead of the bar is still the bar's.
+- A chord **bent or added to while it is held** (the stick, a shoulder) counts as a new chord from its beat once it has lasted an eighth of a second; the moment in which a stick is let go before its button leaves nothing. A chord already sounding when the recording begins, latched for instance, is its first.
+- **Replace:** from its first chord on, the take is what the lane holds. **Overdub:** each chord gives way to the next one that is there already, and nothing after it is lost. Later passes of a loop layer into the first in either mode.
+- The notes are not recorded, and neither are moves. The whole recording is one undo step, "record chords", however many times the loop went round.
 
 ## MIX
 
@@ -723,7 +844,7 @@ The pages follow the signal, in six sections. L1 / R1 turn the page; **D-pad up 
 
 ## NOTES
 
-The focused track's notes along the tape, with a cursor: a piano roll for a synth, and for a drum module the same piano roll with its sixteen pads for rows. It edits the same clips that recording writes. A pattern clip (below) is shown as its steps.
+The focused track's notes along the tape, with a cursor: a piano roll for a synth, and for a drum module the same piano roll with its sixteen pads for rows. It edits the same clips that recording writes. A pattern clip (below) is shown as its steps, and a toy as its own picture.
 
 **The four colours are the cursor's four values.** Sticks move them at a rate (push further to go faster; the first step comes at once); the D-pad moves the cursor one step.
 
@@ -753,7 +874,7 @@ The focused track's notes along the tape, with a cursor: a piano roll for a synt
 | L1 / R1 | The cursor a bar back / on. In a pattern: out of it, a bar before its start or just after its end |
 | Select (hold) + move | Stretch a selection from where the cursor was to where it is |
 | Select (tap) | Let the selection go |
-| Select + X | Select every note of the clip under the cursor |
+| Select + X | Select every note of the clip under the cursor. On empty tape: the shelf of toys (see "Toys") |
 | Select + Y | Paste at the cursor. What was pasted is selected, and the cursor moves on by the stretch that was copied, so pastes follow one another. Steps copied from a pattern go onto steps (see "Pattern clips"). |
 | Select + A | On empty tape: a new pattern of sixteen steps at the cursor, each as long as the room's grid (eight where the next clip leaves only room for those). On a clip, held for half a second with a ring: turn it into a pattern, its steps the room's grid, or a pattern back into notes. A tap there does nothing. |
 | Select + B (hold) | Delete the clip under the cursor: held for half a second, with a ring that fills. A tap deletes nothing. |
@@ -761,6 +882,7 @@ The focused track's notes along the tape, with a cursor: a piano roll for a synt
 | L3 (tap) | In a pattern: lock mode on and off (below) |
 | R3 (tap) | The moves on and off (below) |
 | R2 (hold) | The view row, below; in a pattern, its shape: the step's length, the steps, and the repeats |
+| Select + R2 (hold) + left stick | The clip's settings: whether it follows the chord lane, and the chord it was written on (see "Clips that follow the chords" under TAPE) |
 
 - **Rows are the notes of the tape's scale.** A note off the scale is drawn between two rows, thinner, and the cursor stops on it when it moves up or down through that column, so it can be edited like any other. Dragged a row, it joins the scale. The view row switches to all twelve semitones; there the scale's rows are lit and the others dark.
 - **On a drum track the rows are the sixteen pads**, pad 1 at the bottom, each named in the gutter by the drum module for its kit ("1 kick", "2 snare"); a module that gives no names shows the numbers. On Flotsam a pad is named by its sample ("3 hat"), a slice of a chopped sample by its number ("5 slice 5"), and a pad with no sample by its number alone. Everything else is as for notes: a hit has a length (white) and a velocity (orange), A places it or picks it up, B deletes it, and selections, copy and paste, quantize, and dragging work the same.
@@ -841,6 +963,61 @@ The step page's cells are grey on a step with no notes, and moving them says "no
 | B (hold) | Clear every lock on this step: held for half a second, with a ring. A tap says to hold. |
 | L3 (tap) | Lock mode off. Leaving the pattern ends it too. R3 changes over to the moves. |
 
+### Toys: the ring, the bell buoys, and the rock pool
+
+A toy is a clip that makes its own notes. It lies on a track like any clip, plays the same each time the tape passes and in every export, and can be turned into plain notes. **Select + X on empty tape** opens the shelf: Left / Right choose, **A** lays the toy at the cursor (four bars of it, or as far as the next clip), B puts the shelf away.
+
+With the cursor on a toy its picture takes the place of the notes and moves with the tape. The strip under it is one whole pass: a row for each ring, buoy, or wall, and the tape's place in it.
+
+| Control | Action |
+|---|---|
+| The sticks | The four values of the page. A turn of a stick is one undo step |
+| D-pad | The outlined value (the last one touched): Left / Right one step, Up / Down ten |
+| R2 (hold) | The page's second row |
+| L1 / R1 | The page before / after |
+| **A** | **Re-roll**: everything set stays, and the roll is new. One undo step, so F2 brings the last roll back |
+| **X** | **Vary** on or off. Off: every pass is the same. On: every pass has a roll of its own, taken from the toy's roll and where the pass falls on the tape, so the tape still plays the same every time |
+| **Select + A (hold)** | **Turn into notes**: an ordinary clip holding exactly what the toy played over its length |
+| Select + B (hold) | Delete the toy |
+| Select + Left / Right | Leave the toy: the tape before it, or just after it |
+| Select + L1 / R1 | The previous / next clip |
+| R3 | The clip's moves, over the notes the toy plays (which are only to look at) |
+
+- **What the notes are.** On a drum track each part plays a pad. On a synth track it plays a **voice** of the chord the chord lane holds where the note starts: voice 1 is the chord's lowest note, and voices past its highest go round again an octave up. Where the lane has no chord the voices climb the tape's scale in thirds from the **base** note. The base also sets the octave the chords are played in: C4 leaves them where the lane has them. The top right corner says which of these is going on. A track's sound can be changed from a synth to a drum module and back: the toy keeps its voices and its pads apart.
+- **A pass** is how long the toy goes before it starts again: one beat to sixteen bars. The clip can be longer than a pass (it repeats) or shorter.
+- **Copy, split, lift, drop, print, and bounce** work on a toy as on any clip. A toy cut in two goes on in each half as it was, and the halves join again; a toy joins nothing else ("a toy joins its own pieces only": turn it into notes first).
+- **Recording over a toy**: in replace a take cuts it like any clip, and what is left plays on as it did. In overdub a toy you play over becomes the notes it was making, and what you played goes in with them. Moves recorded over a toy go into it, and it stays a toy.
+- The keys play over a toy and write nothing into it, and a note pasted onto one is left out.
+- A tape with a toy on it cannot be opened by a version before this one, which says it was saved by a newer version. Turned into notes it can.
+
+**The ring** (Euclidean rhythms): four rings, one to a colour, turning under one needle. Each has a number of steps and a number of hits spread over them as evenly as they go.
+
+| Page | Blue, green, white, orange | With R2 |
+|---|---|---|
+| hits | Rings 1 to 4: how many hits (0 is silent) | Their steps, 1 to 32 |
+| turn | How many steps each ring is turned round | How hard each plays |
+| plays | The voice, or the pad, of each | |
+| clip | Pass, note length, **scatter**, base | A step's length (blue), the clip's length (orange) |
+
+- **Scatter** is what the roll does to a ring: it leaves hits out, adds soft ones, and moves the accents. At 0 it says **exact**: the ring plays just what it shows, and a re-roll changes nothing and says so.
+- In the picture a small dot is a ghost the roll added and an open circle a hit it left out.
+
+**The bell buoys**: a row of buoys rocking on a swell, each a little slower than the one before, ringing at the top of the swing. Their times are simple fractions of the beat, so they drift apart and fall back into step.
+
+| Page | Blue | Green | White | Orange |
+|---|---|---|---|---|
+| swell | Buoys, 1 to 8 | Swell: how hard they ring | Swing: how long the first takes, over and back | Spread: how much longer each swings than the last, in parts of the first one's swing |
+| plays | What buoy 1 plays (R2: 5) | 2 (6) | 3 (7) | 4 (8) |
+| clip | Pass | Note length | Stray: how far apart the roll lets them start. **Exact**: all together | Base (R2: the clip's length) |
+
+**The rock pool**: pebbles bouncing in a ring of walls that turns, each wall ringing when it is hit, harder for a harder knock. The roll is the throw. When a pebble has made no sound for two beats, a wave washes in and throws it again.
+
+| Page | Blue | Green | White | Orange |
+|---|---|---|---|---|
+| pool | Pebbles, 1 to 6 (R2: bounce) | Gravity | Walls, 3 to 8 | Spin, either way |
+| plays | What wall 1 plays (R2: 5) | 2 (6) | 3 (7) | 4 (8) |
+| clip | Pass | Note length | Grid the hits land on: free, or 1/32 to 1/8 | Base (R2: the clip's length) |
+
 ### Moves
 
 A **move** is a curve for one parameter of the track's sound, kept in the clip: the clip plays it, loops it, and takes it along when it is cut, copied, or dropped. Any parameter of the instrument (its amp page among them), of FX 1 and FX 2, and of MOD A and MOD B can have one, as many as a clip needs. They are recorded with F1 (see "Recording moves" under TAPE) or made here.
@@ -886,7 +1063,7 @@ A tap of **R3** shows them: a strip under the notes with one parameter's curve, 
 |---|---|
 | Help | controls (the controls card for the room you were in), guide (a QR code to the web guide, and the welcome again) |
 | The tape | tempo, key, scale, machine, character |
-| The player | note layout, count-in, count-in style, rec quantize, quantize swing, quantize strength, rec click, record (replace, overdub), record as (notes, track sound, microphone), tips (on, off) |
+| The player | note layout, count-in, count-in style, rec quantize, quantize swing, quantize strength, rec click, record (replace, overdub), record as (notes, track sound, microphone, chords), tips (on, off) |
 | Actions | tapes, samples, new tape, save now, export mix, export mix + tracks, updates (on the Brick Pro), quit |
 
 - The sheet opens on **tempo**, as it always has; the two help rows are just above it, in sight.
@@ -914,7 +1091,7 @@ A tap of **R3** shows them: a strip under the notes with one parameter's curve, 
 | Start | Play / stop, as ever |
 
 - Nothing else does anything while the card is up: the buttons neither play nor edit, and the sticks move nothing. The tape may go on playing.
-- On SOUND's PATCH page the card shows the PATCH page's own controls.
+- On SOUND's PATCH page, on TAPE's chord lane, and with the clock face open the card shows their own controls. Select and R2 held together in TAPE and NOTES show the clips' settings.
 - The base view adds what works everywhere (Start, F1, F2, Menu, the slider) to the room's essentials; a held view labels every control of its layer, the essentials brighter.
 - The labels and the drawing come from the guide's own files (`guide/brick.json`, `guide/maps.json`).
 

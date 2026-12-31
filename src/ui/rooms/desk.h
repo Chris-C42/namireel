@@ -21,6 +21,8 @@
 //   - The D-pad in EDIT: with a colour button held, fine adjust for that colour. Otherwise the
 //     room's own, or in a room that says so (SOUND) fine adjust for the last-touched cell,
 //     which is blue until something on the page has been touched.
+//   - The clock face (ui/rooms/chord_clock.h), while it is open, has every button and both sticks but
+//     Menu, Start, F1, and F2.
 // Button edges are taken in the order they happened (InputFrame::events).
 #pragma once
 
@@ -29,6 +31,7 @@
 
 #include "gfx/canvas.h"
 #include "ui/kit/chrome.h"
+#include "ui/rooms/chord_clock.h"
 #include "ui/rooms/chord_surface.h"
 #include "ui/rooms/key_surface.h"
 #include "ui/rooms/params.h"
@@ -76,6 +79,8 @@ public:
     SystemSheet& sheet() { return sheet_; }
     KeySurface& keys() { return keys_; }
     ChordSurface& chords() { return chords_; }
+    ChordClock& clock() { return clock_; }
+    const PerformPage& performPage() const { return performPage_; }
     ParamController& params() { return params_; }
     // Select is held in PLAY on a synth track: the parameter band is the perform page.
     bool performShowing() const;
@@ -111,10 +116,15 @@ private:
     RoomId room_ = RoomId::Sound;
     KeySurface keys_;
     ChordSurface chords_;
+    ChordClock clock_;                // the clock-face chord editor, over any room
     PerformPage performPage_;
     QuickSlots quick_;                // the track's patch slots, on the eight buttons
     ParamController performParams_;   // the sticks on the perform page
     bool performWas_ = false;         // it was showing last frame
+    // R2 with Select held: a press let go within kTapSeconds, with nothing touched meanwhile, turns
+    // the perform page.
+    bool r2Tap_ = false;
+    double r2At_ = 0.0;
     uint32_t playSwallowed_ = 0;      // PLAY buttons whose press the Desk kept: their releases too
     ParamController params_;
     SystemSheet sheet_;

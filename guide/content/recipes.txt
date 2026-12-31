@@ -176,6 +176,125 @@ A step in a pattern can hold more than its hits: a ratchet (it plays two, three,
   do Tap [L3] to leave lock mode, and press [Start] to hear it.
   why A roll, a maybe, and a snare that jumps up a few semitones. Not bad for one bar.
 
+== toy-ring | A beat from the ring | beats
+The ring is a toy: a clip that makes its own notes. Four rings of steps turn under one needle, each with its hits spread as evenly as they go, and each plays a drum. You need a drum sound on the track, as the quick start's recipe 3 puts there, and empty tape under the cursor.
+
+- shot r-toy-ring-01-shelf
+  press menu:held left select:held x
+  gesture menu-dir
+  check track 1 patch crate dust
+  do Go to **NOTES**. Hold [Select] and press [X]: the shelf of toys, with the **ring** lit.
+  why On empty tape only. On a clip, [Select] + [X] selects its notes.
+
+- shot r-toy-ring-02-ring
+  press a
+  do Press [A]. The ring is on the tape, four bars of it, and its picture takes the place of the notes.
+  why It already plays: a kick, a snare, a hat, and a clave that goes round in twelve.
+
+- shot r-toy-ring-03-playing
+  press start
+  do Press [Start]. Each ring turns under the needle, and the strip below shows the whole pass.
+
+- shot r-toy-ring-04-hits
+  press rs:right
+  do Push the right stick **right**, a little at a time: {white:hits 3}, the hats. The more hits, the closer together, always as even as they can be.
+  why [Left] and [Right] step the outlined value one at a time.
+
+- shot r-toy-ring-05-steps
+  press r2:held rs:up
+  do Hold [R2]: the same four rings, their **steps**. Push the right stick **up** for a few more: {orange:steps 4}. The rings now meet somewhere else.
+  why Rings of different lengths drift past each other, then all start again where the pass does.
+
+- shot r-toy-ring-06-turn
+  press r1 ls:up
+  do Let go of [R2] and press [R1]: the **turn** page. Push the left stick **up**: {green:turn 2} moves the snare round its ring.
+  why The next page along is which drum each ring plays. The last is the clip: how long a pass is, and how far the roll scatters it.
+
+== toy-buoys | Bells that drift apart | play
+Five bell buoys rock on one swell, each a little slower than the one before, and ring at the top of their swing. They drift apart and fall back into step, always in time with the tape. Any synth track will do; a slow sound with a tail suits them.
+
+- shot r-toy-buoys-01-shelf
+  press menu:held left select:held x right
+  gesture menu-dir
+  do Go to **NOTES**. On empty tape, hold [Select] and press [X]. Press [Right]: **bell buoys**.
+
+- shot r-toy-buoys-02-row
+  press a start
+  do Press [A] to lay them down, and [Start] to hear them.
+  why With chords on the tape's chord lane, each bell is a voice of the chord sounding there. Without any, they climb the tape's scale in thirds.
+
+- shot r-toy-buoys-03-swell
+  press ls:up
+  do Push the left stick **up**: {green:swell}. A higher sea rings them harder.
+
+- shot r-toy-buoys-04-spread
+  press rs:up
+  do Push the right stick **up**: {orange:spread}, how much slower each buoy is than the last. The chains below them show it.
+  why Push it **right** instead for {white:swing}: how long the first one takes to rock over and back.
+
+- shot r-toy-buoys-05-notes
+  press r1 rs:up
+  do Press [R1]: what each buoy plays. Push the right stick **up** to move the fourth to a higher voice.
+
+- shot r-toy-buoys-06-clip
+  press r1 ls:right
+  do Press [R1] once more: the clip. Push the left stick **right**: {blue:pass}, how long they go before they start again from the same place.
+  why {white:stray} is how far from each other they start. At **exact** they all ring together at the top of the pass.
+
+== toy-pool | Pebbles in a rock pool | play
+Pebbles bounce inside a ring of walls that slowly turns, and each wall rings when it is hit, harder for a harder knock. No two rolls are alike, and one roll is the same every time.
+
+- shot r-toy-pool-01-shelf
+  press menu:held left select:held x right:x2
+  gesture menu-dir
+  do Go to **NOTES**. On empty tape, hold [Select] and press [X]. Press [Right] until **rock pool** is lit.
+
+- shot r-toy-pool-02-pool
+  press a start
+  do Press [A] to throw the pebbles, and [Start] to hear them.
+
+- shot r-toy-pool-03-gravity
+  press ls:down
+  do Push the left stick **down** until {green:gravity} is nearly gone: the pebbles float from wall to wall.
+  why With a lot of gravity they rattle along the bottom. When they have all but stopped, a wave washes in and throws them again.
+
+- shot r-toy-pool-04-walls
+  press rs:left rs:up
+  do Push the right stick **left** for fewer {white:walls}, and **up** for more {orange:spin}.
+
+- shot r-toy-pool-05-grid
+  press r1:x2 rs:left
+  do Press [R1] until it stops at the last page, **clip**. Push the right stick **left** until {white:grid} says **free**: the pebbles ring when they land, not on the grid.
+  why Set it to **1/8** for a slower, steadier pool.
+
+== toy-roll | Re-roll a toy, let it vary, keep its notes | beats
+Every toy has a roll: the throw of the pebbles, where the buoys start, the ring's stray hits. A new roll is one press, and undo brings the old one back. This starts from a rock pool (the recipe before this one); the buttons are the same on every toy.
+
+- shot r-toy-roll-01-toy
+  press menu:held left
+  gesture menu-dir
+  do Go to **NOTES**, with the cursor on the toy. The words over the strip name its roll, and say that every pass is the same.
+
+- shot r-toy-roll-02-reroll
+  press a
+  do Press [A]: **re-roll**. Everything you set stays; the throw is new. Press it until you like one.
+  why [F2] goes back to the roll before. A ring or buoys with no scatter are exact, and a re-roll changes nothing: they say so.
+
+- shot r-toy-roll-03-vary
+  press x
+  do Press [X]: **vary** is on. Now each pass has a roll of its own, but the same one each time the tape goes by.
+  why So an export sounds as what you heard. [X] again puts every pass back to the same.
+
+- shot r-toy-roll-04-tape
+  press menu:held right r2:held
+  gesture menu-dir
+  do In **TAPE**, hold [R2] over a toy: [A] re-rolls it and [X] switches vary there too, for every toy in a selection at once.
+
+- shot r-toy-roll-05-notes
+  press r2:held y:hold
+  do Keep [R2] held and hold [Y] until the ring fills: the toy turns into **notes**, exactly those it played, to edit like any others.
+  why In NOTES the same is [Select] + [A], held. [F2] gives the toy back.
+
 == chord-tricks | More from the chords: extensions, a progression, latch | play
 Under your thumbs, chords; under [Select], a second layer: a list of chords to keep, a mode that plays them in order, and latch. The shoulders add notes. Any synth track will do.
 
@@ -241,6 +360,71 @@ Hold some keys and the arpeggio plays them one at a time, in time with the tape.
   press select:held r1 right
   do It plays chords too: [Select] + [R1] for chords, then hold [Right]. The band says **arp up 1/16** and lights the note sounding now.
   why Record with it on and the clip holds every note you heard, each on its grid line.
+
+== phrase | A phrase under every key | play
+Play a few notes once, and each key then plays all of them, starting from itself. One hand, a whole part.
+
+- shot r-phrase-01-page
+  press slider:play select:held r2
+  do Slider up to **PLAY** on a synth track, hold [Select], and tap [R2]: the perform page turns over, to {blue:phrase}, {green:let go}, {white:lane}, and {orange:marks}.
+  why Held, [R2] shows this page's second row. A tap turns the page, and back.
+
+- shot r-phrase-02-listening
+  press select:held ls:right
+  do Still holding [Select], push the left stick **right** once: {blue:phrase} **record**. Let [Select] go: the hint bar says **phrase: listening**.
+  why There is no hurry. It starts when you do.
+
+- shot r-phrase-03-played
+  press down up b up
+  do Play a short phrase: [Down], [Up], [B], [Up].
+  why Four bars at the most, and 32 notes. The tape may run or not.
+
+- shot r-phrase-04-kept
+  do Rest for a bar. The status strip says **phrase A: 1 bar, 4 notes**: it is kept, and on.
+  why Record another and it becomes take B. The one before is never far: {blue:take} is on the second row.
+
+- shot r-phrase-05-one-key
+  press start left:held
+  do Press [Start], and hold [Left]: the phrase, starting from D, round and round until you let go.
+  why Its steps stay in the tape's scale and fall on its grid. With chords on the lane, it moves along with them.
+
+- shot r-phrase-06-two-keys
+  press down:held b:held
+  do Hold [Down], and add [B] half a bar later: two of them, each from its own key.
+  why Record it with [F1] and the clip holds every note you heard. A flock from one gull.
+
+== backing | A backing track from the chord lane | play
+A track can play the chords on the chord lane by itself, through its own strum or arpeggio, while you play over it. You need chords on the lane ("Record chords to the lane" and "One riff through many chords" show two ways to put them there); here there are four, a bar each.
+
+- shot r-backing-01-instrument
+  press menu:held r1 select:held up:x2
+  check track 2 instrument Drift
+  do Hold [Menu] and press [R1] for track 2. On the first page of **SOUND**, hold [Select] and press [Up] until the list reaches an instrument you like.
+  why Anything that plays notes will do. Drums are asked politely to sit this one out.
+
+- shot r-backing-02-page
+  press slider:play select:held r2
+  do Slider up to **PLAY**, hold [Select], and tap [R2]: the second page of the perform page.
+
+- shot r-backing-03-plays
+  press select:held rs:right
+  do Still holding [Select], push the right stick **right** once: {white:lane} **plays**.
+  why The first page's {blue:strum}, {white:slop}, and {orange:octave} shape how it plays them.
+
+- shot r-backing-04-running
+  press start
+  do Let go and press [Start]. The track plays the lane's chords, and the keys that are in the chord fill in as each one comes.
+  why Change a chord on the lane and the track plays the new one. Prints and exports have it too.
+
+- shot r-backing-05-arp
+  press select:held l2
+  do Hold [Select] and press [L2]: the chords become an arpeggio.
+  why Rate, octaves, and gate are on the first page's second row.
+
+- shot r-backing-06-over
+  press menu:held l1 down right
+  do Hold [Menu] and press [L1] for track 1, and play over it. The filled keys always fit; the one with the bold edge is the chord's root.
+  why The others are allowed too. Some of the best tunes live there.
 
 == print-bounce | Print a clip, bounce the tracks | tape
 Printing turns a clip of notes into sound on the tape; bouncing mixes the other tracks down onto one. Both free the engine for more, and both come undone with one [F2]. You need a two-bar beat on track 1 and some notes on track 2.
@@ -367,6 +551,73 @@ Silt takes one moment of a sample and stirs it into a cloud: pads out of anythin
   check track 1 patch glass shoal
   do Press [R1] until it stops at the last page, **PATCH**. Press [Right] until the filter says **silt**. Press [Down] until **glass shoal** is highlighted, and press [A].
   why Nine ways to stir a sample. This one is a pad made of a single struck glass.
+
+== freeze | Freeze a chord and play over it | sounds
+Eddy is an echo made of small pieces of what just went past. Freeze holds those pieces, and they go on sounding for as long as you like.
+
+- shot r-freeze-01-eddy
+  press r1:x2 select:held up:x7
+  check track 1 fx1 Eddy
+  do In **SOUND**, press [R1] until the page is **FX 1**. Hold [Select] and press [Up] until the list reaches **Eddy**.
+  why It is the last of the effects, going round behind its rock.
+
+- shot r-freeze-02-long
+  press ls:up rs:right
+  do Push the left stick **up** until {green:feedback} is about **70 %**, and the right stick **right** until {white:size} is about **380 ms**.
+  why Long grains and more feedback: the pieces run together.
+
+- shot r-freeze-03-chord
+  press r2 l2:held down up b
+  do Tap [R2] for row 2. Hold [L2] and play [Down], [Up], and [B] together.
+  why [L2] borrows the keys without leaving the page.
+
+- shot r-freeze-04-frozen
+  press rs:up
+  gesture flick
+  do Let go, and while it still rings push the right stick **up** once: {orange:freeze} **on**. Ice closes over the eddy, and the chord stays.
+  why It holds the last half second or so. It does not fade, and nothing new gets in.
+
+- shot r-freeze-05-over
+  press l2:held a x y
+  do Hold [L2] and play something over it.
+  why On the second page, more {green:scatter} makes the ice smoother, and {blue:interval} **+12** puts a glitter on it.
+
+- shot r-freeze-06-off
+  press rs:down
+  do Push the right stick **down** once: {orange:freeze} **off**, and the water moves again.
+  why Lock it on a pattern's step, or keep one quick slot with it on and one with it off.
+
+== chopped | Chop the echoes in time | sounds
+The same eddy on the tape's grid: a held chord comes back as a stutter with holes in it, the same holes every time.
+
+- shot r-chopped-01-eddy
+  press r1:x2 select:held up:x7
+  check track 1 fx1 Eddy
+  do In **SOUND**, press [R1] until the page is **FX 1**. Hold [Select] and press [Up] until the list reaches **Eddy**.
+
+- shot r-chopped-02-short
+  press rs:left ls:up
+  do Push the right stick **left** until {white:size} is about **60 ms**, and the left stick **up** until {green:feedback} is about **60 %**.
+  why Each piece must be shorter than the step it plays on, or there is no gap to hear.
+
+- shot r-chopped-03-sync
+  press r2 ls:right
+  do Tap [R2] for row 2, and push the left stick **right**, a push at a time, until {blue:sync} says **1/8**.
+  why Now the delay is a note, and follows the tempo.
+
+- shot r-chopped-04-clock
+  press r1 r2 ls:right
+  do Press [R1] for the **grains** page and tap [R2]. Push the left stick **right**, a push at a time, until {blue:clock} says **1/16**: a piece on every sixteenth.
+
+- shot r-chopped-05-gaps
+  press rs:left rs:up
+  do Push the right stick **left** until {white:shape} is **0 %**, for hard edges, and then **up** until {orange:gaps} is about **40 %**.
+  why Gaps leaves pieces out. Which ones is settled by the place on the tape, so the rhythm stays.
+
+- shot r-chopped-06-play
+  press start l2:held down up b
+  do Press [Start], hold [L2], and play a short chord with [Down], [Up], and [B].
+  why {white:reverse} on the row above turns some of the pieces round. Terns do it on purpose.
 
 == motion | Make a sound move the way your hand does | sounds
 Tiller records the left stick and plays it back in time with the tape. You need a two-bar chord on track 1 (Tide) with the loop on and the tape running.
@@ -634,3 +885,104 @@ A modulator moves a parameter for you: a slow sway, a wobble, a pulse in time. B
   press r1:x4
   do Back on **MOD A** ([R1] until you reach it), Buoy lists what it moves: **cutoff +47 %**.
   why Give any cell a depth, the effects' included, and it joins the list.
+
+== one-riff | One riff through many chords | tape
+Write a riff once, lay a row of chords over it, and let the riff find its notes under each one. On a new tape, track 1.
+
+- shot r-one-riff-01-riff
+  press menu:held left select:held a slider:play down up b up a b right up
+  do In **NOTES** ([Menu] + [Left]), hold [Select] and press [A]: a pattern. Slider up to **PLAY**, and press [Down], [Up], [B], [Up], [A], [B], [Right], [Up].
+  why Eight notes round a C chord. That is the whole riff.
+
+- shot r-one-riff-02-four
+  press slider:edit r2:held rs:up
+  do Slider down. Hold [R2] and push the right stick **up** until {orange:repeats} says **4 times**: a bar of riff, four bars long.
+
+- shot r-one-riff-03-lane
+  press menu:held right l3 up
+  do Go to **TAPE** ([Menu] + [Right]), press [L3] for the start, then [Up] from track 1: the **chord lane**. The outline is where a chord would go.
+  why Nothing kept yet? Then it offers the seven chords of the key.
+
+- shot r-one-riff-04-chords
+  press a ls:up
+  do Press [A]: **C**, a bar long, and the playhead goes on past it. Push the left stick **up** until {green:next chord} says **F** and press [A]; then **G**, then **Am**.
+  why Each chord sounds as you pick it.
+
+- shot r-one-riff-05-follow
+  press down l3 select:held r2:held ls:right
+  do Press [Down] for track 1 and [L3] for the start. Hold [Select] and [R2] together and push the left stick **right** until {blue:follow chords} says **stay close**.
+  why With the root shifts the whole riff, good for a bass line. Stay close moves each note as little as it can.
+
+- shot r-one-riff-06-playing
+  press start
+  do Let go and press [Start]. The same eight notes, four different bars.
+  why In NOTES the thin lines show where each note sounds.
+
+== swap-chord | Change a chord later | tape
+The song is laid out and one chord is wrong. Change it on the lane and everything that follows it moves too. This carries on from "One riff through many chords".
+
+- shot r-swap-chord-01-on-it
+  press l3 up right
+  do In **TAPE**, press [L3], then [Up] to the chord lane, and [Right] until the playhead stands on the **F**: it turns green.
+
+- shot r-swap-chord-02-dm
+  press ls:down
+  do Push the left stick **down** until {green:chord} says **Dm**. The riff under it has moved already.
+  why [F2] puts the F back. Try a few.
+
+- shot r-swap-chord-03-longer
+  press rs:right
+  do Push the right stick **right**: {white:length} **2 bars**. The Dm takes the next bar from the G.
+  why [X] cuts a chord in two, so each half can be another one.
+
+== record-chords | Record chords to the lane | record
+Play the chords instead of placing them. Any synth track that plays chords will do; its notes are not recorded, only the harmony.
+
+- shot r-record-chords-01-sheet
+  press menu left
+  do Tap [Menu], go down to **record as**, and press [Left] until it says **chords**. [B] closes the sheet.
+  why It stays that way until you set it back to **notes**.
+
+- shot r-record-chords-02-ready
+  press menu:held right l3 slider:play select:held r1
+  do Go to **TAPE** ([Menu] + [Right]) and press [L3]. Slider up to **PLAY**, hold [Select] and press [R1]: chords.
+
+- shot r-record-chords-03-playing
+  press f1 down b y
+  do Press [F1] and play a chord a bar: [Down], [B], [Y]. Each lands on the lane on its nearest beat and lasts until the next.
+  why A little early or late is fine: the lane keeps the beat.
+
+- shot r-record-chords-04-done
+  press f1 start
+  do Press [F1] to stop recording, and [Start] to stop the tape: **C**, **G/B**, **Am/C**.
+  why Clips that follow the chords follow these too.
+
+== clock-face | Shape a chord on the clock | play
+The clock face shows one chord on a ring of twelve notes, a coloured hand for each voice. Turn a hand and the chord becomes another.
+
+- shot r-clock-face-01-keep
+  press slider:play select:held r1 down select:held a
+  do Slider up to **PLAY**, hold [Select] and press [R1] for chords. Play [Down], then hold [Select] and press [A] to keep the **C**.
+
+- shot r-clock-face-02-open
+  press select:held up:hold
+  do Hold [Select] and hold [Up] until the ring is full: the **clock face**. C, E, and G, one colour each.
+  why On the chord lane in TAPE, [A] on a chord opens it too.
+
+- shot r-clock-face-03-duplicate
+  press y
+  do Press [Y]: **duplicate**. The next chord starts from this one, and the rings show where it came from.
+
+- shot r-clock-face-04-am
+  press rs:right
+  do Push the right stick **right** twice: the G goes up to **A**, and the chord is an **Am/C**.
+  why One voice moved, the other two held still. That is all voice leading is.
+
+- shot r-clock-face-05-next
+  press y ls:up
+  do Press [Y] again and push the left stick **up** once: the E becomes an F, and there is an **F/C**.
+  why Past twelve a hand goes into the next octave. [Select] and a colour's button puts a voice back.
+
+- shot r-clock-face-06-list
+  press b select:held
+  do Press [B]: done. Hold [Select] to see the list: three chords, led by hand.

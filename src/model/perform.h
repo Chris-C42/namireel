@@ -44,6 +44,14 @@ constexpr int kMaxArpOctaves = 4;
 constexpr int kMinArpGate = 10, kMaxArpGate = 100;
 constexpr int kMaxSlop = 100;
 
+// The phrase looper (wave 12; model/phrase.h). The grid its notes are pulled to as it plays: off,
+// 1/8, 1/8 triplet, 1/16, 1/16 triplet, 1/32 (in ticks), and the lengths it can be given, in beats
+// (0: its own, whole bars).
+constexpr int kPhraseSnaps = 6;
+constexpr int kPhraseSnapTicks[kPhraseSnaps] = {0, kPPQ / 2, kPPQ / 3, kPPQ / 4, kPPQ / 6, kPPQ / 8};
+constexpr int kPhraseLengths = 9;
+constexpr int kPhraseLengthBeats[kPhraseLengths] = {0, 1, 2, 3, 4, 6, 8, 12, 16};
+
 struct PerformSettings {
     StrumMode strum = StrumMode::Off;
     uint8_t strumMs = 30;        // between one note and the next, kMinStrumMs..kMaxStrumMs
@@ -57,6 +65,13 @@ struct PerformSettings {
     uint8_t arpRate = 3;         // index into kArpRateTicks: 1/16
     uint8_t arpOctaves = 1;      // 1..kMaxArpOctaves
     uint8_t arpGate = 50;        // percent of a step each note sounds, kMinArpGate..kMaxArpGate
+    // ---- wave 12 ----
+    bool playLane = false;       // the track plays the chord lane while the tape runs (model/lane_part.h)
+    bool marks = true;           // the keys show which of them are in the lane's chord
+    bool phrase = false;         // each key plays the track's phrase; never with the arpeggio
+    bool phraseFinish = false;   // a key let go lets its phrase play to its end; false: it stops at once
+    uint8_t phraseSnap = 3;      // index into kPhraseSnapTicks: 1/16
+    uint8_t phraseLength = 0;    // index into kPhraseLengthBeats: its own
 };
 
 // The pattern Select + L2 turns the arpeggio on with, or keeps when it turns it off.
@@ -68,7 +83,9 @@ inline ArpMode arpComesBack(const PerformSettings& p) {
 inline bool samePerform(const PerformSettings& a, const PerformSettings& b) {
     return a.strum == b.strum && a.strumMs == b.strumMs && a.slop == b.slop && a.lead == b.lead &&
            a.latch == b.latch && a.arp == b.arp && arpComesBack(a) == arpComesBack(b) && a.arpRate == b.arpRate &&
-           a.arpOctaves == b.arpOctaves && a.arpGate == b.arpGate;
+           a.arpOctaves == b.arpOctaves && a.arpGate == b.arpGate && a.playLane == b.playLane && a.marks == b.marks &&
+           a.phrase == b.phrase && a.phraseFinish == b.phraseFinish && a.phraseSnap == b.phraseSnap &&
+           a.phraseLength == b.phraseLength;
 }
 
 // Every value brought into its range, so a hand-edited file cannot upset the audio thread.
@@ -82,6 +99,9 @@ inline PerformSettings sanitized(PerformSettings p) {
     p.arpRate = uint8_t(clamp<int>(p.arpRate, 0, kArpRates - 1));
     p.arpOctaves = uint8_t(clamp<int>(p.arpOctaves, 1, kMaxArpOctaves));
     p.arpGate = uint8_t(clamp<int>(p.arpGate, kMinArpGate, kMaxArpGate));
+    if (p.arp != ArpMode::Off) p.phrase = false;   // one at a time
+    p.phraseSnap = uint8_t(clamp<int>(p.phraseSnap, 0, kPhraseSnaps - 1));
+    p.phraseLength = uint8_t(clamp<int>(p.phraseLength, 0, kPhraseLengths - 1));
     return p;
 }
 
@@ -103,6 +123,17 @@ inline const char* arpModeName(ArpMode m) {
     case ArpMode::AsPlayed: return "as played";
     default: return "off";
     }
+}
+
+inline const char* phraseSnapName(int snap) {
+    static const char* const kNames[kPhraseSnaps] = {"off", "1/8", "1/8 t", "1/16", "1/16 t", "1/32"};
+    return kNames[clamp(snap, 0, kPhraseSnaps - 1)];
+}
+
+inline const char* phraseLengthName(int length) {
+    static const char* const kNames[kPhraseLengths] = {"as played", "1 beat",  "2 beats",  "3 beats", "4 beats",
+                                                       "6 beats",   "8 beats", "12 beats", "16 beats"};
+    return kNames[clamp(length, 0, kPhraseLengths - 1)];
 }
 
 inline const char* arpRateName(int rate) {

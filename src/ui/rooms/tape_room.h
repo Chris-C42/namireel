@@ -36,9 +36,25 @@
 //                        background into a new sample for Drift and Flotsam; the keyboard comes
 //                        up at once with a made-up name (R1 keeps it under the name typed, L1
 //                        lets it go). Nothing on the tape changes, so no hold.
+//   R2 (held) + A / X    on a toy clip (or a selection with some): re-roll, vary on / off
+//   R2 (held) + Y        ... hold: turn them into notes
 //   L3                   the playhead to the start of the tape  Select + L3   loop length back to 2 bars
 //   R3                   tape speed back to 1.00                Select + R3   the click off
 // F1 with a selection records only inside it (app/recorder.h).
+//
+// The chord lane (wave 12, tape_lane.cpp) is the row above the first track: up from track 1 goes to
+// it and down comes back; the focus stays on track 1 meanwhile. There
+//   green   the chord under the playhead, through the kept list (or the key's chords while that is
+//           empty); on empty lane, the chord A will place
+//   white   its length, a grid step a push
+//   A       on empty lane: place the chord, a bar long or as far as the next one, and go on past it;
+//           the kept list goes down in its order. On a chord: the clock face (chord_clock.h). With a
+//           selection: place it over the selection (hold, where chords are in the way)
+//   B, X, Y copy and lift, split, copy, as on a track; Select + Y drops chords on the lane from anywhere
+// A selection may start or end on the lane, and then takes its chords along with the tracks'.
+//
+// Select and R2 held together show the settings of the clips an edit would apply to
+// (ui/rooms/clip_row.h): whether they follow the chords, and the chord they were written on.
 //
 // What a cut, a join, and a drop do to notes, loops, and reversed audio is written at the top
 // of model/tape_edit.h.
@@ -48,9 +64,13 @@
 #include <string>
 #include <vector>
 
+#include "model/chord_lane.h"
 #include "model/tape_edit.h"
 #include "ui/kit/hold.h"
 #include "ui/kit/keyboard.h"
+#include "ui/rooms/chord_ear.h"
+#include "ui/rooms/clip_row.h"
+#include "ui/rooms/edit_run.h"
 #include "ui/rooms/page_model.h"
 #include "ui/rooms/room.h"
 
@@ -65,7 +85,7 @@ struct TapePoint {
 class TapeRoom : public Room {
 public:
     // What a hold is for (kit::Hold's `what`).
-    enum HoldFor : int { kNone = 0, kLift = 1, kPrint = 2, kBounce = 3, kMarker = 4, kDrop = 5 };
+    enum HoldFor : int { kNone = 0, kLift = 1, kPrint = 2, kBounce = 3, kMarker = 4, kDrop = 5, kToyNotes = 6, kPlace = 7 };
 
     TapeRoom();
 
@@ -83,6 +103,8 @@ public:
 
     // ---- what the tests and the hint bar read ----
     const TapeClipboard& clipboard() const { return clipboard_; }
+    const ChordClipboard& chordsInHand() const { return chordHand_; }
+    bool onLane() const { return onLane_; }   // the cursor is on the chord lane
     // The keyboard naming a new sample (Select + B), up while it is being named.
     const kit::Keyboard& sampleKeyboard() const { return naming_; }
     // The hold in progress: what it is for (HoldFor) and how full its ring is.
@@ -99,7 +121,7 @@ private:
     public:
         explicit Pages(TapeRoom& room) : room_(room) {}
         int pageCount(const Studio&) const override { return 1; }
-        std::string pageName(const Studio&, int) const override { return "tape"; }
+        std::string pageName(const Studio&, int) const override { return room_.onLane_ ? "chords" : "tape"; }
         CellInfo cell(const Studio& s, int page, int row, int hue) const override;
         float norm(const Studio& s, int page, int row, int hue) const override;
         std::string text(const Studio& s, int page, int row, int hue) const override;
@@ -125,6 +147,8 @@ private:
         float rawRate_ = 1.f;
     };
     friend class Pages;
+
+    int row(const Studio& s) const { return onLane_ ? -1 : s.focus(); }   // the cursor's row
 
     // ---- the selection ----
     TapePoint edge(const Studio& s) const;          // the playhead, on the grid unless snap is free
@@ -153,12 +177,33 @@ private:
     void deleteMarkerHere(Studio& s);
     int64_t markerSlack(const Studio& s) const;     // how near the playhead a marker counts as "here"
 
+    // R2 held over toy clips (model/toy_clip.h): their own edits, before the rest see the button.
+    bool toyButton(Studio& s, const BtnEvent& e);
+
     void fire(Studio& s, int what);                 // a hold completed
     const char* holdLabel(int what) const;
     // The piece an edit without a selection applies to: the one under the playhead, or, while
     // a button is down, the one that was under it when the button went down. A tape that is
     // running moves on during a hold; the piece that was meant does not change.
     PieceHit pieceMeant(const Studio& s) const;
+
+    // ---- the chord lane, and the clips' settings (tape_lane.cpp) ----
+    std::vector<uint32_t> clipsMeant(const Studio& s) const;
+    bool clipRowShows(const Studio& s) const;
+    int laneIndex(const Studio& s) const;           // the chord under the playhead, or -1
+    Chord lanePick(const Studio& s) const;
+    std::string laneName(const Studio& s, const Chord& c) const;
+    CellInfo laneCell(const Studio& s, int hue) const;
+    float laneNorm(const Studio& s, int hue) const;
+    std::string laneText(const Studio& s, int hue) const;
+    bool laneStep(Studio& s, int hue, int steps);
+    void placeChord(Studio& s, bool over);
+    bool laneBlocked(const Studio& s) const;        // a selection A would place over chords
+    void openClock(Studio& s);
+    ChordClipboard chordsMeant(const Studio& s) const;
+    void liftChord(Studio& s);
+    void drawChordLane(Canvas& c, const Studio& s, double pos, double pxPerFrame, float cx, float x0, float x1,
+                       float top, float h);
 
     void drawLaneContent(Canvas& c, Studio& s, int track, float ly, double pos, double pxPerFrame, float cx,
                          float x0, float x1);
@@ -180,9 +225,17 @@ private:
     Btn holdButton_ = Btn::Count;   // the button whose release ends the hold, or is the tap
     int tapOnly_ = kNone;           // its tap, where holding would do nothing and no ring runs
     PieceHit meant_;                // the piece under the playhead when that button went down
+    std::vector<uint32_t> meantToys_;   // ... and the toys R2 + Y was pressed for
     bool ownFocusChange_ = false;   // the D-pad just moved the focus: the Desk's letGo() is for that
 
     TapeClipboard clipboard_;
+    ChordClipboard chordHand_;          // the chords copied with it, or alone
+    bool onLane_ = false;
+    int pick_ = 0;                      // the chord A places next, in laneChoices()
+    int64_t meantChord_ = -1;           // on the lane: the tick under the playhead when a button went down
+    EditRun laneRun_;
+    ClipRow clipRow_;
+    ChordEar ear_;
     kit::Keyboard naming_;              // names a new sample
     std::string offered_;               // the name it was offered with
     uint32_t seenTape_ = 0xFFFFFFFFu;   // Studio::tapeSerial when the room last looked

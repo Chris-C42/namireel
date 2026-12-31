@@ -134,6 +134,8 @@ int runScript(const Options& options, const AppConfig& config) {
                 if (result != 0) break;
                 // `welcome`: the welcome card, with a made-up welcome.txt.
                 for (const std::string& w : script.welcomeRequests()) app.showWelcome(w);
+                // `chords`: chords on the lane, so that a script need not make them by hand.
+                for (const std::vector<int>& d : script.chordRequests()) app.putChords(d);
                 mic->hear(audioFrames);
                 app.input(frame);
                 app.update(1.0 / double(kScriptFps));

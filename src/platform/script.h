@@ -44,9 +44,11 @@ public:
     // The `welcome` commands that landed on that frame: the text of a made-up welcome.txt, its
     // lines as the script wrote them between "|".
     const std::vector<std::string>& welcomeRequests() const { return welcomes_; }
+    // The `chords` commands that landed on that frame: degrees of the key, 1 to 7, one a bar.
+    const std::vector<std::vector<int>>& chordRequests() const { return chords_; }
 
 private:
-    enum class Kind { Button, Stick, Slider, Shot, Row, Welcome };
+    enum class Kind { Button, Stick, Slider, Shot, Row, Welcome, Chords };
     struct Cmd {
         int frame = 0;
         Kind kind = Kind::Button;
@@ -56,6 +58,7 @@ private:
         float x = 0.f, y = 0.f;
         std::string name;      // Shot; Row: the label; Welcome: the text
         int line = 0;          // Row: the script line
+        std::vector<int> degrees;   // Chords
     };
 
     std::vector<Cmd> cmds_;    // in frame order
@@ -69,6 +72,7 @@ private:
     bool play_ = false;
     std::vector<RowRequest> rows_;
     std::vector<std::string> welcomes_;
+    std::vector<std::vector<int>> chords_;
 };
 
 }  // namespace plat

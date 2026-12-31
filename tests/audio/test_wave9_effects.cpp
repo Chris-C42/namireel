@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Wave 9's effects in the renderer, everywhere an effect can sit: a track's FX 1 and FX 2, a
+// Wave 9's effects, and wave 12's, in the renderer, everywhere an effect can sit: a track's FX 1 and FX 2, a
 // send bus, and the master. A pattern's locks reach them (a selector's too), a modulation source
 // moves them, and what they play is the same at any callback size and thread count, live or
 // offline, with nothing allocated.
@@ -35,7 +35,7 @@ constexpr int64_t kFramesPerTick = 25;   // 120 bpm
 constexpr int32_t kStep = kPatternStepTicks;
 constexpr int64_t kBar = 4 * kPPQ;
 
-const char* const kEffects[] = {"nami.breaker", "nami.spindrift"};
+const char* const kEffects[] = {"nami.breaker", "nami.spindrift", "nami.eddy"};
 
 // The first continuous parameter other than mix, and the first selector, on the effect's page.
 int firstContinuous(const ModuleInfo& info) {

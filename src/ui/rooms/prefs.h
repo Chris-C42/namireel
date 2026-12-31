@@ -90,10 +90,12 @@ enum class RecordMode : uint8_t { Replace = 0, Overdub = 1 };
 
 // What F1 records (wave 7). Notes: what is played, as notes in a clip, as always. Sound: the
 // focused track's own sound as it is played, as audio straight onto the tape. Mic: the
-// microphone, the same way. (app/recorder.h for notes, app/take_recorder.h for audio.)
-enum class RecordAs : uint8_t { Notes = 0, Sound = 1, Mic = 2 };
-constexpr int kRecordAsChoices = 3;
+// microphone, the same way. Chords (wave 12): what the chord surface plays, to the chord lane.
+// (app/recorder.h for notes and chords, app/take_recorder.h for audio.)
+enum class RecordAs : uint8_t { Notes = 0, Sound = 1, Mic = 2, Chords = 3 };
+constexpr int kRecordAsChoices = 4;
 inline const char* recordAsName(RecordAs as) {
+    if (as == RecordAs::Chords) return "chords";
     return as == RecordAs::Sound ? "track sound" : (as == RecordAs::Mic ? "microphone" : "notes");
 }
 
@@ -115,7 +117,7 @@ struct Prefs {
     float recordStrength = 1.f;  // 0..1: how far a note is pulled to its grid line
     bool recordClick = true;     // the click is heard while recording even when its level is 0
     RecordMode recordMode = RecordMode::Replace;   // what a take does to what it lands on
-    RecordAs recordAs = RecordAs::Notes;           // what F1 records: notes, the track's sound, or the microphone
+    RecordAs recordAs = RecordAs::Notes;           // what F1 records: notes, the track's sound, the microphone, or chords
 
     // How the NOTES room looks. Changed there, not in the system sheet.
     int rollGrid = kPPQ / 4;     // the grid step, in ticks: one of kGrids

@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "toy-buoys": the bell buoys on a synth track.
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+down Menu
+tap Left
+up Menu                                 # NOTES
+wait 10
+down Select
+tap X
+up Select
+wait 6
+tap Right
+wait 6
+shot r-toy-buoys-01-shelf
+tap A
+wait 10
+tap Start
+wait 130
+shot r-toy-buoys-02-row
+stick L 0 1
+wait 30
+stick L 0 0
+wait 40
+shot r-toy-buoys-03-swell
+stick R 0 1
+wait 16
+stick R 0 0
+wait 40
+shot r-toy-buoys-04-spread
+tap R1
+wait 6
+stick R 0 1
+wait 10
+stick R 0 0
+wait 40
+shot r-toy-buoys-05-notes
+tap R1
+wait 6
+stick L 1 0                             # a push: the next length of a pass
+wait 3
+stick L 0 0
+wait 40
+shot r-toy-buoys-06-clip
+tap Start
+wait 10

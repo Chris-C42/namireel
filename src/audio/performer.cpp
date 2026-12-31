@@ -101,6 +101,8 @@ void LivePerformer::stopAll(Renderer& r) {
         for (int n = 0; n < 128; ++n) noteOff(r, n, false, 0);
     arpOn_ = false;
     arpNote_ = -1;
+    for (PhraseKey& k : keys_) k.on = false;
+    ringingCount_ = 0;
 }
 
 void LivePerformer::reset() {
@@ -110,6 +112,9 @@ void LivePerformer::reset() {
     arpOn_ = false;
     arpNote_ = -1;
     markCount_ = 0;
+    for (PhraseKey& k : keys_) k.on = false;
+    ringingCount_ = 0;
+    if (recTrack_ >= 0) phraseDone();   // whoever listens is told that it is over
 }
 
 // ---- commands ----
@@ -121,12 +126,21 @@ void LivePerformer::configure(Renderer& r, int track, const PerformSettings& set
     if (track != track_ || heldCount_ == 0) return;
     const PerformSettings& p = set_[track];
     const bool wasArp = old.arp != ArpMode::Off, isArp = p.arp != ArpMode::Off;
+    if (old.phrase != p.phrase && !isArp && !wasArp) {
+        // The held keys play the phrase from now on, or stop playing it and sound themselves.
+        stopAll(r);
+        if (const Phrase* phrase = phraseOf(r)) phraseHold(r, *phrase, true);
+        else strikeDirect(r);
+        return;
+    }
     if (wasArp != isArp) {
         // The held notes play on under the new settings, struck again.
         stopAll(r);
         if (isArp) {
             buildSequence();
             startArp(r);
+        } else if (const Phrase* phrase = phraseOf(r)) {
+            phraseHold(r, *phrase, true);
         } else {
             strikeDirect(r);
         }
@@ -162,6 +176,15 @@ void LivePerformer::hold(Renderer& r, int track, const uint8_t* notes, int count
     }
     heldCount_ = n;
     velocity_ = clamp(velocity, 0.f, 1.f);
+    const Phrase* phrase = settings().arp == ArpMode::Off ? phraseOf(r) : nullptr;
+    if (phrase || phrasesRunning() > 0) {
+        if (phrase) {
+            if (arpOn_) stopAll(r);
+            phraseHold(r, *phrase, strike);
+            return;
+        }
+        stopAll(r);   // the phrase went away under its keys
+    }
     if (n == 0) {
         stopAll(r);
         return;
@@ -358,7 +381,9 @@ void LivePerformer::firePending(Renderer& r) {
     int done = 0;
     while (done < pendingCount_ && pending_[done].at <= clock_ + 1e-6) {
         const Pending q = pending_[done++];
-        if (q.arp) {
+        if (q.voice >= 0) {
+            phraseRing(r, q);
+        } else if (q.arp) {
             // The step before ends where this one starts, if its gate has not ended it already.
             if (arpNote_ >= 0 && arpNote_ != q.note) noteOff(r, arpNote_, q.grid, q.tick);
             noteOn(r, q.note, q.velocity, q.grid, q.tick);
@@ -437,6 +462,7 @@ void LivePerformer::before(Renderer& r) {
             }
         }
     }
+    if (phrasesRunning() > 0 || ringingCount_ > 0) phraseBlock(r);
     jumped_ = false;
     firePending(r);
 }
@@ -447,6 +473,7 @@ void LivePerformer::after(const Renderer& r) {
     const double fpt = s.framesPerTick;
     const double end = r.tapePos() / fpt;
     bool wrapped = false, wrappedForward = true;
+    freeTicks_ += (double)kBlock / fpt;
     for (int i = 0; i < r.eventCount(); ++i) {
         const EngineEvent& e = r.event(i);
         if (e.type != EngineEventType::LoopWrapped) continue;
@@ -465,6 +492,9 @@ void LivePerformer::after(const Renderer& r) {
         forward_ = true;   // what a tape that starts again will most likely do
     }
     endTick_ = end;
+    // Where the phrase's clock should stand at the next block, had nothing moved the tape.
+    phraseNow_ = !phraseLocked_ ? freeTicks_ : (wrapped ? startTick_ + blockTicks_ : end);
+    if (recTrack_ >= 0) phraseListen(r, r.playing() && blockTicks_ > 0.0 ? blockTicks_ : (double)kBlock / fpt);
 }
 
 }  // namespace nr

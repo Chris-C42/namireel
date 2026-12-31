@@ -108,10 +108,12 @@ ControlsCard::Did ControlsCard::button(Studio& s, Btn b, bool down) {
     return Did::Nothing;
 }
 
-// The room's EDIT layer: SOUND's PATCH page and NOTES with its moves showing have their own.
+// The room's EDIT layer: SOUND's PATCH page and NOTES with its moves showing or on a toy have their own.
 const char* ControlsCard::editLayer() const {
     if (room_ == RoomId::Sound && roomPage_ == "patch") return "patch";
     if (room_ == RoomId::Notes && roomPage_ == "moves") return "moves";
+    if (room_ == RoomId::Notes && roomPage_ == "toy") return "toy";
+    if (room_ == RoomId::Tape && roomPage_ == "chords") return "lane";
     return "edit";
 }
 
@@ -138,6 +140,12 @@ ControlsCard::View ControlsCard::view(const Studio& s) const {
         baseMap = guide::findMap("play");
         base = guide::findLayer(baseMap, pads ? "pads" : (chords ? "chords" : "keys"));
     }
+    // The clock-face chord editor is the same over every room and in either mode.
+    const bool clock = roomPage_ == "clock";
+    if (clock) {
+        baseMap = guide::findMap("tape");
+        base = guide::findLayer(baseMap, "clock");
+    }
     v.map = baseMap;
     v.layer = base;
     v.base = base;
@@ -147,6 +155,8 @@ ControlsCard::View ControlsCard::view(const Studio& s) const {
         v.held = "menu";
         v.map = always;
         v.layer = guide::findLayer(always, "menu");
+    } else if (clock) {
+        // Holding a button changes nothing the drawing does not say.
     } else if (s.isHeld(Btn::Select)) {
         v.held = "select";
         const guide::Layer* l = nullptr;
@@ -158,6 +168,8 @@ ControlsCard::View ControlsCard::view(const Studio& s) const {
             const char* layer = "select";
             if (room_ == RoomId::Sound && roomPage_ == "patch") layer = "patch-select";
             if (room_ == RoomId::Notes && roomPage_ == "moves") layer = "moves-select";
+            else if (room_ == RoomId::Notes && roomPage_ == "toy") layer = "toy-select";
+            else if (s.isHeld(Btn::R2) && guide::findLayer(baseMap, "clip")) layer = "clip";   // the clip's settings
             l = guide::findLayer(baseMap, layer);
         }
         if (!l) {
@@ -169,7 +181,7 @@ ControlsCard::View ControlsCard::view(const Studio& s) const {
         v.held = "r2";
         const guide::Layer* l = nullptr;
         if (!v.play) {
-            l = guide::findLayer(baseMap, "r2");
+            l = guide::findLayer(baseMap, room_ == RoomId::Notes && roomPage_ == "toy" ? "toy-r2" : "r2");
         } else if (!chords && s.prefs.noteLayout != NoteLayout::Thirds) {
             // In PLAY, R2 held borrows EDIT: the room's EDIT layer is what the buttons do.
             v.map = guide::findMap(roomMap);

@@ -4,6 +4,28 @@
 #   - a change, in a sentence ([A] chips, **bold**, and {blue:colour} chips work as in recipes)
 #   > link | where the guide shows it (a page of the site)
 
+== 0.10 | December 2026 | Chords that carry a song
+- **The chord lane.** In TAPE, press [Up] from track 1: a row for the song's chords. [A] places one, from the chords you have kept or from the key's own seven; the sticks change it and its length.
+> recipes/one-riff.html | One riff through many chords
+- **Clips that follow the chords.** Hold [Select] and [R2] on a clip and set it to follow: a riff, a bass line, or a pad written once changes with every chord, **with the root** or **staying close**. Change a chord later and every following clip moves with it.
+> recipes/swap-chord.html | Change a chord later
+- **Record chords.** With "record as" set to chords in the system sheet, [F1] writes each chord you play to the lane.
+> recipes/record-chords.html | Record chords to the lane
+- **The clock face.** A chord's voices as hands on a clock of twelve notes: turn one with a stick and the chord changes shape. [A] on a lane chord opens it; so does [Select] + [Up] held on the chords.
+> recipes/clock-face.html | Shape a chord on the clock
+- **Three toys** that make their own notes, each a clip on the tape: the **ring** (hits spread round a circle), the **bell buoys** (bells that drift apart and fall back into step), and the **rock pool** (pebbles bouncing between walls that ring). In NOTES, [Select] + [X] on empty tape lays one down.
+> recipes/toy-ring.html | A beat from the ring
+- On a toy, [A] re-rolls it and [X] lets every pass be different. When you like what it plays, it turns into plain notes.
+> recipes/toy-roll.html | Re-roll a toy, let it vary, keep its notes
+- **Eddy**, a new effect: a granular delay. What you played comes round again in pieces: frozen into a held texture, an octave or a fifth away, backwards, or chopped in time with the tape. Ten patches use it.
+> recipes/freeze.html | Freeze a chord and play over it
+- **A phrase under every key.** Record a short phrase once; after that each key you hold plays the whole phrase from its own note.
+> recipes/phrase.html | A phrase under every key
+- **A backing track from the lane.** A track can play the lane's chords by itself, through its strum or arpeggio. And while the tape plays, the keys show which of them are in the chord.
+> recipes/backing.html | A backing track from the chord lane
+- A tape with a clip that follows the chords, a toy, or a track that plays the lane cannot be opened by an older NamiReel; update the other Brick first.
+> updates.html | Updates
+
 == 0.9 | December 2026 | Sounds that move
 - **Moves.** While [F1] records, whatever the sticks do to the sound is kept in the clip and comes back on every pass: a filter sweep, an echo that opens up, a longer release. Instrument, both effects, and both modulators can all move.
 > recipes/make-move.html | Make a sound move

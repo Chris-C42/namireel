@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "name": "iced jetty",
+ "tags": ["ambient"],
+ "octave": 1,
+ "instrument": {
+  "id": "nami.halyard",
+  "params": {"pluck": 0.45, "ring": 0.85, "tone": 0.65, "body": 0.35, "strings": 0.92, "stretch": 0.2, "mute": 0.2, "drive": 0.0, "attack": 0.1, "decay": 0.9, "sustain": 0.8, "release": 0.85, "mode": 0.0, "glide": 0.0, "velocity": 0.5, "volume": 0.874}
+ },
+ "fx": [
+  {
+   "id": "nami.eddy",
+   "params": {"time": 0.9, "feedback": 0.8, "size": 1.0, "mix": 0.55, "sync": 0.0, "tone": 0.7, "density": 1.0, "freeze": 0.0, "interval": 0.5714, "share": 0.3, "reverse": 0.25, "spread": 1.0, "clock": 0.0, "scatter": 0.85, "shape": 1.0, "gaps": 0.0}
+  },
+  {"id": ""}
+ ]
+}

@@ -13,6 +13,7 @@
 #include "helpers.h"
 #include "model/compare.h"
 #include "model/document.h"
+#include "model/chord_follow.h"
 #include "model/edit.h"
 #include "model/fs.h"
 #include "model/music.h"
@@ -62,7 +63,7 @@ void fill(Document& doc) {
 
     Clip lead = makeClip(doc.newId(), 960, 3840);
     lead.loopLength = 1920;
-    lead.followChords = true;
+    lead.follow = FollowMode::Close;
     Note fancy = makeNote(480, 240, 72, 90);
     fancy.chance = 60;
     fancy.ratchet = 3;
@@ -250,7 +251,7 @@ TEST_CASE("project io: save then load gives an equal project and equal takes") {
     REQUIRE(p.arrangement->tracks[0]->clips.size() == 1);
     const Clip& lead = *p.arrangement->tracks[0]->clips[0];
     CHECK(lead.loopLength == 1920);
-    CHECK(lead.followChords);
+    CHECK(lead.follow == FollowMode::Close);
     REQUIRE(lead.notes.size() == 5);
     CHECK(lead.notes[3].chance == 60);
     CHECK(lead.notes[3].ratchet == 3);
@@ -303,6 +304,9 @@ TEST_CASE("project io: what the file looks like") {
     TempDir dir("format");
     Document doc;
     fill(doc);
+    // The clip that follows the chords is wave 12's (test_chord_follow.cpp): here it does not.
+    CHECK(projectFormatFor(doc.project()) == 5);
+    REQUIRE(doc.commit("no follow", setFollow(doc.arrangement(), {doc.arrangement().tracks[0]->clips[0]->id}, FollowMode::Off)));
     REQUIRE(saveProject(dir.path, doc));
     const std::string text = readText(dir.file("project.json"));
 
@@ -313,7 +317,7 @@ TEST_CASE("project io: what the file looks like") {
     CHECK(root["format"] == 1);
     CHECK(text.compare(0, 14, "{\n \"format\": 1") == 0);
     CHECK(projectFormatFor(doc.project()) == 1);
-    CHECK(kProjectFormat == 4);
+    CHECK(kProjectFormat == 5);
 
     // A module slot is its id plus exactly 32 numbers.
     const json& instrument = root["sounds"][0]["instrument"];
@@ -739,9 +743,10 @@ TEST_CASE("project io: a tape with a pattern is written as format 2, which older
 TEST_CASE("project io: a file from a newer format is refused, older and unmarked ones are read") {
     Project p;
     std::string error;
-    CHECK_FALSE(projectFromJson(R"({"format": 5, "name": "from the future"})", &p, &error));
+    CHECK_FALSE(projectFromJson(R"({"format": 6, "name": "from the future"})", &p, &error));
     CHECK(error.find("newer") != std::string::npos);
     CHECK_FALSE(projectFromJson(R"({"format": 999999999999})", &p, &error));
+    CHECK(projectFromJson(R"({"format": 5})", &p, &error));
     CHECK(projectFromJson(R"({"format": 4})", &p, &error));
     CHECK(projectFromJson(R"({"format": 3})", &p, &error));
     CHECK(projectFromJson(R"({"format": 2})", &p, &error));
@@ -770,7 +775,7 @@ TEST_CASE("project io: loading a damaged or missing file leaves the document alo
     REQUIRE(fs::removeDir(dir.file("project.json")));
 
     // Damaged contents.
-    for (const char* text : {"", "{\"format\": 1, \"arrangement\": {", "garbage", "[]", "{\"format\": 5}"}) {
+    for (const char* text : {"", "{\"format\": 1, \"arrangement\": {", "garbage", "[]", "{\"format\": 6}"}) {
         writeText(dir.file("project.json"), text);
         error.clear();
         CHECK_FALSE(loadProject(dir.path, doc, &error));

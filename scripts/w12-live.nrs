@@ -1,0 +1,203 @@
+# NamiReel wave 12, the live part: Eddy (the granular delay), a track that plays the chord lane,
+# the phrase looper, and the keys that show the lane's chord.
+#   namireel --script scripts/w12-live.nrs --shots DIR --wav FILE --data EMPTY_DIR
+
+# --- Eddy in FX 1: Select + Up from Cove, the last in the list of effects ---
+wait 20
+tap R1
+tap R1
+down Select
+wait 2
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+up Select
+wait 30
+shot w12-live-eddy-rest
+# A chord into it (L2 borrows PLAY), then its tail.
+down L2
+down Down
+down Up
+down B
+wait 60
+shot w12-live-eddy-echo
+up Down
+up Up
+up B
+up L2
+# Time and feedback up, longer grains, more of it.
+stick L 0.7 0.7
+wait 20
+stick L 0 0
+stick R 0.6 0.6
+wait 24
+stick R 0 0
+wait 4
+shot w12-live-eddy-long
+down L2
+down Left
+down Right
+wait 40
+up Left
+up Right
+up L2
+# Row 2: 1/8 dotted, and freeze thrown over the tail.
+tap R2
+wait 6
+shot w12-live-eddy-row2
+stick L 1 0
+wait 24
+stick L 0 0
+wait 30
+stick R 0 1
+wait 6
+stick R 0 0
+wait 40
+shot w12-live-eddy-frozen
+wait 60
+stick R 0 -1
+wait 6
+stick R 0 0
+# GRAINS.
+tap R1
+wait 4
+shot w12-live-eddy-grains
+stick L 1 0
+wait 40
+stick L 0 0
+stick R 0.7 0.7
+wait 20
+stick R 0 0
+down L2
+down Down
+down Up
+down B
+wait 50
+shot w12-live-eddy-grains-moved
+up Down
+up Up
+up B
+up L2
+tap R2
+wait 10
+stick L 1 0
+wait 50
+stick L 0 1
+wait 20
+stick L 0 0
+stick R -0.8 0.8
+wait 24
+stick R 0 0
+shot w12-live-eddy-grains-row2
+tap R2
+wait 60
+
+# --- A track that plays the chord lane: track 2, four chords on the lane, a bar each. ---
+chords 1 5 6 4
+down Menu
+tap R1
+up Menu
+wait 6
+tap L1                                  # ENGINE, empty: Select + Up twice for the string
+tap L1
+down Select
+wait 2
+tap Up
+tap Up
+up Select
+wait 6
+slider play
+wait 20
+shot w12-live-marks-first-chord
+down Select
+wait 14
+shot w12-live-perform-page-1
+tap R2                                  # the second page: phrase, let go, lane, marks
+wait 10
+shot w12-live-perform-page-2
+stick R 1 0                             # white: the track plays the lane
+wait 3
+stick R 0 0
+wait 10
+shot w12-live-lane-plays
+tap R2                                  # back to the first: the arpeggio's row, up
+down R2
+wait 20
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+up R2
+up Select
+wait 10
+tap Start
+wait 170                                # into the second bar: V
+shot w12-live-marks-second-chord
+wait 144                                # vi
+down Down
+wait 20
+shot w12-live-marks-third-chord
+up Down
+wait 40
+tap Start
+wait 10
+
+# --- The phrase looper on track 1 (Tide): record three notes and hear them from other keys. ---
+down Menu
+tap L1
+up Menu
+wait 6
+down Select
+wait 6
+tap R2
+wait 6
+stick L 1 0                             # blue: off to record, as there is no phrase yet
+wait 3
+stick L 0 0
+wait 6
+shot w12-live-phrase-armed
+up Select
+wait 10
+shot w12-live-phrase-listening
+tap Down 14
+wait 3
+tap Up 14
+wait 3
+tap B 30
+wait 160                                # a bar's rest ends it (144 frames at 100)
+shot w12-live-phrase-kept
+tap Start
+wait 8
+down Down
+wait 200
+shot w12-live-phrase-playing
+wait 90
+up Down
+down Left
+wait 100
+up Left
+wait 10
+tap Start
+down Select
+wait 6
+tap R2
+down R2
+wait 24
+shot w12-live-phrase-row2
+up R2
+up Select
+wait 10
+# The same from a chord, on the chord surface.
+down Select
+tap R1
+up Select
+wait 10
+down Right
+wait 150
+shot w12-live-phrase-chord
+up Right
+wait 60

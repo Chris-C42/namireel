@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "toy-ring": a ring on a drum track, its hits, steps, and turn.
+# Set-up (the introduction says so): crate dust on track 1, as in the quick start.
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+# --- set-up: crate dust on track 1 (PATCH page, hip-hop, eleven down: wave 12's Eddy patches put two before it) ---
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap R1
+tap Left
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap Down
+tap A
+wait 8
+down Menu
+tap Left
+up Menu                                 # NOTES
+wait 10
+down Select
+tap X
+up Select
+wait 8
+shot r-toy-ring-01-shelf
+tap A
+wait 60
+shot r-toy-ring-02-ring
+tap Start
+wait 120
+shot r-toy-ring-03-playing
+stick R 1 0                             # white: the hats, from 7 to 10 or so
+wait 12
+stick R 0 0
+wait 40
+shot r-toy-ring-04-hits
+down R2
+wait 6
+stick R 0 1                             # orange: the clave's steps, 12 to 15 or so
+wait 8
+stick R 0 0
+wait 30
+shot r-toy-ring-05-steps
+up R2
+wait 6
+tap R1
+wait 6
+stick L 0 1                             # green: the snare's turn
+wait 6
+stick L 0 0
+wait 30
+shot r-toy-ring-06-turn
+tap Start
+wait 10

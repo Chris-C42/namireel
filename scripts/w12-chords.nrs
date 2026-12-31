@@ -1,0 +1,302 @@
+# NamiReel wave 12 tour: the chord lane in TAPE, a riff that follows it, chords recorded to it, and the
+# clock face. About 60 seconds.
+#   namireel --script scripts/w12-chords.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144. Track 1 is Tide. A hold takes 30 frames.
+
+wait 20
+# --- NOTES: a one-bar pattern, a riff over C ---
+down Menu
+tap Left
+up Menu
+wait 4
+down Select
+tap A                           # a new pattern of 16 steps
+up Select
+wait 4
+slider play
+wait 4
+tap Down 8                      # C
+tap Up 8                        # E
+tap B 8                         # G
+tap Up 8                        # E
+tap A 8                         # C, the octave
+tap B 8                         # G
+tap Right 8                     # F
+tap Up 8                        # E
+slider edit
+wait 4
+down R2                         # four bars: the pattern four times
+stick R 0 1
+wait 50
+stick R 0 0
+up R2
+wait 8
+shot w12-chords-riff
+
+# --- TAPE: up from track 1 is the chord lane ---
+down Menu
+tap Right
+up Menu
+wait 4
+tap L3                          # the start of the tape
+wait 4
+tap Up
+wait 4
+shot w12-chords-lane-empty      # the outline is what A places: the key's first chord
+tap A                           # C, a bar
+wait 10
+stick L 0 1                     # green: the next chord to place, through the key's seven
+wait 2
+stick L 0 0
+wait 6
+stick L 0 1
+wait 2
+stick L 0 0
+wait 6
+stick L 0 1                     # F
+wait 2
+stick L 0 0
+wait 6
+tap A                           # F
+wait 8
+stick L 0 1                     # G
+wait 2
+stick L 0 0
+wait 6
+tap A                           # G
+wait 8
+stick L 0 1                     # Am
+wait 2
+stick L 0 0
+wait 6
+tap A                           # Am
+wait 8
+tap Left
+tap Left
+tap Left                        # onto the F
+wait 6
+shot w12-chords-lane            # C F G Am; the F is under the playhead, green
+stick R -1 0                    # white: a bar less is as short as this grid goes
+wait 2
+stick R 0 0
+wait 6
+
+# --- follow: Select + R2, the settings of the clip under the playhead ---
+tap Down                        # track 1
+wait 4
+down Select
+down R2
+wait 4
+stick L 1 0                     # with the root
+wait 2
+stick L 0 0
+wait 8
+shot w12-chords-follow-root     # each pass of the pattern is drawn as it plays
+stick L 1 0                     # stay close
+wait 2
+stick L 0 0
+wait 8
+shot w12-chords-follow-close
+up R2
+up Select
+wait 4
+tap L3
+tap Start
+wait 300
+shot w12-chords-playing
+wait 290
+tap Start
+wait 10
+
+# --- change a chord later: the F becomes a Dm, and the riff with it ---
+tap L3
+tap Right
+tap Up
+wait 4
+stick L 0 -1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 -1
+wait 2
+stick L 0 0
+wait 8
+shot w12-chords-swapped
+
+# --- the clock face on a lane chord: A on it ---
+tap A
+wait 20
+shot w12-chords-clock           # Dm; the C before it in outline
+stick R 1 0                     # white: the A goes up to B flat ...
+wait 2
+stick R 0 0
+wait 10
+stick R 1 0                     # ... and to B: a B diminished over D
+wait 2
+stick R 0 0
+wait 30
+shot w12-chords-clock-turned
+down X                          # green held: the D-pad steps it, an octave up here
+tap Up
+wait 6
+shot w12-chords-clock-octave
+up X
+wait 4
+tap F2
+tap B                           # done
+wait 10
+
+# --- NOTES: the chords over the roll, the notes as written and where they sound ---
+down Menu
+tap Left
+up Menu
+wait 6
+shot w12-chords-notes
+tap Start
+wait 200
+shot w12-chords-notes-playing   # in the second bar: that pass's chord, and its notes
+tap Start
+wait 10
+down Select
+down R2
+wait 4
+shot w12-chords-notes-row
+stick L 0 1                     # green: written on another chord
+wait 2
+stick L 0 0
+wait 8
+shot w12-chords-notes-written
+up R2
+up Select
+tap F2
+wait 10
+
+# --- record as chords: track 1 on the chord surface, bars 5 to 8 ---
+tap Menu
+wait 4
+row record as
+wait 2
+tap Left                        # notes, then round to chords
+wait 6
+shot w12-chords-sheet
+tap Menu
+wait 4
+down Menu
+tap Right
+up Menu
+wait 4
+tap L3
+tap Up
+tap Right
+tap Right
+tap Right
+tap Right                       # bar 5
+slider play
+wait 4
+down Select
+tap R1                          # keys to chords
+up Select
+wait 6
+tap F1
+wait 4
+down Down                       # C
+wait 130
+up Down
+wait 6
+down B                          # G, a shade early
+wait 140
+shot w12-chords-recording
+up B
+wait 6
+down Y                          # Am
+wait 130
+up Y
+tap F1
+wait 6
+tap Start
+wait 10
+slider edit
+wait 6
+shot w12-chords-recorded
+tap F2                          # one undo step
+wait 6
+shot w12-chords-undone
+
+# --- a selection from the lane down: the chords and the track together ---
+tap L3
+tap Up
+down Select
+tap Down
+tap Right
+tap Right
+wait 4
+shot w12-chords-select
+up Select
+tap Y                           # copy
+wait 4
+
+# --- the kept list: the clock face from the chord surface (Select + Up held), and duplicate ---
+slider play
+wait 4
+tap Down 20
+down Select
+tap A                           # keep C
+wait 4
+down Up
+wait 16
+shot w12-chords-list-hold       # the ring: clock
+wait 24
+up Up
+up Select
+wait 6
+tap Y                           # duplicate
+wait 6
+stick L 0 1                     # green: E to F
+wait 2
+stick L 0 0
+wait 10
+stick R 1 0                     # white: G to A flat
+wait 2
+stick R 0 0
+wait 30
+shot w12-chords-clock-kept      # Fm over C, led from C by two voices
+tap B
+wait 6
+down Select
+wait 6
+shot w12-chords-kept            # the list names it for what it is
+up Select
+wait 10
+
+# --- the controls card knows the lane, the clips' settings, and the clock ---
+slider edit
+wait 4
+tap L3
+tap Up
+tap Menu
+wait 4
+row controls
+tap A
+wait 6
+shot w12-chords-card-lane
+down Select
+down R2
+wait 4
+shot w12-chords-card-clip
+up R2
+up Select
+tap B
+wait 6
+tap Select                      # the selection goes
+tap A                           # the clock face on the lane's C
+wait 10
+tap Menu
+wait 4
+row controls
+tap A
+wait 6
+shot w12-chords-card-clock
+tap B
+wait 6
+tap B
+wait 10

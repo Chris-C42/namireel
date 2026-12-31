@@ -7,6 +7,7 @@
 
 #include "audio/machine.h"
 #include "audio/snapshot.h"
+#include "model/lane_part.h"
 
 namespace nr {
 
@@ -50,6 +51,7 @@ Project bounceSource(const Project& project, int toTrack) {
     if (toTrack >= 0 && toTrack < kTracks) {
         arr->tracks[(size_t)toTrack] = std::make_shared<TrackLane>();
         out.strips[(size_t)toTrack].solo = false;
+        out.sounds[(size_t)toTrack].perform.playLane = false;   // nor its chords
     }
     arr->loop = false;
     arr->machine = machineAt(0).id;   // nami.clean: no wobble, no hiss, no loss on the way
@@ -76,6 +78,7 @@ uint32_t bounceSources(const Project& project, int toTrack, int64_t frameFrom, i
         }
         for (const Region& r : lane.regions)
             if (r.start < frameTo && r.start + r.length > frameFrom) any = true;
+        if (playsLaneIn(p, t, framesToTicks(frameFrom, bpm), framesToTicks(frameTo, bpm))) any = true;
         if (any) bits |= 1u << t;
     }
     return bits;

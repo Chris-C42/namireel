@@ -85,6 +85,7 @@ bool Script::parse(const std::string& text, std::string& error) {
     play_ = false;
     rows_.clear();
     welcomes_.clear();
+    chords_.clear();
 
     int at = 0;           // the frame the next command lands on
     int lastUsed = -1;    // the last frame any command landed on
@@ -192,6 +193,18 @@ bool Script::parse(const std::string& text, std::string& error) {
             c.name = text;
             cmds_.push_back(c);
             lastUsed = at;
+        } else if (cmd == "chords") {
+            // Chords on the chord lane from the tape's start, a bar each: degrees of the key.
+            for (size_t i = 1; i < w.size() && problem.empty(); ++i) {
+                if (w[i].size() != 1 || w[i][0] < '1' || w[i][0] > '7') problem = "chords takes degrees from 1 to 7, e.g. chords 1 5 6 4";
+                else c.degrees.push_back(w[i][0] - '0');
+            }
+            if (args < 1) problem = "chords takes degrees from 1 to 7, e.g. chords 1 5 6 4";
+            if (problem.empty()) {
+                c.kind = Kind::Chords;
+                cmds_.push_back(c);
+                lastUsed = at;
+            }
         } else {
             problem = "unknown command: " + w[0];
         }
@@ -215,6 +228,7 @@ void Script::frame(int index, InputFrame& out, std::vector<std::string>& shots) 
     shots.clear();
     rows_.clear();
     welcomes_.clear();
+    chords_.clear();
     tracker_.beginFrame();
     const double time = double(index) / double(kScriptFps);
 
@@ -236,6 +250,7 @@ void Script::frame(int index, InputFrame& out, std::vector<std::string>& shots) 
             break;
         }
         case Kind::Welcome: welcomes_.push_back(c.name); break;
+        case Kind::Chords: chords_.push_back(c.degrees); break;
         }
     }
 

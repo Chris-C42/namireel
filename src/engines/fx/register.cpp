@@ -2,6 +2,7 @@
 // Registers the effects in this folder. Called from registerBuiltinModules().
 #include "engines/fx/barnacle.h"
 #include "engines/fx/breaker.h"
+#include "engines/fx/eddy.h"
 #include "engines/fx/grotto.h"
 #include "engines/fx/sluice.h"
 #include "engines/fx/spindrift.h"
@@ -18,6 +19,7 @@ void registerMoreEffects(ModuleRegistry& registry) {
     // Wave 9: after the five before them, so every list keeps its old order.
     registry.addEffect(&Breaker::moduleInfo(), []() -> Effect* { return new Breaker(); });
     registry.addEffect(&Spindrift::moduleInfo(), []() -> Effect* { return new Spindrift(); });
+    registry.addEffect(&Eddy::moduleInfo(), []() -> Effect* { return new Eddy(); });   // wave 12
 }
 
 }  // namespace nr

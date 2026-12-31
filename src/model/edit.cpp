@@ -7,9 +7,11 @@
 
 #include "core/slots.h"
 #include "model/automation.h"
+#include "model/chord_follow.h"
 #include "model/compare.h"
 #include "model/music.h"
 #include "model/pattern.h"
+#include "model/toy_clip.h"
 
 namespace nr {
 
@@ -117,6 +119,7 @@ void tidyLane(AutoLane& lane, int64_t clipLength) {
 // Makes a clip's contents obey the rules. The clip's length must already be > 0.
 void tidyClip(Clip& c) {
     if (c.loopLength < 0) c.loopLength = 0;
+    if (isToy(c)) c.notes.clear();   // a toy makes its own
     size_t kept = 0;
     for (size_t i = 0; i < c.notes.size(); ++i) {
         Note n = c.notes[i];
@@ -146,11 +149,13 @@ Clip reframeClip(const Clip& c, int64_t from, int64_t to, uint32_t id) {
     out.start = from;
     out.length = to - from;
     out.loopLength = c.loopLength;
-    out.followChords = c.followChords;
+    out.follow = c.follow;
+    out.written = c.written;
     out.drum = c.drum;
     out.steps = c.steps;
 
     const int64_t shift = from - c.start;
+    out.toy = shiftedToy(c, shift);
     const int64_t len = out.length;
     const bool looping = c.loopLength > 0 && int64_t(c.loopLength) < c.length;
 
@@ -1361,8 +1366,9 @@ ArrangementPtr rewriteNotes(const Arrangement& a, int track, const std::vector<N
             }
             const int64_t leftEnd = left >= 0 ? endOf(size_t(left)) : 0;
             const int64_t rightStart = right >= 0 ? clips[size_t(right)]->start : tape;
-            // A pattern never grows to take a note in: that would change how often it repeats.
-            if (left >= 0 && leftEnd >= g0 && !isPattern(*clips[size_t(left)])) {
+            // A pattern never grows to take a note in: that would change how often it repeats. A toy
+            // holds no notes at all.
+            if (left >= 0 && leftEnd >= g0 && !isPattern(*clips[size_t(left)]) && !isToy(*clips[size_t(left)])) {
                 const Clip& c = *clips[size_t(left)];
                 const int64_t floor = left > 0 ? endOf(size_t(left) - 1) : 0;
                 const int64_t from = std::max(std::min(c.start, g0), floor);
@@ -1370,7 +1376,8 @@ ArrangementPtr rewriteNotes(const Arrangement& a, int track, const std::vector<N
                 own[size_t(left)] = std::make_shared<Clip>(reframeClip(c, from, to, c.id));
                 clips[size_t(left)] = own[size_t(left)];
                 ci = left;
-            } else if (right >= 0 && rightStart <= g1 && !isPattern(*clips[size_t(right)])) {
+            } else if (right >= 0 && rightStart <= g1 && !isPattern(*clips[size_t(right)]) &&
+                       !isToy(*clips[size_t(right)])) {
                 const Clip& c = *clips[size_t(right)];
                 const int64_t ceiling = size_t(right) + 1 < clips.size() ? clips[size_t(right) + 1]->start : tape;
                 const int64_t from = std::max(std::min(c.start, g0), leftEnd);
@@ -1389,6 +1396,7 @@ ArrangementPtr rewriteNotes(const Arrangement& a, int track, const std::vector<N
             }
             changed = true;
         }
+        if (isToy(*clips[size_t(ci)])) continue;   // a toy makes its own notes and takes none
         Clip& c = mine(size_t(ci));
         if (isPattern(c)) {
             // A pattern holds one pass, on its steps: the note is folded into it there, and plays
@@ -1466,7 +1474,7 @@ void subtractSpan(std::vector<Span>& s, const Span& cut) {
 
 ArrangementPtr recordTake(const Arrangement& a, int track, int64_t rangeStart, int64_t rangeEnd,
                           const std::vector<Note>& notes, std::vector<uint32_t>& takeClips, IdSource& ids,
-                          bool overdub) {
+                          bool overdub, bool drums) {
     auto out = clone(a);
     if (!validTrack(track) || notes.empty()) return out;
     const int64_t tape = tapeLengthTicks(out->bpm);
@@ -1515,6 +1523,7 @@ ArrangementPtr recordTake(const Arrangement& a, int track, int64_t rangeStart, i
     // Patterns first: folding never moves a clip's edges.
     for (size_t i = 0; i < before.size(); ++i) {
         if (folds[i].empty()) continue;
+        if (!drums) writeHeard(a, *before[i], folds[i]);   // a pattern that follows the chords plays back what was played
         Clip folded = foldIntoPattern(*before[i], folds[i]);
         tidyClip(folded);
         if (equal(folded, *before[i])) continue;
@@ -1559,6 +1568,7 @@ ArrangementPtr recordTake(const Arrangement& a, int track, int64_t rangeStart, i
             Clip c = *clips[i];
             c.length = ends[i] - c.start;
             const bool loops = c.loopLength > 0 && c.loopLength < c.length;
+            if (!drums) writeHeard(a, c, into[i]);   // the same for a clip that follows the chords
             std::vector<Note> batch;
             batch.reserve(into[i].size());
             for (Note n : into[i]) {
@@ -1647,6 +1657,7 @@ ArrangementPtr recordTake(const Arrangement& a, int track, int64_t rangeStart, i
             c.start = r.a;
             c.length = r.b - r.a;
         }
+        if (!drums) writeHeard(a, c, add);
         for (Note& n : add) n.start = int32_t(n.start - r.a);
         std::stable_sort(add.begin(), add.end(), noteStartsBefore);
         c = mergeNotes(c, add);

@@ -10,6 +10,7 @@
 #include "ui/kit/draw.h"
 #include "ui/rooms/desk.h"
 #include "ui/rooms/edits.h"
+#include "ui/rooms/toy_tape.h"
 
 namespace nr {
 
@@ -84,6 +85,8 @@ int TapeRoom::Pages::loopChoice(const Studio& s) const {
 int TapeRoom::Pages::loopBars(const Studio& s) const { return kLoopBars[loopChoice(s)]; }
 
 CellInfo TapeRoom::Pages::cell(const Studio& s, int, int row, int hue) const {
+    if (row == 1 && room_.clipRowShows(s)) return room_.clipRow_.cell(s, room_.clipsMeant(s), hue);
+    if (row == 0 && room_.onLane_ && (hue == 1 || hue == 2)) return room_.laneCell(s, hue);
     CellInfo c;
     if (row == 0) {
         static const char* const kNames[4] = {"position", "loop", "speed", "click"};
@@ -106,6 +109,8 @@ CellInfo TapeRoom::Pages::cell(const Studio& s, int, int row, int hue) const {
 }
 
 float TapeRoom::Pages::norm(const Studio& s, int, int row, int hue) const {
+    if (row == 1 && room_.clipRowShows(s)) return room_.clipRow_.norm(s, room_.clipsMeant(s), hue);
+    if (row == 0 && room_.onLane_ && (hue == 1 || hue == 2)) return room_.laneNorm(s, hue);
     const Arrangement& a = s.arr();
     const Project& p = s.doc.project();
     if (row == 0) {
@@ -127,6 +132,8 @@ float TapeRoom::Pages::norm(const Studio& s, int, int row, int hue) const {
 }
 
 std::string TapeRoom::Pages::text(const Studio& s, int, int row, int hue) const {
+    if (row == 1 && room_.clipRowShows(s)) return room_.clipRow_.text(s, room_.clipsMeant(s), hue);
+    if (row == 0 && room_.onLane_ && (hue == 1 || hue == 2)) return room_.laneText(s, hue);
     const Arrangement& a = s.arr();
     const Project& p = s.doc.project();
     char buf[48];
@@ -211,6 +218,7 @@ bool TapeRoom::Pages::setZoom(Studio& s, int choice) {
 }
 
 bool TapeRoom::Pages::nudge(Studio& s, int, int row, int hue, float delta) {
+    if (row == 1 && room_.clipRowShows(s)) return false;
     const Project& p = s.doc.project();
     if (row == 0) {
         switch (hue) {
@@ -239,6 +247,8 @@ bool TapeRoom::Pages::nudge(Studio& s, int, int row, int hue, float delta) {
 }
 
 bool TapeRoom::Pages::step(Studio& s, int, int row, int hue, int steps) {
+    if (row == 1 && room_.clipRowShows(s)) return room_.clipRow_.step(s, room_.clipsMeant(s), hue, steps);
+    if (row == 0 && room_.onLane_ && (hue == 1 || hue == 2)) return room_.laneStep(s, hue, steps);
     const Project& p = s.doc.project();
     const Arrangement& a = s.arr();
     if (row == 0) {
@@ -298,6 +308,8 @@ bool TapeRoom::Pages::reset(Studio& s, int, int row, int hue) {
 }
 
 void TapeRoom::Pages::released(Studio& s, int, int row, int hue) {
+    room_.clipRow_.released();
+    room_.laneRun_.end();
     if (row == 0 && hue == 0) endScrub(s);
     if (row == 1 && hue == 0 && tempoPending_) {
         tempoPending_ = false;
@@ -374,13 +386,14 @@ PieceHit TapeRoom::pieceMeant(const Studio& s) const {
 void TapeRoom::stretch(Studio& s) {
     const Arrangement& a = s.arr();
     const TapePoint head = edge(s);
-    const int track = s.focus();
+    const int track = row(s);   // the chord lane is row -1
     lastEdge_ = head;
     lastFocus_ = track;
 
     TapeSelection sel;
-    sel.trackFrom = std::min(anchorTrack_, track);
-    sel.trackTo = std::max(anchorTrack_, track);
+    sel.chords = std::min(anchorTrack_, track) < 0;
+    sel.trackFrom = std::max(0, std::min(anchorTrack_, track));
+    sel.trackTo = std::max(anchorTrack_, track);   // -1, before the first, with the lane alone
     if (head.frame != anchor_.frame || head.tick != anchor_.tick) {
         // On the grid the ticks are exact; free, the frames are.
         sel.range = s.prefs.tapeSnapFree ? rangeFromFrames(a, anchor_.frame, head.frame)
@@ -389,8 +402,11 @@ void TapeRoom::stretch(Studio& s) {
     } else if (track != anchorTrack_) {
         // Over tracks only: the span of the piece it started on, or failing that one grid step.
         const PieceHit piece = pieceAt(a, anchorTrack_, anchor_.tick, anchor_.frame);
+        const ChordEvent* under = anchorTrack_ < 0 ? chordEventAt(a, anchor_.tick) : nullptr;
         if (piece) {
             sel.range = piece.range;
+        } else if (under) {
+            sel.range = rangeFromTicks(a, under->start, under->start + under->length);
         } else {
             const int64_t g = gridTicks(s);
             const int64_t from = anchor_.tick - anchor_.tick % g;
@@ -410,6 +426,9 @@ void TapeRoom::watchTape(Studio& s) {
         seenBpm_ = s.arr().bpm;
         letSelectionGo(s);
         hold_.cancel();
+        onLane_ = false;
+        pick_ = 0;
+        laneRun_.end();
         // What was copied comes along to the next tape, as in NOTES, but only the notes: audio
         // belongs to the takes of the tape it was recorded on.
         for (Clipboard& lane : clipboard_.lanes) {
@@ -491,13 +510,21 @@ void TapeRoom::toggleLoop(Studio& s) {
 bool TapeRoom::copy(Studio& s, bool announce) {
     const Arrangement& a = s.arr();
     TapeClipboard cb;
+    ChordClipboard chords = chordsMeant(s);
     const char* what = "selection";
     if (s.tapeSel.on) {
-        cb = copyTracks(a, s.tapeSel.trackFrom, s.tapeSel.trackTo, s.tapeSel.range);
-        if (cb.empty()) {
+        if (s.tapeSel.tracks()) cb = copyTracks(a, s.tapeSel.trackFrom, s.tapeSel.trackTo, s.tapeSel.range);
+        if (cb.empty() && chords.empty()) {
             if (announce) s.say("nothing in the selection");
             return false;
         }
+        if (cb.empty()) cb.clear();
+    } else if (onLane_) {
+        if (chords.empty()) {
+            if (announce) s.say("no chord here to copy");
+            return false;
+        }
+        what = "chord";
     } else {
         const PieceHit piece = pieceMeant(s);
         if (!piece) {
@@ -508,6 +535,7 @@ bool TapeRoom::copy(Studio& s, bool announce) {
         what = piece.kind == PieceKind::Clip ? "clip" : "region";
     }
     clipboard_ = std::move(cb);
+    chordHand_ = std::move(chords);
     if (announce) s.say(std::string("copy ") + what);
     return true;
 }
@@ -523,10 +551,17 @@ void TapeRoom::lift(Studio& s) {
             return;
         }
         const TapeSelection sel = s.tapeSel;
-        if (s.commit("lift selection", eraseTracks(a, sel.trackFrom, sel.trackTo, sel.range, s.doc))) {
+        ArrangementPtr next = s.doc.project().arrangement;
+        if (sel.tracks()) next = eraseTracks(*next, sel.trackFrom, sel.trackTo, sel.range, s.doc);
+        if (sel.chords) next = eraseChordRange(*next, sel.range.tickStart, sel.range.tickEnd);
+        if (s.commit("lift selection", next)) {
             s.say("lift selection");
             letSelectionGo(s);   // what it held is in hand now
         }
+        return;
+    }
+    if (onLane_) {
+        liftChord(s);
         return;
     }
     const PieceHit piece = pieceMeant(s);
@@ -540,8 +575,12 @@ void TapeRoom::lift(Studio& s) {
 
 // Select + Y. A tap lands only on free tape; held, it replaces what is in the way.
 void TapeRoom::drop(Studio& s, bool over) {
-    if (clipboard_.empty()) {
+    if (clipboard_.empty() && chordHand_.empty()) {
         s.say("nothing copied yet");
+        return;
+    }
+    if (chordHand_.empty() && onLane_) {
+        s.say("what is in hand goes on a track");
         return;
     }
     if (s.refusedWhileLocked()) return;
@@ -549,12 +588,13 @@ void TapeRoom::drop(Studio& s, bool over) {
     const TapePoint p = playhead(s);
     const TapeRange at = pointRange(p);
     const int track = s.focus();
-    const bool free = dropLandsFree(a, track, at, clipboard_);
+    const bool free = dropLandsFree(a, track, at, clipboard_) && chordsLandFree(a, p.tick, chordHand_);
     if (!free && !over) {
         s.say("in the way: hold to drop over it");
         return;
     }
-    if (!s.commit(free ? "drop" : "drop over", dropTracks(a, track, at, clipboard_, s.doc))) {
+    const ArrangementPtr tracks = dropTracks(a, track, at, clipboard_, s.doc);
+    if (!s.commit(free ? "drop" : "drop over", dropChords(*tracks, p.tick, chordHand_))) {
         s.say("no room to drop here");
         return;
     }
@@ -568,7 +608,7 @@ void TapeRoom::drop(Studio& s, bool over) {
     }
     // The playhead goes to the end of what was dropped, so drops follow one another.
     if (!running(s)) {
-        const int64_t ticks = clipboard_.ticks();
+        const int64_t ticks = std::max(clipboard_.ticks(), chordHand_.ticks);
         const int64_t to = ticks > 0 ? s.frameAtTick(p.tick + ticks) : p.frame + clipboard_.frames();
         s.locate(std::min(to, kTapeFrames));
         // Select is still down: the move was the drop's, not a stretch of the selection.
@@ -583,11 +623,18 @@ void TapeRoom::split(Studio& s) {
         ArrangementPtr next = s.doc.project().arrangement;
         for (int t = s.tapeSel.trackFrom; t <= s.tapeSel.trackTo; ++t)
             next = splitAtEdges(*next, t, s.tapeSel.range, kRangeBoth, s.doc);
+        if (s.tapeSel.chords) next = splitLane(*splitLane(*next, s.tapeSel.range.tickStart), s.tapeSel.range.tickEnd);
         if (s.commit("split", next)) s.say("split at the edges");
         else s.say("nothing to cut at the edges");
         return;
     }
     const TapePoint at = playhead(s);
+    if (onLane_) {
+        if (laneIndex(s) < 0) s.say("no chord here to split");
+        else if (s.commit("split chord", splitLane(a, at.tick))) s.say("split chord");
+        else s.say("already cut here");
+        return;
+    }
     const PieceHit piece = pieceAt(a, s.focus(), at.tick, at.frame);
     if (!piece) {
         s.say("nothing here to split");
@@ -599,6 +646,10 @@ void TapeRoom::split(Studio& s) {
 
 void TapeRoom::join(Studio& s) {
     if (s.refusedWhileLocked()) return;
+    if (onLane_ && !s.tapeSel.on) {
+        s.say("chords join by their length: white");
+        return;
+    }
     const Arrangement& a = s.arr();
     JoinCount total;
     ArrangementPtr next = s.doc.project().arrangement;
@@ -615,6 +666,7 @@ void TapeRoom::join(Studio& s) {
     }
     if (total.joined > 0 && s.commit("join", next)) s.say("join");
     else if (total.refused > 0) s.say("two recordings: bounce to make one");
+    else if (!toysMeant(s).empty()) s.say("a toy joins its own pieces only");
     else s.say("nothing to join here");
 }
 
@@ -650,6 +702,10 @@ void TapeRoom::sample(Studio& s) {
         return;
     }
     const TapeSelection& sel = s.tapeSel;
+    if (!sel.tracks()) {
+        s.say("select tracks to sample");
+        return;
+    }
     const std::string name = s.host.sampleTape(sel.trackFrom, sel.trackTo, sel.range.frameStart, sel.range.frameEnd);
     if (name.empty()) return;   // the host said why
     offered_ = name;
@@ -697,6 +753,30 @@ void TapeRoom::deleteMarkerHere(Studio& s) {
     if (s.commit("delete marker", removeMarker(a, a.markers[size_t(at)]))) s.say("delete marker");
 }
 
+// ---- toys ----
+
+// A toy keeps every other edit of this room; these are the three that are its own. Without a toy
+// under the playhead or in the selection the buttons do under R2 what they do without it.
+bool TapeRoom::toyButton(Studio& s, const BtnEvent& e) {
+    if (!e.down || !s.altRow || s.isHeld(Btn::Select)) return false;
+    if (onLane_ && !s.tapeSel.on) return false;   // on the chord lane the buttons are the lane's
+    if (e.button != Btn::A && e.button != Btn::X && e.button != Btn::Y) return false;
+    std::vector<uint32_t> toys = toysMeant(s);
+    if (toys.empty()) return false;
+    if (e.button == Btn::A) {
+        rerollToys(s, toys);
+    } else if (e.button == Btn::X) {
+        varyToys(s, toys);
+    } else if (!s.refusedWhileLocked()) {
+        meantToys_ = std::move(toys);
+        meant_ = PieceHit();
+        holdButton_ = Btn::Y;
+        tapOnly_ = kNone;
+        hold_.begin(kToyNotes, s.time);
+    }
+    return true;
+}
+
 // ---- holds ----
 
 const char* TapeRoom::holdLabel(int what) const {
@@ -706,6 +786,8 @@ const char* TapeRoom::holdLabel(int what) const {
     case kBounce: return "bounce";
     case kMarker: return "delete marker";
     case kDrop: return "drop over";
+    case kToyNotes: return "to notes";
+    case kPlace: return "place over";
     default: return "";
     }
 }
@@ -717,6 +799,8 @@ void TapeRoom::fire(Studio& s, int what) {
     case kBounce: bounce(s); break;
     case kMarker: deleteMarkerHere(s); break;
     case kDrop: drop(s, true); break;
+    case kToyNotes: toysToNotes(s, meantToys_); break;
+    case kPlace: placeChord(s, true); break;
     default: break;
     }
 }
@@ -729,6 +813,7 @@ void TapeRoom::enter(Studio& s) {
     tapOnly_ = kNone;
     selectHeld_ = false;
     ownFocusChange_ = false;
+    onLane_ = false;
     watchTape(s);
 }
 
@@ -761,18 +846,23 @@ bool TapeRoom::button(Studio& s, const BtnEvent& e) {
         case kBounce: join(s); break;
         case kMarker: addMarkerHere(s); break;
         case kDrop: drop(s, false); break;
+        case kToyNotes: s.say("hold to turn the toy into notes"); break;
+        case kPlace: placeChord(s, false); break;
         default: break;
         }
         holdButton_ = Btn::Count;
         return true;
     }
 
+    if (toyButton(s, e)) return true;
+
     // Begins the hold for `what` when holding would do something; otherwise the button still
     // waits for its release, and that is the tap.
     auto begin = [&](int what, bool canFire) {
         // The piece under the playhead now is the one this press means, to its end.
         const TapePoint at = playhead(s);
-        meant_ = s.tapeSel.on ? PieceHit() : pieceAt(s.arr(), s.focus(), at.tick, at.frame);
+        meant_ = s.tapeSel.on || onLane_ ? PieceHit() : pieceAt(s.arr(), s.focus(), at.tick, at.frame);
+        meantChord_ = onLane_ && !s.tapeSel.on ? at.tick : -1;
         holdButton_ = b;
         tapOnly_ = canFire ? int(kNone) : what;
         if (canFire) hold_.begin(what, s.time);
@@ -787,7 +877,8 @@ bool TapeRoom::button(Studio& s, const BtnEvent& e) {
             selectMoved_ = selectUsed_ = false;
             selectAt_ = e.time;
             anchor_ = lastEdge_ = edge(s);
-            anchorTrack_ = lastFocus_ = s.focus();
+            anchorTrack_ = lastFocus_ = row(s);
+            if (s.isHeld(Btn::R2)) selectUsed_ = true;   // the clips' settings, not a tap
         } else {
             // A tap, with nothing done under it, lets the selection go.
             if (selectHeld_ && !selectMoved_ && !selectUsed_ && e.time - selectAt_ < Desk::kTapSeconds) letSelectionGo(s);
@@ -803,7 +894,12 @@ bool TapeRoom::button(Studio& s, const BtnEvent& e) {
         return true;
     case Btn::Up:
     case Btn::Down:
-        if (e.down) {
+        if (e.down && (onLane_ || (b == Btn::Up && s.focus() == 0))) {
+            // Above the first track is the chord lane. The focus stays where it is.
+            onLane_ = b == Btn::Up;
+            laneRun_.end();
+            if (selectHeld_) stretch(s);
+        } else if (e.down) {
             const int before = s.focus();
             s.doc.setFocusTrack(before + (b == Btn::Up ? -1 : 1));
             // The Desk tells every room to let go when the focus changes; this change is the
@@ -826,8 +922,15 @@ bool TapeRoom::button(Studio& s, const BtnEvent& e) {
         return true;
     case Btn::A:
         if (!e.down) return true;
-        if (select) begin(kMarker, markerNear(a, playhead(s).tick, markerSlack(s)) >= 0);
-        else toggleLoop(s);
+        if (select) {
+            begin(kMarker, markerNear(a, playhead(s).tick, markerSlack(s)) >= 0);
+        } else if (onLane_) {
+            if (s.tapeSel.on) begin(kPlace, laneBlocked(s));
+            else if (laneIndex(s) >= 0) openClock(s);
+            else placeChord(s, false);
+        } else {
+            toggleLoop(s);
+        }
         return true;
     case Btn::B:
         if (!e.down) return true;
@@ -837,20 +940,22 @@ bool TapeRoom::button(Studio& s, const BtnEvent& e) {
         }
         {
             const TapePoint at = playhead(s);
-            begin(kLift, s.tapeSel.on || bool(pieceAt(a, s.focus(), at.tick, at.frame)));
+            const bool here = onLane_ ? laneIndex(s) >= 0 : bool(pieceAt(a, s.focus(), at.tick, at.frame));
+            begin(kLift, s.tapeSel.on || here);
         }
         return true;
     case Btn::X:
         if (!e.down) return true;
-        if (select) begin(kBounce, s.tapeSel.on || (a.loop && hasLoopRange(a)));
-        else begin(kPrint, bool(clipAt(a, s.focus(), playhead(s).tick)));
+        if (select) begin(kBounce, !onLane_ && (s.tapeSel.on || (a.loop && hasLoopRange(a))));
+        else begin(kPrint, !onLane_ && bool(clipAt(a, s.focus(), playhead(s).tick)));
         return true;
     case Btn::Y:
         if (!e.down) return true;
         if (select) {
             // The ring only where a drop would cover something: on free tape the tap does it.
             const bool blocked =
-                !clipboard_.empty() && !dropLandsFree(a, s.focus(), pointRange(playhead(s)), clipboard_);
+                (!clipboard_.empty() && !dropLandsFree(a, s.focus(), pointRange(playhead(s)), clipboard_)) ||
+                !chordsLandFree(a, playhead(s).tick, chordHand_);
             begin(kDrop, blocked);
         } else {
             copy(s, true);
@@ -894,6 +999,12 @@ void TapeRoom::letGo(Studio& s) {
         ownFocusChange_ = false;   // the D-pad moved the focus: nothing was interrupted
         return;
     }
+    // Another track focused from elsewhere takes the cursor off the lane. (A borrowed PLAY or the
+    // sheet does not.)
+    if (s.focus() != 0) onLane_ = false;
+    laneRun_.end();
+    clipRow_.released();
+    ear_.quiet(s);
     if (naming_.isOpen()) {
         // Leaving the room (the slider, Menu, another track) keeps the sample: under the name
         // typed if it can have it, or the one it was offered with.
@@ -908,6 +1019,7 @@ void TapeRoom::letGo(Studio& s) {
 
 void TapeRoom::update(Studio& s) {
     watchTape(s);
+    ear_.update(s);
     ownFocusChange_ = false;
     // Start, F1, and F2 are the Desk's and never reach button(): one pressed under a held Select
     // (Select + F1 punches in the other record mode) still means the Select was not a tap that
@@ -924,7 +1036,7 @@ void TapeRoom::update(Studio& s) {
     // does not stretch it by itself, or a tap of Select while it plays could leave a sliver.
     if (selectHeld_ && !running(s)) {
         const TapePoint head = edge(s);
-        if (head.frame != lastEdge_.frame || head.tick != lastEdge_.tick || s.focus() != lastFocus_) stretch(s);
+        if (head.frame != lastEdge_.frame || head.tick != lastEdge_.tick || row(s) != lastFocus_) stretch(s);
     }
 }
 
@@ -943,8 +1055,15 @@ void TapeRoom::hints(const Studio& s, std::vector<kit::Hint>& out) const {
         out.push_back(holdHint(key, "keep holding", holdLabel(holding), true));
         return;
     }
+    if (clipRowShows(s)) {
+        out.push_back(stickHint(1.f, 0.f, "follow chords"));
+        out.push_back(stickHint(0.f, 1.f, "written on"));
+        out.push_back(capHint2("SEL", "R2", s.tapeSel.on ? "the clips selected" : "the clip here", true));
+        return;
+    }
     if (s.isHeld(Btn::Select)) {
         out.push_back(dpadHint(kArmUp | kArmDown | kArmLeft | kArmRight, "select", true));
+        out.push_back(capHint("R2", "follow"));
         out.push_back(holdHint("Y", "drop", "over"));
         out.push_back(holdHint("X", "join", "bounce"));
         out.push_back(holdHint("A", "marker", "delete"));
@@ -952,6 +1071,25 @@ void TapeRoom::hints(const Studio& s, std::vector<kit::Hint>& out) const {
         out.push_back(capHint2("L1", "R1", "marker"));
         out.push_back(capHint("L3", "loop 2 bars"));
         out.push_back(capHint("R3", "click off"));
+        return;
+    }
+    if (onLane_) {
+        const bool chord = laneIndex(s) >= 0;
+        out.push_back(dpadHint(kArmLeft | kArmRight, gridStepName(s, gridTicks(s)).c_str()));
+        out.push_back(dpadHint(kArmDown, "tracks"));
+        out.push_back(s.tapeSel.on ? holdHint("A", "place", "over") : capHint("A", chord ? "clock" : "place"));
+        out.push_back(stickHint(0.f, 1.f, chord ? "chord" : "which"));
+        if (chord) out.push_back(stickHint(1.f, 0.f, "length"));
+        out.push_back(holdHint("B", "copy", "lift"));
+        out.push_back(capHint("X", "split"));
+        out.push_back(capHint("SEL", s.tapeSel.on ? "let go" : "select"));
+        return;
+    }
+    if (s.altRow && !(onLane_ && !s.tapeSel.on) && !toysMeant(s).empty()) {
+        out.push_back(capHint("A", "re-roll"));
+        out.push_back(capHint("X", "vary"));
+        out.push_back(holdHint("Y", "", "to notes"));
+        out.push_back(capHint("R2", "more", true));
         return;
     }
     // Each caption fits a short string, so the bar is built without touching the heap.

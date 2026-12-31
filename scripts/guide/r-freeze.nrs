@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "freeze": Eddy in FX 1 of track 1 (Tide) on a new tape, a chord held in it by
+# freeze, and notes played over it.
+#   wsl-build.sh guide r-freeze
+
+wait 30
+# --- 1. FX 1, and Up seven times from Cove, which a new tape has there: Eddy, the last effect ---
+tap R1
+tap R1
+wait 6
+down Select
+wait 6
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+wait 10
+shot r-freeze-01-eddy
+up Select
+wait 10
+# --- 2. feedback up (left stick), longer grains (right stick right) ---
+stick L 0 0.9
+wait 22
+stick L 0 0
+stick R 0.8 0
+wait 26
+stick R 0 0
+wait 10
+shot r-freeze-02-long
+# --- 3. row 2, a chord with L2 held ---
+tap R2
+wait 6
+down L2
+down Down
+down Up
+down B
+wait 50
+shot r-freeze-03-chord
+up Down
+up Up
+up B
+up L2
+wait 8
+# --- 4. freeze: right stick up ---
+stick R 0 1
+wait 6
+stick R 0 0
+wait 60
+shot r-freeze-04-frozen
+# --- 5. new notes over it ---
+down L2
+tap A 20
+tap X 20
+down Y
+wait 30
+shot r-freeze-05-over
+up Y
+up L2
+wait 60
+# --- 6. off again ---
+stick R 0 -1
+wait 6
+stick R 0 0
+wait 20
+shot r-freeze-06-off
+wait 60

@@ -9,20 +9,24 @@
 #include <vector>
 
 #include "audio/machine.h"
+#include "model/chord_follow.h"
 #include "model/pattern.h"
+#include "model/toy_clip.h"
 #include "ui/kit/draw.h"
 #include "ui/kit/hold.h"
 #include "ui/rooms/pattern_tape.h"
 #include "ui/rooms/tape_room.h"
+#include "ui/rooms/toy_tape.h"
 #include "ui/scene.h"
 
 namespace nr {
 
 namespace {
 
-constexpr float kMachineH = 216.f;
+constexpr float kMachineH = 208.f;
 constexpr float kRulerH = 24.f;
-constexpr float kLaneH = 34.f;
+constexpr float kChordH = 24.f;       // the chord lane, above the first track
+constexpr float kLaneH = 32.f;
 constexpr float kGutter = 44.f;
 constexpr float kTapeRight = 976.f;
 constexpr float kBarLineGap = 50.f;  // bar lines and their numbers come no closer than this
@@ -110,6 +114,7 @@ void TapeRoom::drawLaneContent(Canvas& c, Studio& s, int track, float ly, double
     }
 
     // Clips: an outline with a tick for each note, placed by time and pitch.
+    const bool pads = trackPlaysPads(s, track);
     for (const std::shared_ptr<const Clip>& cp : lane.clips) {
         const Clip& clip = *cp;
         const double fStart = double(ticksToFrames(clip.start, a.bpm));
@@ -125,15 +130,21 @@ void TapeRoom::drawLaneContent(Canvas& c, Studio& s, int track, float ly, double
         c.strokeRoundedRect(cx0 + 0.75f, top + 0.75f, cx1 - cx0 - 1.5f, h - 1.5f, 4.f, mix(t.neutral, t.background, 0.25f),
                             stroke::kHair);
         drawMoveOnTape(c, clip, a.bpm, pos, pxPerFrame, cx, std::max(x0, cx0), std::min(x1, cx1), top, h);
+        if (isToy(clip)) {
+            drawToyOnTape(c, cp, a, toyPads(s, track), pos, pxPerFrame, cx, std::max(x0, cx0), std::min(x1, cx1), top, h);
+            continue;
+        }
         if (isPattern(clip)) {
-            drawPatternOnTape(c, clip, track, a.bpm, pos, pxPerFrame, cx, x0, x1, top, h);   // its repeats shown
+            drawPatternOnTape(c, a, clip, track, pads, pos, pxPerFrame, cx, x0, x1, top, h);   // its repeats shown
             continue;
         }
         if (clip.notes.empty()) continue;
+        ClipFollower follow(a, clip, pads);   // a clip that follows the chords is drawn as it plays
         int lo = 127, hi = 0;
         for (const Note& n : clip.notes) {
-            lo = n.pitch < lo ? n.pitch : lo;
-            hi = n.pitch > hi ? n.pitch : hi;
+            const int p = follow.pitch(n, clip.start + n.start);
+            lo = p < lo ? p : lo;
+            hi = p > hi ? p : hi;
         }
         const int span = hi - lo < 12 ? 12 : hi - lo;
         const int base = (lo + hi) / 2 - span / 2;
@@ -154,7 +165,7 @@ void TapeRoom::drawLaneContent(Canvas& c, Studio& s, int track, float ly, double
             if (nx1 < x0 || nx0 > x1) continue;
             if (nx1 < nx0 + 2.f) nx1 = nx0 + 2.f;
             if (nx1 > cx1 - 2.f) nx1 = cx1 - 2.f;
-            rows.add(n.pitch, nx0 + 1.f, nx1, emit);
+            rows.add(follow.pitch(n, clip.start + n.start), nx0 + 1.f, nx1, emit);
         }
         rows.flush(emit);
         if (any) c.stroke(t.neutral, 2.5f, Cap::Butt);
@@ -284,7 +295,8 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
     // Geometry: the tape scrolls under a playhead fixed in the middle; the zoom says how many
     // bars show.
     const float rulerY = sc.y + kMachineH;
-    const float lanesY = rulerY + kRulerH;
+    const float chordY = rulerY + kRulerH;
+    const float lanesY = chordY + kChordH;
     const float lanesBottom = lanesY + kLaneH * float(kTracks);
     const float x0 = kGutter, x1 = kTapeRight;
     const float cx = (x0 + x1) * 0.5f;
@@ -309,9 +321,11 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
 
     // Focused lane.
     const int focus = s.focus();
-    c.fillRect(x0, lanesY + kLaneH * float(focus) + 1.f, x1 - x0, kLaneH - 2.f, kit::raised());
+    if (onLane_) c.fillRect(x0, chordY + 1.f, x1 - x0, kChordH - 1.f, kit::raised());
+    else c.fillRect(x0, lanesY + kLaneH * float(focus) + 1.f, x1 - x0, kLaneH - 2.f, kit::raised());
 
-    drawRuler(c, s, pos, pxPerFrame, cx, x0, x1, rulerY, lanesY, lanesBottom);
+    drawRuler(c, s, pos, pxPerFrame, cx, x0, x1, rulerY, chordY, lanesBottom);
+    drawChordLane(c, s, pos, pxPerFrame, cx, x0, x1, chordY, kChordH);
 
     // The loop, across everything.
     if (a.loop) {
@@ -344,7 +358,7 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
         if (quiet) c.restore();
 
         // A take being recorded: grows from where it began.
-        if (s.rec.on && s.rec.track == tr) {
+        if (s.rec.on && s.rec.track == tr && !s.rec.chordLane) {
             double from = double(s.rec.fromFrame);
             if (s.rec.loop && a.loop) {
                 const double li = double(ticksToFrames(a.loopIn, a.bpm));
@@ -382,7 +396,7 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
     }
     // The lines between the lanes, as one stroke.
     c.beginPath();
-    for (int tr = 1; tr < kTracks; ++tr) {
+    for (int tr = 0; tr < kTracks; ++tr) {
         const float ly = lanesY + kLaneH * float(tr);
         c.moveTo(x0, ly);
         c.lineTo(x1, ly);
@@ -426,7 +440,8 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
         const float sx0 = std::fmax(X(double(sel.range.frameStart)), x0 - 4.f);
         const float sx1 = std::fmin(X(double(sel.range.frameEnd)), x1 + 4.f);
         if (sx1 > sx0) {
-            const float sy0 = lanesY + kLaneH * float(sel.trackFrom), sy1 = lanesY + kLaneH * float(sel.trackTo + 1);
+            const float sy0 = sel.chords ? chordY : lanesY + kLaneH * float(sel.trackFrom);
+            const float sy1 = lanesY + kLaneH * float(sel.trackTo + 1);
             // While a punch is recording into it, it wears the record light.
             const Color edge = s.rec.on && s.rec.punch ? t.record : t.neutral;
             c.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0, t.neutral.alpha(0.17f));
@@ -448,7 +463,7 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
 
     // A hold in progress: the ring fills at the playhead on the focused lane.
     if (hold_.holding() != kNone) {
-        float ry = lanesY + kLaneH * (float(focus) + 0.5f);
+        float ry = onLane_ ? chordY + kChordH * 0.5f : lanesY + kLaneH * (float(focus) + 0.5f);
         if (ry < lanesY + 26.f) ry = lanesY + 26.f;
         if (ry > lanesBottom - 26.f) ry = lanesBottom - 26.f;
         kit::holdRing(c, cx + 34.f, ry, hold_.progress(s.time), holdLabel(hold_.holding()));
@@ -459,7 +474,7 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
         const float ly = lanesY + kLaneH * float(tr);
         const float my = ly + kLaneH * 0.5f;
         const Strip& st = s.doc.project().strips[(size_t)tr];
-        const bool f = tr == focus;
+        const bool f = tr == focus && !onLane_;
         if (f) c.fillRect(0.f, ly + 1.f, x0, kLaneH - 2.f, kit::raised());
         char buf[8];
         std::snprintf(buf, sizeof buf, "%d", tr + 1);
@@ -470,14 +485,19 @@ void TapeRoom::draw(Canvas& c, Studio& s, int touched) {
         kit::vMeter(c, kTapeRight + 14.f, ly + 7.f, 12.f, kLaneH - 14.f, s.live.trackPeak[tr][0], s.live.trackPeak[tr][1]);
     }
 
+    if (onLane_) c.fillRect(0.f, chordY + 1.f, x0, kChordH - 1.f, kit::raised());
+    c.text(x0 * 0.5f, chordY + kChordH * 0.5f + 1.f, "chords", Font::Medium, 11.f, onLane_ ? t.neutral : kit::dim(),
+           AlignCenter | AlignMiddle);
+
     // The caption says how much tape is showing whenever it is not the usual eight bars.
     char title[16], zoom[24] = "";
-    std::snprintf(title, sizeof title, "t%d", (focus & 7) + 1);
+    if (onLane_) std::snprintf(title, sizeof title, "chords");
+    else std::snprintf(title, sizeof title, "t%d", (focus & 7) + 1);
     if (bars != kDefaultZoomBars) std::snprintf(zoom, sizeof zoom, "%d %s", bars, bars == 1 ? "bar" : "bars");
     drawRoomCaption(c, "tape", title, zoom, 0, 1);
     // Under it, what is in hand and ready to be dropped. On its own line: the machine's
     // drawing begins not far to the right.
-    const int pieces = clipboard_.pieces();
+    const int pieces = clipboard_.pieces() + int(chordHand_.events.size());
     if (pieces > 0) {
         char note[40];
         std::snprintf(note, sizeof note, "in hand: %d %s", pieces, pieces == 1 ? "piece" : "pieces");

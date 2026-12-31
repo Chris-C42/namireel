@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "toy-roll": re-roll, vary, and turning a toy into notes.
+# Set-up (the introduction says so): a rock pool on the tape.
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+wait 30
+# --- set-up: a rock pool from bar 1, and away to SOUND ---
+down Menu
+tap Left
+up Menu                                 # NOTES
+wait 10
+down Select
+tap X
+up Select
+wait 6
+tap Right
+tap Right
+tap A
+wait 100
+down Menu
+tap Up
+up Menu
+wait 20
+# --- the recipe ---
+down Menu
+tap Left
+up Menu                                 # NOTES
+wait 10
+shot r-toy-roll-01-toy
+tap A
+wait 10
+shot r-toy-roll-02-reroll
+tap X
+wait 10
+shot r-toy-roll-03-vary
+down Menu
+tap Right
+up Menu
+wait 100
+down R2
+wait 8
+shot r-toy-roll-04-tape
+down Y
+wait 34
+up Y
+wait 8
+shot r-toy-roll-05-notes
+up R2
+wait 10

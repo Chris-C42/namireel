@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "model/chord_play.h"
+#include "model/edit.h"
 #include "model/music.h"
 #include "ui/rooms/moves.h"
 
@@ -62,6 +64,26 @@ std::string KeySurface::label(const Studio& s, int key) const {
     return noteName(scaleNoteFor(s, key), keyPrefersFlats(s.arr().root, s.arr().scale));
 }
 
+const ChordEvent* KeySurface::laneChord(const Studio& s) {
+    if (pads(s) || !s.doc.project().sounds[(size_t)s.focus()].perform.marks) return nullptr;
+    return chordEventAt(s.arr(), s.tickAtFrame(s.tapePos()));
+}
+
+void KeySurface::chordMarks(const Studio& s, uint8_t marks[kKeys]) const {
+    for (int k = 0; k < kKeys; ++k) marks[k] = 0;
+    const ChordEvent* e = laneChord(s);
+    if (!e) return;
+    const Arrangement& a = s.arr();
+    int notes[kMaxChordNotes];
+    const int n = chordNotes(e->chord, a.root, a.scale, notes);
+    const int root = chordRootPitchClass(e->chord, a.root, a.scale);
+    for (int k = 0; k < kKeys; ++k) {
+        const int pc = noteFor(s, k) % 12;
+        for (int i = 0; i < n; ++i)
+            if (notes[i] % 12 == pc) marks[k] = pc == root ? 2 : 1;
+    }
+}
+
 bool KeySurface::anySounding() const {
     for (int k = 0; k < kKeys; ++k)
         if (sounding_[k]) return true;
@@ -109,9 +131,10 @@ void KeySurface::press(Studio& s, int key) {
     if (key < 0 || key >= kKeys) return;
     if (track_ != s.focus() && anySounding()) releaseAll(s);
     track_ = s.focus();
-    // The arpeggio, or not, is decided by the first key and kept until the last is let go.
+    // The arpeggio or the phrase, or neither, is decided by the first key and kept until the last is let go.
     if (!anySounding()) {
-        viaPerformer_ = !pads(s) && s.doc.project().sounds[(size_t)track_].perform.arp != ArpMode::Off;
+        const PerformSettings& p = s.doc.project().sounds[(size_t)track_].perform;
+        viaPerformer_ = !pads(s) && (p.arp != ArpMode::Off || (p.phrase && s.doc.project().phrases[(size_t)track_].current()));
         orderCount_ = 0;
     }
     if (sounding_[key]) noteOff(s, keyNote_[key]);   // struck again under sustain

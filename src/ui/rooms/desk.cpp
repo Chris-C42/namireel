@@ -5,6 +5,7 @@
 #include <cstdio>
 
 #include "audio/machine.h"
+#include "model/chord_play.h"
 #include "model/music.h"
 #include "ui/help/gull.h"
 #include "ui/kit/draw.h"
@@ -95,8 +96,10 @@ void Desk::projectChanged() {
     keys_.forget();
     chords_.releaseAll(s_);
     chords_.forget();
+    clock_.close(s_);
+    s_.clockAsked = ClockRequest();
     performParams_.letGo(s_, nullptr);
-    performPage_.forget();
+    performPage_.forget(s_);
     quick_.forget();
     params_.letGo(s_, nullptr);
     for (int i = 0; i < 4; ++i) rooms_[i]->letGo(s_);
@@ -110,6 +113,7 @@ void Desk::projectChanged() {
 
 void Desk::setRoom(RoomId room) {
     if (room == room_) return;
+    clock_.close(s_);
     params_.letGo(s_, current().model());
     room_ = room;
     s_.room = room;
@@ -162,7 +166,7 @@ void Desk::updateMode() {
 }
 
 void Desk::watch() {
-    const bool overlay = compass_ || sheet_.isOpen();
+    const bool overlay = compass_ || sheet_.isOpen() || clock_.isOpen();
     if (s_.play == lastPlay_ && room_ == lastRoom_ && s_.focus() == lastFocus_ && overlay == lastOverlay_) return;
     keys_.releaseAll(s_);
     chords_.releaseAll(s_);
@@ -198,6 +202,11 @@ void Desk::input(const InputFrame& f) {
     watch();
 
     if (compass_ || sheet_.isOpen()) return;
+    if (clock_.isOpen()) {
+        const float axes[4] = {f.lx, f.ly, f.rx, f.ry};
+        clock_.sticks(s_, axes);
+        return;
+    }
     if (s_.play) {
         const float axes[4] = {f.lx, f.ly, f.rx, f.ry};
         const bool perform = performShowing();
@@ -205,9 +214,13 @@ void Desk::input(const InputFrame& f) {
             // Select held: the sticks set the perform page, and the chord surface's bends hold
             // still until it is let go.
             keys_.sticks(s_, 0.f, 0.f, 0.f, 0.f);
-            performParams_.sticks(s_, performPage_, 0, s_.isHeld(Btn::R2) ? 1 : 0, axes);
+            performParams_.sticks(s_, performPage_, performPage_.page(), s_.isHeld(Btn::R2) ? 1 : 0, axes);
+            if (performParams_.touched() >= 0) r2Tap_ = false;
         } else {
-            if (performWas_) performParams_.letGo(s_, &performPage_);
+            if (performWas_) {
+                performParams_.letGo(s_, &performPage_);
+                performPage_.firstPage();
+            }
             const bool chords = ChordSurface::on(s_);
             if (current().playSticks(s_, axes)) {
                 keys_.sticks(s_, 0.f, 0.f, 0.f, 0.f);
@@ -280,7 +293,8 @@ void Desk::edge(const BtnEvent& e) {
                     sheet_.close(s_);
                 } else if (!s_.refusedWhileLocked()) {   // the sheet edits the tape
                     PageModel* m = current().model();
-                    sheet_.open(s_, m ? m->pageName(s_, current().page) : std::string());
+                    sheet_.open(s_, clock_.isOpen() ? std::string("clock")
+                                                    : (m ? m->pageName(s_, current().page) : std::string()));
                 }
             }
         }
@@ -333,12 +347,28 @@ void Desk::edge(const BtnEvent& e) {
         sheet_.button(s_, b, e.down);
         return;
     }
+    if (clock_.isOpen()) {
+        clock_.button(s_, e);
+        return;
+    }
     if (s_.play) playEdge(e);
     else editEdge(e);
 }
 
 void Desk::playEdge(const BtnEvent& e) {
     const Btn b = e.button;
+    if (b != Btn::R2) {
+        if (e.down) r2Tap_ = false;
+    } else if (e.down) {
+        r2Tap_ = performShowing();
+        r2At_ = e.time;
+    } else if (r2Tap_) {
+        r2Tap_ = false;
+        if (performShowing() && e.time - r2At_ < kTapSeconds) {
+            performParams_.letGo(s_, &performPage_);
+            performPage_.turnPage();
+        }
+    }
     // A press the Desk kept below keeps its release.
     if (e.down) {
         playSwallowed_ &= ~bit(b);
@@ -491,15 +521,24 @@ void Desk::update() {
     sheet_.update(s_);
     chords_.update(s_, current());
     performPage_.sync(s_);
+    if (s_.clockAsked.of != ClockRequest::Of::None) {
+        const ClockRequest at = s_.clockAsked;
+        s_.clockAsked = ClockRequest();
+        clock_.open(s_, at);
+        watch();   // what the surface and the room had in hand is let go
+    }
+    clock_.update(s_);
+    if (clock_.isOpen() && clock_.at().of == ClockRequest::Of::Kept) chords_.setPlace(int(clock_.at().at));
 }
 
 bool Desk::compassShowing() const { return compass_ && s_.in.time - menuAt_ >= kTapSeconds - 1e-9; }
 
 bool Desk::performShowing() const {
-    return s_.play && s_.in.play && s_.isHeld(Btn::Select) && !compass_ && !sheet_.isOpen() && !KeySurface::pads(s_);
+    return s_.play && s_.in.play && s_.isHeld(Btn::Select) && !compass_ && !sheet_.isOpen() && !clock_.isOpen() &&
+           !KeySurface::pads(s_);
 }
 
-bool Desk::slotsShowing() const { return quickLayer(s_) && !compass_ && !sheet_.isOpen(); }
+bool Desk::slotsShowing() const { return quickLayer(s_) && !compass_ && !sheet_.isOpen() && !clock_.isOpen(); }
 
 void Desk::afterSnapshot() {
     if (s_.play) keys_.reapplyOffsets(s_);
@@ -523,7 +562,8 @@ void Desk::draw(Canvas& c) {
         for (int h = 0; h < 4 && touched < 0; ++h)
             if (colour_[h].down) touched = h;
     }
-    const bool overlay = compass_ || sheet_.isOpen();
+    const bool clock = clock_.isOpen();
+    const bool overlay = compass_ || sheet_.isOpen() || clock;
     const bool chords = s_.play && !overlay && ChordSurface::on(s_);
     // A card over the scene and the parameter band (the controls card, the welcome): the room
     // under it is not drawn at all.
@@ -531,7 +571,8 @@ void Desk::draw(Canvas& c) {
     if (!covered) {
         c.save();
         c.clip(sc.x, sc.y, sc.w, sc.h);
-        r.draw(c, s_, touched);
+        if (clock) clock_.draw(c, s_);
+        else r.draw(c, s_, touched);
         if (chords) chords_.drawBanner(c, s_);
         if (slotsShowing()) quick_.draw(c, s_);
         c.restore();
@@ -540,10 +581,12 @@ void Desk::draw(Canvas& c) {
     kit::CellView cells[4];
     PageModel* m = r.model();
     int rowMark = 0;
-    if (performShowing()) {
+    if (clock) {
+        clock_.cells(s_, cells);
+    } else if (performShowing()) {
         // Select held in PLAY: the track's perform settings, R2 for the second row.
         const int prow = s_.isHeld(Btn::R2) ? 1 : 0;
-        performParams_.cells(s_, performPage_, 0, prow, cells);
+        performParams_.cells(s_, performPage_, performPage_.page(), prow, cells);
         rowMark = prow + 1;
     } else {
         if (m) params_.cells(s_, *m, r.page, row(), cells);
@@ -569,6 +612,7 @@ void Desk::draw(Canvas& c) {
             keys.names[k] = keys_.label(s_, k);
             keys.held[k] = keys_.held(k);
         }
+        keys_.chordMarks(s_, keys.mark);   // the chord lane's chord at the playhead
         char buf[16];
         if (KeySurface::pads(s_)) {
             keys.shiftName = "bank";
@@ -584,7 +628,10 @@ void Desk::draw(Canvas& c) {
     }
     if (slotsShowing()) {
         static const char* const kNumbers[kQuickSlots] = {"1", "2", "3", "4", "5", "6", "7", "8"};
-        for (int k = 0; k < kQuickSlots; ++k) keys.names[k] = kNumbers[k];
+        for (int k = 0; k < kQuickSlots; ++k) {
+            keys.names[k] = kNumbers[k];
+            keys.mark[k] = 0;
+        }
     }
     kit::drawHints(c, hs, s_.play, s_.play && !overlay ? &keys : nullptr);
 
@@ -714,11 +761,16 @@ void Desk::hints(std::vector<kit::Hint>& out) const {
         out.push_back(capHint("START", s_.transport ? "stop" : "play"));
         return;
     }
+    if (clock_.isOpen()) {
+        clock_.hints(s_, out);
+        return;
+    }
     const bool select = s_.isHeld(Btn::Select);
     // In TAPE with a selection, a recording is a punch into it (app/recorder.h).
     const bool punch = room_ == RoomId::Tape && s_.tapeSel.on;
     if (s_.play) {
         if (slotsShowing()) out.push_back(dpadHint(kArmUp | kArmRight | kArmDown | kArmLeft, "slots", true));
+        if (performPage_.listening() == s_.focus()) out.push_back(stickHint(0.f, 0.f, "phrase: listening", true));
         if (ChordSurface::on(s_)) {
             chords_.hints(s_, out);
             return;
@@ -728,13 +780,19 @@ void Desk::hints(std::vector<kit::Hint>& out) const {
             const bool arp = s_.doc.project().sounds[(size_t)s_.focus()].perform.arp != ArpMode::Off;
             out.push_back(capHint2("L1", "R1", "chords"));
             out.push_back(capHint("L2", "arp on/off", arp));   // lit while it is on
-            out.push_back(capHint("R2", "arp row", s_.isHeld(Btn::R2)));
+            // A tap of R2 turns to the page with the phrase and the lane, held it shows the second row.
+            out.push_back(capHint("R2", s_.isHeld(Btn::R2) ? "row 2" : "more", s_.isHeld(Btn::R2)));
             out.push_back(stickHint(0.f, 0.f, "perform"));
             out.push_back(capHint("F2", "redo"));
             if (!s_.rec.on) out.push_back(capHint("F1", recordHint(s_, punch, true)));   // a take the other way
             return;
         }
         if (rooms_[(int)room_]->playHints(s_, out)) return;
+        // The chord the lane has here, whose notes the keys show.
+        if (const ChordEvent* e = KeySurface::laneChord(s_)) {
+            char name[24];
+            out.push_back(capHint(capChordName(e->chord, s_.arr().root, s_.arr().scale, name, sizeof name), "on the lane"));
+        }
         out.push_back(capHint2("L1", "R1", KeySurface::pads(s_) ? "bank" : "octave",
                                s_.isHeld(Btn::L1) || s_.isHeld(Btn::R1)));
         if (s_.in.play) out.push_back(capHint("L2", "sustain", keys_.sustain()));

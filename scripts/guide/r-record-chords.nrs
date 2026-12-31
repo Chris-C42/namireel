@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "record-chords": the sheet's "record as: chords", then a chord a bar on track 1 of a
+# new tape. At 100 BPM a bar is 144 frames.
+
+wait 30
+tap Menu
+wait 6
+row record as
+wait 4
+tap Left                        # round from notes to chords, the last choice
+wait 8
+shot r-record-chords-01-sheet
+tap B
+wait 6
+down Menu
+tap Right
+up Menu
+wait 6
+tap L3
+slider play
+wait 4
+down Select
+tap R1
+up Select
+wait 30
+shot r-record-chords-02-ready
+tap F1
+wait 4
+down Down                       # C
+wait 130
+up Down
+wait 8
+down B                          # G
+wait 136
+up B
+wait 8
+down Y                          # Am
+wait 60
+shot r-record-chords-03-playing
+wait 70
+up Y
+tap F1
+wait 6
+tap Start
+wait 90
+shot r-record-chords-04-done

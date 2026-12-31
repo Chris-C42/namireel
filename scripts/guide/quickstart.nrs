@@ -55,7 +55,9 @@ tap Down
 tap Down
 tap Down
 tap Down
-tap Down                                # crate dust, the tenth in hip-hop (wave 11 brought three before it)
+tap Down
+tap Down
+tap Down                                # crate dust, the twelfth in hip-hop (wave 12 brought two before it)
 wait 4                                  # four frames less, for the sixth Down: the song keeps its timing
 shot quickstart-03-crate-dust
 tap A
@@ -205,7 +207,9 @@ tap Up
 tap Up
 tap Up
 tap Up
-tap Up                                  # deep keel (eight up from crate dust)
+tap Up
+tap Up
+tap Up                                  # deep keel (ten up from crate dust)
 wait 4                                  # four frames less, for the fifth Up
 tap A
 wait 12

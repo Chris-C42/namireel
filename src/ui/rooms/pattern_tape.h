@@ -13,9 +13,10 @@
 namespace nr {
 
 // X(frame) = cx + (frame - pos) * pxPerFrame; x0..x1 is the lane's visible width; top and h the
-// box the clip's outline was drawn in. `track` is the clip's: a step's chance is diced by it.
-void drawPatternOnTape(Canvas& c, const Clip& clip, int track, double bpm, double pos, double pxPerFrame, float cx,
-                       float x0, float x1, float top, float h);
+// box the clip's outline was drawn in. `track` is the clip's: a step's chance is diced by it, and
+// `pads` that it plays a drum module. A pattern that follows the chords shows each pass as it plays.
+void drawPatternOnTape(Canvas& c, const Arrangement& a, const Clip& clip, int track, bool pads, double pos,
+                       double pxPerFrame, float cx, float x0, float x1, float top, float h);
 
 // A clip's moves on the tape (model/automation.h): the curve of the one that goes furthest, as a
 // faint line behind the notes, over every pass of the clip's loop. Nothing for a clip without moves.

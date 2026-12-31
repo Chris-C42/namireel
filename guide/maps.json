@@ -132,7 +132,7 @@
     },
     {
       "id": "tape", "room": "tape", "name": "TAPE",
-      "about": "The machine, the bars, and the eight tracks under a fixed playhead. A song is arranged here: pieces of tape are selected, copied, lifted, dropped, joined, printed, and bounced.",
+      "about": "The machine, the bars, the chord lane, and the eight tracks under a fixed playhead. A song is arranged here: pieces of tape are selected, copied, lifted, dropped, joined, printed, and bounced.",
       "layers": [
         {
           "id": "edit", "tab": "EDIT", "title": "TAPE, slider at EDIT", "slider": "edit", "held": [], "shot": "maps-tape",
@@ -144,7 +144,7 @@
             {"control": "rs-y", "label": "click", "text": "The click's level."},
             {"control": "left", "label": "step back", "text": "The playhead a grid step back."},
             {"control": "right", "label": "step on", "text": "The playhead a grid step on."},
-            {"control": "up", "label": "track above", "text": "Focus the track above.", "essential": true},
+            {"control": "up", "label": "track above", "text": "Focus the track above; from track 1, the chord lane (its own drawing below).", "essential": true},
             {"control": "down", "label": "track below", "text": "Focus the track below.", "essential": true},
             {"control": "l1", "label": "bar back", "text": "The playhead a bar back.", "essential": true},
             {"control": "r1", "label": "bar on", "text": "The playhead a bar on.", "essential": true},
@@ -165,7 +165,10 @@
             {"control": "ls-x", "label": "tempo", "text": "The tape's tempo.", "essential": true},
             {"control": "ls-y", "label": "loop start", "text": "Move the loop to start at another bar."},
             {"control": "rs-x", "label": "zoom", "text": "Bars across the screen: 1, 2, 4, 8, 16, 32, or 64. The view only; no undo step.", "essential": true},
-            {"control": "rs-y", "label": "snap", "text": "Selections snap to the grid, or are free (for cuts made by ear)."}
+            {"control": "rs-y", "label": "snap", "text": "Selections snap to the grid, or are free (for cuts made by ear)."},
+            {"control": "a", "label": "toy: re-roll", "text": "On a toy clip, or a selection with some: a new roll for each."},
+            {"control": "x", "label": "toy: vary", "text": "On a toy clip: every pass its own roll, or every pass the same."},
+            {"control": "y", "label": "toy, hold: to notes", "text": "On a toy clip: hold half a second and it becomes an ordinary clip with the notes it played.", "how": "hold"}
           ]
         },
         {
@@ -179,9 +182,55 @@
             {"control": "r1", "label": "marker after", "text": "The playhead to the next marker."},
             {"control": "l3", "label": "loop: 2 bars", "text": "The loop's length back to 2 bars."},
             {"control": "r3", "label": "click off", "text": "Turn the click off."},
+            {"control": "r2", "label": "clip: follow chords", "text": "Held as well: the settings of the clips selected, or of the one under the playhead (its own drawing below).", "how": "held"},
             {"control": "up", "label": "stretch up", "text": "Stretch the selection over the track above."},
             {"control": "down", "label": "stretch down", "text": "Stretch it over the track below. Over tracks only, it takes the span of the piece under the playhead.", "essential": true},
             {"control": "f1", "label": "punch, other mode", "text": "With a selection: record into it in the other record mode."}
+          ]
+        },
+        {
+          "id": "lane", "tab": "Chord lane", "title": "TAPE, on the chord lane ([Up] from track 1)", "slider": "edit", "held": [], "shot": "maps-tape-lane",
+          "note": "The row above the first track holds the song's chords. Clips that follow them move with them.",
+          "entries": [
+            {"control": "ls-x", "label": "position", "text": "Pull the tape across the head."},
+            {"control": "ls-y", "label": "which chord", "text": "The chord under the playhead, through the kept list (or the key's seven chords while nothing is kept); on empty lane, the chord A will place.", "essential": true},
+            {"control": "rs-x", "label": "length", "text": "The chord's length, a grid step a push. Growing takes ground from the next chord.", "essential": true},
+            {"control": "rs-y", "label": "click", "text": "The click's level."},
+            {"control": "left", "label": "step back", "text": "The playhead a grid step back."},
+            {"control": "right", "label": "step on", "text": "The playhead a grid step on.", "essential": true},
+            {"control": "up", "label": "chord lane", "text": "From track 1, up is the lane."},
+            {"control": "down", "label": "to track 1", "text": "Back down to the tracks.", "essential": true},
+            {"control": "a", "label": "place / clock", "text": "On empty lane: place the chord and go on past it. On a chord: the clock face. With a selection: place it over the whole selection (hold where chords are in the way).", "essential": true},
+            {"control": "b", "label": "copy, hold: lift", "text": "Tap: copy the chord. Hold half a second: lift it.", "essential": true},
+            {"control": "x", "label": "split", "text": "Cut the chord in two at the playhead."},
+            {"control": "y", "label": "copy", "text": "Copy the chord, or the selection."}
+          ]
+        },
+        {
+          "id": "clip", "tab": "[Select] + [R2] held", "title": "TAPE, [Select] and [R2] held: the clips' settings", "slider": "edit", "held": ["select", "r2"], "shot": "maps-tape-clip",
+          "note": "They go to every clip the selection covers, or to the one under the playhead. Drum clips do not follow.",
+          "entries": [
+            {"control": "ls-x", "label": "follow chords", "text": "Whether the notes move with the chord lane: off, with the root (the whole clip shifts, its shape kept), or stay close (each chord note to the nearest place in the new chord).", "essential": true},
+            {"control": "ls-y", "label": "written on", "text": "The chord the notes were written over: the key's chords, then those kept or used on the lane.", "essential": true}
+          ]
+        },
+        {
+          "id": "clock", "tab": "Clock face", "title": "The clock face: one chord, four hands", "slider": "edit", "held": [], "shot": "maps-clock",
+          "note": "Opened by [A] on a lane chord, or [Select] + [Up] held on the chords. The rings are the chord before.",
+          "entries": [
+            {"control": "ls-x", "label": "voice 1", "text": "The lowest voice round the clock, a semitone a push. Past twelve it is in the next octave.", "essential": true},
+            {"control": "ls-y", "label": "voice 2", "text": "The second voice.", "essential": true},
+            {"control": "rs-x", "label": "voice 3", "text": "The third voice.", "essential": true},
+            {"control": "rs-y", "label": "voice 4", "text": "The fourth voice, where the chord has one.", "essential": true},
+            {"control": "left", "label": "chord before", "text": "The chord before in the list or on the lane. With a colour's button held: that voice a semitone down.", "essential": true},
+            {"control": "right", "label": "chord after", "text": "The chord after. With a colour's button held: that voice a semitone up.", "essential": true},
+            {"control": "up", "label": "colour + up: octave", "text": "With a colour's button held: that voice an octave up."},
+            {"control": "down", "label": "octave down", "text": "With a colour's button held: that voice an octave down."},
+            {"control": "a", "label": "hear it", "text": "Tap: the chord on the track's sound. Held with the D-pad: voice 4.", "essential": true},
+            {"control": "y", "label": "duplicate", "text": "Tap: the next chord starts from this one. Held with the D-pad: voice 1.", "essential": true},
+            {"control": "b", "label": "done", "text": "Tap: close the clock. Held with the D-pad: voice 3.", "essential": true},
+            {"control": "x", "label": "voice 2", "text": "Held with the D-pad: voice 2."},
+            {"control": "select", "label": "+ colour: back", "text": "Hold and press a colour's button: that voice back to where the chord has it.", "how": "held"}
           ]
         }
       ]
@@ -275,11 +324,20 @@
           "id": "select", "tab": "[Select] held", "title": "NOTES, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-notes-select",
           "entries": [
             {"control": "a", "label": "new pattern", "text": "On empty tape: a new pattern of sixteen steps. Held on a clip: turn it into a pattern, or back.", "essential": true},
-            {"control": "x", "label": "select clip", "text": "Select every note of the clip under the cursor."},
+            {"control": "x", "label": "toys / select clip", "text": "On empty tape: the toys, clips that play themselves (their own drawing below). On a clip: select every note of it.", "essential": true},
             {"control": "y", "label": "paste", "text": "Paste at the cursor; pastes follow one another.", "essential": true},
+            {"control": "r2", "label": "clip: follow chords", "text": "Held as well: whether the clip follows the chord lane (the next drawing).", "how": "held"},
             {"control": "b", "label": "hold: delete clip", "text": "Delete the clip under the cursor: hold half a second.", "how": "hold"},
             {"control": "l1", "label": "clip before", "text": "Jump to the previous clip on the track."},
             {"control": "r1", "label": "clip after", "text": "Jump to the next clip."}
+          ]
+        },
+        {
+          "id": "clip", "tab": "[Select] + [R2] held", "title": "NOTES, [Select] and [R2] held: the clip's settings", "slider": "edit", "held": ["select", "r2"], "shot": "maps-notes-clip",
+          "note": "For the clip under the cursor. The lane's chords stand over the notes, and a thin line shows where a note sounds when a chord moves it.",
+          "entries": [
+            {"control": "ls-x", "label": "follow chords", "text": "Whether the notes move with the chord lane: off, with the root (the whole clip shifts, its shape kept), or stay close (each chord note to the nearest place in the new chord).", "essential": true},
+            {"control": "ls-y", "label": "written on", "text": "The chord the notes were written over: the key's chords, then those kept or used on the lane.", "essential": true}
           ]
         },
         {
@@ -313,6 +371,48 @@
             {"control": "b", "label": "hold: clear move", "text": "This parameter's move goes from the clip: hold half a second.", "how": "hold"},
             {"control": "l1", "label": "move before", "text": "The previous parameter this clip moves."},
             {"control": "r1", "label": "move after", "text": "The next one.", "essential": true}
+          ]
+        },
+        {
+          "id": "toy", "tab": "On a toy", "title": "NOTES, on a toy clip", "slider": "edit", "held": [], "shot": "maps-notes-toy",
+          "note": "A ring, the bell buoys, or a rock pool: a clip that makes its own notes. Its picture takes the place of the notes, and the four colours are a page of it.",
+          "entries": [
+            {"control": "ls-x", "label": "blue", "text": "The page's blue value: the first ring's hits, how many buoys, how many pebbles.", "essential": true},
+            {"control": "ls-y", "label": "green", "text": "Green: the second ring, the swell, gravity.", "essential": true},
+            {"control": "rs-x", "label": "white", "text": "White: the third ring, how long a swing is, how many walls.", "essential": true},
+            {"control": "rs-y", "label": "orange", "text": "Orange: the fourth ring, how far the buoys spread, how fast the walls turn.", "essential": true},
+            {"control": "left", "label": "step down", "text": "The outlined value one step down."},
+            {"control": "right", "label": "step up", "text": "The outlined value one step up."},
+            {"control": "up", "label": "ten up", "text": "Ten steps up."},
+            {"control": "down", "label": "ten down", "text": "Ten steps down."},
+            {"control": "a", "label": "re-roll", "text": "The same toy, thrown again. F2 brings the last roll back.", "essential": true},
+            {"control": "x", "label": "vary", "text": "On: every pass has a roll of its own, the same each time the tape plays. Off: every pass is the same.", "essential": true},
+            {"control": "l1", "label": "page before", "text": "The toy's page before."},
+            {"control": "r1", "label": "page after", "text": "What each part plays, then the clip: pass, note length, scatter, base.", "essential": true},
+            {"control": "r2", "label": "row 2", "text": "Held: the page's second row.", "how": "held", "essential": true},
+            {"control": "r3", "label": "moves", "text": "The clip's moves, over the notes the toy plays.", "how": "tap"},
+            {"control": "select", "label": "more", "text": "Held: leave the toy, turn it into notes, or delete it.", "how": "held", "essential": true}
+          ]
+        },
+        {
+          "id": "toy-r2", "tab": "On a toy, [R2] held", "title": "NOTES, on a toy clip, [R2] held", "slider": "edit", "held": ["r2"], "shot": "maps-notes-toy-r2",
+          "note": "The second row of the page showing: on the first page a ring's steps, or the pebbles' bounce; on the last, the clip's length.",
+          "entries": [
+            {"control": "ls-x", "label": "blue, row 2", "text": "The first ring's steps or level; the pebbles' bounce; buoy or wall 5; on a ring's last page the length of a step.", "essential": true},
+            {"control": "ls-y", "label": "green, row 2", "text": "The second ring's steps or level; buoy or wall 6."},
+            {"control": "rs-x", "label": "white, row 2", "text": "The third ring's steps or level; buoy or wall 7."},
+            {"control": "rs-y", "label": "orange, row 2", "text": "The fourth ring's steps or level; buoy or wall 8; on the last page how long the clip is.", "essential": true}
+          ]
+        },
+        {
+          "id": "toy-select", "tab": "On a toy, [Select] held", "title": "NOTES, on a toy clip, [Select] held", "slider": "edit", "held": ["select"], "shot": "maps-notes-toy-select",
+          "entries": [
+            {"control": "a", "label": "hold: to notes", "text": "The toy becomes an ordinary clip holding exactly the notes it played: hold half a second.", "how": "hold", "essential": true},
+            {"control": "b", "label": "hold: delete toy", "text": "Take the toy off the tape: hold half a second.", "how": "hold"},
+            {"control": "left", "label": "leave, before", "text": "Off the toy, to the tape before it."},
+            {"control": "right", "label": "leave, after", "text": "Off the toy, to the tape after it.", "essential": true},
+            {"control": "l1", "label": "clip before", "text": "Jump to the previous clip on the track."},
+            {"control": "r1", "label": "clip after", "text": "Jump to the next clip."}
           ]
         },
         {
@@ -356,7 +456,7 @@
       "layers": [
         {
           "id": "keys", "tab": "Keys", "title": "PLAY: keys", "slider": "play", "held": [], "shot": "maps-keys",
-          "note": "The eight buttons are the scale's degrees, the eighth an octave up. This is the default layout, clockwise; the system sheet has three more.",
+          "note": "The eight buttons are the scale's degrees, the eighth an octave up. This is the default layout, clockwise; the system sheet has three more. With a chord on the chord lane, the keys that are in it are filled.",
           "entries": [
             {"control": "down", "label": "1", "text": "The first degree of the scale: in C major, C.", "essential": true},
             {"control": "left", "label": "2", "text": "The second: D."},
@@ -395,7 +495,7 @@
             {"control": "rs-y", "label": "octave", "text": "The track's octave."},
             {"control": "l1", "label": "chords", "text": "Chords on the eight buttons instead (R1 too)."},
             {"control": "l2", "label": "arpeggio", "text": "The arpeggio on or off."},
-            {"control": "r2", "label": "arp row", "text": "Held as well: the perform page's second row, the arpeggio's.", "how": "held"}
+            {"control": "r2", "label": "tap: phrase, lane", "text": "Tapped: the perform page's second page, with the phrase looper, the chord lane, and the marks on the keys. Held: the page's second row, the arpeggio's on the first."}
           ]
         },
         {
@@ -459,14 +559,14 @@
             {"control": "left", "label": "list back", "text": "The list's place back."},
             {"control": "right", "label": "list on", "text": "The list's place on."},
             {"control": "down", "label": "sound it", "text": "Sound the chord at the place, while held."},
-            {"control": "up", "label": "list mode", "text": "Every button plays the list's next chord and steps on.", "essential": true},
+            {"control": "up", "label": "list, hold: clock", "text": "Tap: every button plays the list's next chord and steps on. Hold half a second: the clock face on the chord at the place.", "essential": true},
             {"control": "a", "label": "keep", "text": "Put the sounding chord (or the last) into the list after the place.", "essential": true},
             {"control": "x", "label": "replace", "text": "Replace the chord at the place."},
             {"control": "b", "label": "hold: delete", "text": "Delete the chord at the place: hold half a second.", "how": "hold"},
             {"control": "y", "label": "latch", "text": "Chords keep sounding after the button is let go, until the next."},
             {"control": "l1", "label": "keys", "text": "Back to single notes (R1 too)."},
             {"control": "l2", "label": "arpeggio", "text": "The arpeggio on or off."},
-            {"control": "r2", "label": "+ button: slots", "text": "Held as well: the eight buttons are the track's patch slots, as on the keys with Select alone.", "how": "held"},
+            {"control": "r2", "label": "+ button: slots", "text": "Held as well: the eight buttons are the track's patch slots, as on the keys with Select alone. A tap turns the perform page.", "how": "held"},
             {"control": "l3", "label": "octave down", "text": "Octave down."},
             {"control": "r3", "label": "octave up", "text": "Octave up."}
           ]

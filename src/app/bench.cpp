@@ -36,6 +36,7 @@
 #include "model/document.h"
 #include "model/fs.h"
 #include "model/project_io.h"
+#include "model/toy.h"
 
 namespace nr {
 
@@ -739,7 +740,67 @@ int runHashes(const ModuleRegistry& registry) {
         std::this_thread::sleep_for(std::chrono::nanoseconds((nowNs() - began) * 3 / 2));
     }
     std::printf("hash: all %d renders: %s\n", count, hex64(all).c_str());
+    // Lines added since, after the sum so that it stays what it was.
+    for (int v = 0; v < 3; ++v) {
+        // The phrase following the chord lane, in both modes, and a pattern of it (wave 12).
+        Project p = phraseProject(registry, "nami.tide", false);
+        auto arr = std::make_shared<Arrangement>(*p.arrangement);
+        auto lane = std::make_shared<TrackLane>(*arr->tracks[0]);
+        auto clip = std::make_shared<Clip>(*lane->clips[0]);
+        clip->follow = v == 1 ? FollowMode::Root : FollowMode::Close;
+        if (v == 2) {
+            clip->steps = 8;
+            clip->loopLength = 2 * kPPQ;
+            clip->notes.clear();
+            for (int i = 0; i < 8; ++i) {
+                Note n;
+                n.start = i * (kPPQ / 4);
+                n.pitch = uint8_t(48 + (i * 5) % 13);
+                n.ratchet = uint8_t(i == 5 ? 3 : 1);
+                n.chance = uint8_t(i == 3 ? 60 : 100);
+                clip->notes.push_back(n);
+            }
+        }
+        lane->clips[0] = clip;
+        arr->tracks[0] = lane;
+        static const int degrees[4] = {5, 3, 0, 1};
+        for (int i = 0; i < 4; ++i) {
+            ChordEvent e;
+            e.start = int64_t(i) * 2 * kPPQ;
+            e.length = 2 * kPPQ;
+            e.chord.degree = int8_t(degrees[i]);
+            if (i == 3) e.chord.quality = 1;   // D major, borrowed
+            if (i == 2) e.chord.nudge[1] = 1;
+            arr->chords.push_back(e);
+        }
+        p.arrangement = arr;
+        render("follow", v == 1 ? "root" : (v == 2 ? "pattern" : "close"), 0, p, noTakes);
+    }
     std::fflush(stdout);
+    // Wave 12, after the total so that it stays the same: each toy over two chords on a synth, and on drums.
+    for (int k = 0; k < kToyKinds; ++k) {
+        for (int v = 0; v < 2; ++v) {
+            Project p = phraseProject(registry, v == 0 ? "nami.tide" : "nami.shingle", v == 1);
+            auto arr = std::make_shared<Arrangement>(*p.arrangement);
+            ChordEvent e;
+            e.length = 4 * kPPQ;
+            arr->chords.push_back(e);
+            e.start = e.length;
+            e.chord.degree = 5;
+            arr->chords.push_back(e);
+            Clip c = *arr->tracks[0]->clips[0];
+            c.notes.clear();
+            c.loopLength = 4 * kPPQ;
+            Toy t = newToy(ToyKind(k), 12);
+            t.vary = true;
+            c.toy = std::make_shared<const Toy>(t);
+            auto lane = std::make_shared<TrackLane>();
+            lane->clips.push_back(std::make_shared<const Clip>(c));
+            arr->tracks[0] = lane;
+            p.arrangement = arr;
+            render("toy", toyKindId(ToyKind(k)), v, p, noTakes);
+        }
+    }
     return 0;
 }
 

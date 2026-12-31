@@ -224,6 +224,8 @@ struct RecordView {
     int passes = 0;          // loop passes merged so far
     std::vector<Note> notes; // played but not yet in a clip (absolute ticks); held ones run to now
     std::vector<RecordedMove> moves;   // parameters moved in this pass, the same way
+    bool chordLane = false;  // it records chords to the lane (wave 12), not anything on the track
+    std::vector<ChordEvent> chords;    // ... those of this pass so far, the last one running to now
 };
 
 // The TAPE room's selection: a stretch of tape over one track or several neighbours. Edits in
@@ -231,7 +233,27 @@ struct RecordView {
 struct TapeSelection {
     bool on = false;
     TapeRange range;                  // never empty while `on`
-    int trackFrom = 0, trackTo = 0;   // first and last track, trackFrom <= trackTo
+    int trackFrom = 0, trackTo = 0;   // first and last track; trackTo < trackFrom: none, only the lane
+    bool chords = false;              // the chord lane is in it (wave 12)
+    bool tracks() const { return trackTo >= trackFrom; }
+};
+
+// The clock face (ui/rooms/chord_clock.h) asked for: on a chord of the kept list (`at` is its place)
+// or of the lane (`at` is a tick inside it). The Desk opens it.
+struct ClockRequest {
+    enum class Of : uint8_t { None = 0, Kept = 1, Lane = 2 };
+    Of of = Of::None;
+    int64_t at = 0;
+};
+
+// The chord the chord surface is sounding, for the recorder (record as chords): `serial` goes up
+// with each strike and each change of a held chord.
+struct ChordPlayed {
+    uint32_t serial = 0;
+    bool sounding = false;
+    bool strike = false;      // a button's; false: a held chord bent or added to
+    int track = -1;
+    Chord chord;
 };
 
 constexpr int kZoomBars[7] = {1, 2, 4, 8, 16, 32, 64};
@@ -264,6 +286,8 @@ struct Studio {
     RoomId room = RoomId::Sound; // the room that is showing (the Desk keeps it)
     uint32_t tapeSerial = 0;     // goes up whenever another tape is opened or made (a rename is the same tape)
     TapeSelection tapeSel;       // the TAPE room's selection
+    ClockRequest clockAsked;     // the clock face somebody wants opened
+    ChordPlayed chordPlayed;     // what the chord surface sounds
     int sessions = 1;            // this player's session number, counted in state.json (1: the first)
     // A first-day tip the status strip shows now (ui/help/tips.h), set by the app; "" for none.
     std::string tip;

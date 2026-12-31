@@ -362,13 +362,32 @@ TEST_CASE("sends: realtime rules with every new stage running") {
     CHECK(gAudioFrees.load() == frees);
 }
 
+TEST_CASE("sends: a frozen granular delay sounds on with nothing sent to it, and sleeps once let go") {
+    TakeStore takes;
+    Project p = emptyProject();
+    giveSine(p, 0);
+    addClip(p, 0, 0, 1920).notes = {note(0, 1900)};
+    p.strips[0].send[0] = 1.f;
+    p.master.sendFx[0] = sendBusModule(*mixedRegistry().find("nami.eddy"));
+    Rig rig(p, takes);
+    rig.r.play();
+    rig.run(600);
+    rig.r.setParam(kMasterTrack, kSlotSendA, 7, 1.f);   // freeze
+    rig.run(7500);                                      // ten seconds
+    CHECK_FALSE(rig.r.bus(0).idle());
+    CHECK(peakOf(rig.run(750), 0, 48000) > 0.02f);
+    rig.r.setParam(kMasterTrack, kSlotSendA, 7, 0.f);
+    rig.run(750 * 16);
+    CHECK(rig.r.bus(0).idle());
+}
+
 TEST_CASE("sends: nothing out of bounds under random settings") {
     TakeStore takes;
     Project p = realProject(takes, 2);
     setNewTapeSends(p.master, mixedRegistry());
     p.master.fx = module("nami.sluice");
     const char* effects[] = {"", "nami.grotto", "nami.cove", "nami.sluice", "nami.swell", "nami.barnacle", "test.gain",
-                             "nami.breaker", "nami.spindrift"};
+                             "nami.breaker", "nami.spindrift", "nami.eddy"};
     const int kinds = (int)(sizeof effects / sizeof effects[0]);
     uint32_t s = 12345;
     auto rnd = [&] {

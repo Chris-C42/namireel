@@ -28,7 +28,11 @@ namespace nr {
 //      modulation source or a selector, on a pattern, or asleep because its module is not in the
 //      slot. A move of a dial of the instrument or an effect, on an ordinary clip, needs no more
 //      than 1: every build since wave 1 plays it.
-constexpr int kProjectFormat = 4;
+//   5  wave 12: what an older build would play wrongly or not at all. A clip that follows the
+//      chord lane, a toy clip (a ring, the buoys, the pool) whose notes are made as it plays,
+//      and a track that plays the chord lane itself. Each adds its own test to
+//      projectFormatFor; whatever an older build plays the same stays at its old number.
+constexpr int kProjectFormat = 5;
 int projectFormatFor(const Project& project);
 constexpr const char* kProjectFileName = "project.json";
 

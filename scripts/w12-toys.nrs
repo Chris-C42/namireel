@@ -1,0 +1,185 @@
+# NamiReel wave 12, the sequencer toys: the shelf (Select + X in NOTES on empty tape), a ring, the
+# bell buoys, and the rock pool, each with its own view and pages; re-roll and vary; a toy on a
+# drum track; toy clips in TAPE with their edits on R2; one turned into notes. About 45 seconds.
+#   namireel --script scripts/w12-toys.nrs --shots DIR --wav FILE --data EMPTY_DIR
+# At 100 BPM a beat is 36 frames and a bar 144.
+
+# --- the shelf, and a ring on the first track ---
+wait 20
+down Menu
+tap Left
+up Menu                         # NOTES
+wait 8
+down Select
+wait 4
+shot w12-toys-select            # Select held on empty tape: A a pattern, X the toys
+tap X
+up Select
+wait 6
+shot w12-toys-shelf             # the three, the ring lit
+tap Right
+tap Right
+wait 4
+shot w12-toys-shelf-pool
+tap Left
+tap Left
+tap A                           # a ring: 4 bars, passes of 2
+wait 6
+shot w12-toys-ring              # stopped at the start: the needle on each ring's first step
+tap Start
+wait 105
+shot w12-toys-ring-plays        # the rings have turned under the needle
+wait 40
+stick L 1 0                     # blue: more hits in the first ring
+wait 14
+stick L 0 0
+wait 6
+shot w12-toys-ring-hits
+down R2
+wait 2
+stick L 0 -1                    # green, R2: fewer steps in the second
+wait 24
+stick L 0 0
+wait 4
+shot w12-toys-ring-steps
+up R2
+tap R1
+wait 4
+shot w12-toys-ring-turn         # the page of turns
+tap R1
+wait 4
+shot w12-toys-ring-plays-page   # which voice each ring plays
+tap R1
+wait 4
+shot w12-toys-ring-clip         # the clip's page: pass, note, scatter, base
+tap A                           # a re-roll
+wait 8
+shot w12-toys-ring-rerolled     # another roll, another set of ghosts and gaps
+tap X                           # vary
+wait 8
+shot w12-toys-ring-vary
+stick R -1 0                    # white: the scatter to nothing
+wait 60
+stick R 0 0
+wait 8
+shot w12-toys-ring-exact        # exact: a re-roll changes nothing, and it says so
+tap A
+wait 6
+shot w12-toys-ring-exact-says
+tap Start
+wait 6
+
+# --- the bell buoys on track 3 ---
+down Menu
+tap R1
+tap R1
+up Menu                         # track 3
+wait 8
+tap Select
+down Select
+tap X
+up Select
+wait 2
+tap Right
+tap A                           # the buoys
+wait 8
+shot w12-toys-buoys
+tap Start
+wait 150
+shot w12-toys-buoys-plays
+stick L 0 1                     # green: a higher swell
+wait 20
+stick L 0 0
+stick R 0 1                     # orange: further apart
+wait 10
+stick R 0 0
+wait 30
+shot w12-toys-buoys-swell
+tap R1
+wait 20
+shot w12-toys-buoys-notes
+tap Start
+wait 6
+
+# --- the rock pool on track 2, a drum module ---
+down Menu
+tap L1
+up Menu
+wait 4
+down Menu
+tap Up
+up Menu                         # SOUND
+wait 6
+down Select
+tap Down                        # another instrument ...
+up Select
+wait 6
+down Menu
+tap Left
+up Menu
+wait 8
+down Select
+tap X
+up Select
+tap Right
+tap A                           # the pool
+wait 8
+shot w12-toys-pool
+tap Start
+wait 130
+shot w12-toys-pool-plays
+stick L 0 1                     # green: gravity
+wait 30
+stick L 0 0
+stick R 1 0                     # white: more walls
+wait 20
+stick R 0 1                     # orange: spin
+wait 20
+stick R 0 0
+wait 40
+shot w12-toys-pool-gravity
+tap R1
+wait 6
+shot w12-toys-pool-pads         # which pad each wall plays
+tap R3
+wait 6
+shot w12-toys-pool-moves        # the moves over the roll, with the toy's notes in it
+tap R3
+wait 4
+tap Start
+wait 6
+
+# --- TAPE: toys on their lanes, and their edits on R2 ---
+down Menu
+tap Right
+up Menu
+wait 8
+shot w12-toys-tape              # each with its mark, a notch at each pass
+down R2
+wait 4
+shot w12-toys-tape-r2           # over a toy, R2 offers its edits
+tap A                           # re-roll
+wait 6
+tap X                           # vary on
+wait 6
+shot w12-toys-tape-vary         # the passes differ now
+down Y
+wait 20
+shot w12-toys-tape-hold
+wait 16
+up Y                            # turned into notes
+up R2
+wait 6
+shot w12-toys-tape-notes        # the same notes, an ordinary clip
+tap F2                          # and back
+wait 6
+
+# --- a cut toy goes on as it was ---
+tap Right
+tap X                           # split at the second bar
+wait 6
+shot w12-toys-tape-split
+tap Start
+wait 160
+tap Start
+wait 10

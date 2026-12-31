@@ -98,6 +98,16 @@ const Limit kLimits[] = {
     amount("nami.spindrift", "detune", 0.f, 0.6f), amount("nami.spindrift", "shimmer", 0.1f, 0.8f),
     amount("nami.spindrift", "decay", 0.3f, 0.75f), amount("nami.spindrift", "mix", 0.15f, 0.5f),
 
+    // An echo that stays an echo: not frozen, never at the edge of feeding back for good, its
+    // grains mostly on their own pitch. "sync" and "clock" change on some rolls.
+    keep("nami.eddy", "freeze"), amount("nami.eddy", "time", 0.35f, 0.85f),
+    amount("nami.eddy", "feedback", 0.1f, 0.8f), amount("nami.eddy", "size", 0.25f, 1.f),
+    amount("nami.eddy", "density", 0.35f, 1.f), choice("nami.eddy", "sync", 0.5f),
+    amount("nami.eddy", "tone", 0.45f, 1.f), choice("nami.eddy", "interval", 0.4f),
+    amount("nami.eddy", "share", 0.1f, 0.7f), amount("nami.eddy", "reverse", 0.f, 0.7f, 2.f),
+    choice("nami.eddy", "clock", 0.25f), amount("nami.eddy", "scatter", 0.f, 0.6f),
+    amount("nami.eddy", "gaps", 0.f, 0.5f, 2.f), amount("nami.eddy", "mix", 0.15f, 0.55f),
+
     amount("nami.buoy", "rate", 0.15f, 0.8f), choice("nami.buoy", "shape", 0.5f),
     amount("nami.buoy", "phase", 0.f, 1.f), amount("nami.buoy", "fade", 0.f, 0.4f, 2.f),
     choice("nami.buoy", "sync", 0.25f), choice("nami.buoy", "trigger", 0.2f),

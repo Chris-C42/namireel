@@ -28,6 +28,8 @@ get a new sound without thinking? | On any page of SOUND, hold [Select] and pres
 try Beacon, the FM synth? | SOUND's first page: hold [Select] and press [Up] until the list reaches Beacon. | recipes/beacon.html
 try Arcade, the chip synth? | SOUND's first page: hold [Select] and press [Up] until the list reaches Arcade. | recipes/arcade.html
 turn a sample into a pad, or freeze a moment of it? | Silt, the granular instrument: hold [Select] on SOUND's first page and press [Up] until the list reaches it. | recipes/silt.html
+hold a chord for good and play over it? | Eddy, the granular delay, and its freeze. | recipes/freeze.html
+get chopped or backwards echoes, in time? | Eddy again, with sync and clock on. | recipes/chopped.html
 make a sound move the way I move the stick? | Put Tiller in MOD A, tap [L3] there, and move the left stick. | recipes/motion.html
 change a track's instrument? | In SOUND, hold [Select] and press [Up] or [Down]. | maps/sound.html#sound-select
 load a patch? | SOUND, the last page (PATCH): highlight one, press [A]. | quickstart.html#drums
@@ -40,6 +42,9 @@ change one value a step at a time? | In SOUND, the D-pad nudges the last cell yo
 add a ratchet, chance, or a lock to a step? | In a pattern in NOTES, tap [L3]: lock mode, with chance (blue) and ratchet (green). | recipes/pattern-tricks.html
 chop a beat across the pads? | Select it in TAPE, [Select] + [B] samples it, then Flotsam's kit page: chop 16. | recipes/chop.html
 make a drum pattern? | NOTES, hold [Select] and press [A]: sixteen steps. [A] places a hit. | quickstart.html#beat
+make a clip that plays itself? | In NOTES on empty tape, hold [Select] and press [X]: a ring, the bell buoys, or a rock pool. | recipes/toy-ring.html
+roll a toy again, or have every pass differ? | On the toy in NOTES, [A] re-rolls and [X] switches vary. | recipes/toy-roll.html
+turn a toy into notes? | On the toy in NOTES, hold [Select] and hold [A]. | recipes/toy-roll.html
 make a pattern longer? | In the pattern, hold [R2] and push the right stick up: repeats. | quickstart.html#loop
 write notes one at a time? | NOTES, slider up to PLAY with the tape stopped: each key writes and steps on. [L2] ties. | quickstart.html#bass
 delete a note? | NOTES in EDIT: put the cursor on it and press [B]. | maps/notes.html#notes-edit
@@ -47,8 +52,14 @@ change the grid? | NOTES: hold [R2], push the right stick left or right. | quick
 
 == Playing
 use the arpeggio? | In PLAY, hold [Select] and press [L2]. [Select] + [R2] shows its pattern, rate, octaves, and gate. | recipes/arp.html
+play a whole phrase from one key? | In PLAY, hold [Select] and tap [R2]: the phrase looper. | recipes/phrase.html
+have a track play the chords by itself? | In PLAY, hold [Select], tap [R2], and push the right stick right: the track plays the chord lane. | recipes/backing.html
+see which keys fit the chord? | With chords on the lane, the keys that are in the one at the playhead fill in. | recipes/backing.html
 keep a chord progression and play it back? | On the chords, [Select] + [A] keeps a chord; [Select] + [Up] is list mode. | recipes/chord-tricks.html
 play chords? | Slider up, hold [Select] and press [R1]. Every button is a chord of the key. | quickstart.html#chords
+make a riff follow the chords? | TAPE: put chords on the chord lane ([Up] from track 1), then [Select] + [R2] on the clip: follow chords. | recipes/one-riff.html
+change a chord in a finished song? | TAPE, on the chord lane: the left stick up or down changes the chord under the playhead. | recipes/swap-chord.html
+move one voice of a chord? | Hold [Select] and hold [Up] on the chords: the clock face. | recipes/clock-face.html
 add a seventh to a chord? | Hold the free thumb's stick up while you play it (right stick for D-pad chords). | quickstart.html#chords
 go up an octave? | In PLAY, [R1]. [L1] goes down. | maps/play.html#play-keys
 change the key or the scale? | The system sheet's key and scale rows. | maps/sheet.html
@@ -56,6 +67,7 @@ change the tempo? | The system sheet's tempo row: [L1] / [R1] by ten, Left / Rig
 
 == Recording
 record a sample with the microphone? | Drift's sample cell, past the last sample: record. [A] opens the panel. | recipes/mic-sample.html
+record chords instead of notes? | The sheet's record as row: chords. Then [F1] on a track that plays chords. | recipes/record-chords.html
 record the microphone or a track's sound onto the tape? | The sheet's record as row, then [F1]. | recipes/mic-tape.html
 add notes to a take without cutting it? | The sheet's record row: overdub. | recipes/overdub.html
 record? | [F1] records the focused track, from any room; [F1] again stops. | quickstart.html#take

@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "backing": track 2 plays the chord lane. The lane's chords (C G Am F, a bar each)
+# are put there by the script: the recipe says that it needs some.
+#   wsl-build.sh guide r-backing
+
+wait 30
+chords 1 5 6 4
+wait 6
+# --- 1. track 2, an instrument: Up twice from empty is the string, Halyard ---
+down Menu
+tap R1
+up Menu
+wait 10
+down Select
+wait 6
+tap Up
+tap Up
+wait 10
+shot r-backing-01-instrument
+up Select
+wait 6
+# --- 2. PLAY, Select held, R2 tapped ---
+slider play
+wait 6
+down Select
+wait 6
+tap R2
+wait 14
+shot r-backing-02-page
+# --- 3. white: the lane ---
+stick R 1 0
+wait 3
+stick R 0 0
+wait 14
+shot r-backing-03-plays
+up Select
+wait 6
+# --- 4. the tape ---
+tap Start
+wait 190
+shot r-backing-04-running
+# --- 5. Select + L2: the arpeggio ---
+down Select
+wait 4
+tap L2
+wait 14
+shot r-backing-05-arp
+up Select
+wait 60
+# --- 6. track 1, and the filled keys ---
+down Menu
+tap L1
+up Menu
+wait 10
+down Down
+wait 14
+up Down
+down Right
+wait 20
+shot r-backing-06-over
+up Right
+wait 40
+tap Start
+wait 10

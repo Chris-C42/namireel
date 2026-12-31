@@ -122,6 +122,9 @@ public:
     // Scripted runs (the `welcome` command, wave 9): show the welcome card as if welcome.txt held
     // `text` (its first line a name, the rest a note).
     void showWelcome(const std::string& text);
+    // Scripted runs (the `chords` command, wave 12): chords on the chord lane from the tape's start, a
+    // bar each, by their degrees of the key (1 to 7), as one undo step.
+    void putChords(const std::vector<int>& degrees);
 
 private:
     struct Impl;

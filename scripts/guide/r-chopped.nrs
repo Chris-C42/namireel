@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The guide's recipe "chopped": Eddy in FX 1 of track 1 (Tide) on a new tape, on the tape's grid.
+#   wsl-build.sh guide r-chopped
+
+wait 30
+tap R1
+tap R1
+wait 6
+down Select
+wait 6
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+tap Up
+wait 10
+shot r-chopped-01-eddy
+up Select
+wait 10
+# --- 2. size down (right stick left) to about 80 ms, feedback up a little ---
+stick R -0.8 0
+wait 40
+stick R 0 0
+stick L 0 0.7
+wait 16
+stick L 0 0
+wait 6
+shot r-chopped-02-short
+# --- 3. row 2: sync, blue, three pushes to 1/8 ---
+tap R2
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 10
+shot r-chopped-03-sync
+# --- 4. GRAINS, row 2: clock, blue, five pushes to 1/16; shape down to 0; gaps up ---
+tap R1
+tap R2
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 6
+stick L 1 0
+wait 3
+stick L 0 0
+wait 10
+shot r-chopped-04-clock
+stick R -1 0
+wait 80
+stick R 0 0.8
+wait 44
+stick R 0 0
+wait 10
+shot r-chopped-05-gaps
+# --- 6. the tape running, a chord ---
+tap Start
+wait 10
+down L2
+down Down
+down Up
+down B
+wait 30
+up Down
+up Up
+up B
+wait 30
+shot r-chopped-06-play
+up L2
+wait 90
+tap Start
+wait 10

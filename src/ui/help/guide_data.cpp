@@ -162,6 +162,9 @@ const Entry ktape_r2[] = {
     {"ls-y", "loop start", false, ""},
     {"rs-x", "zoom", true, ""},
     {"rs-y", "snap", false, ""},
+    {"a", "toy: re-roll", false, ""},
+    {"x", "toy: vary", false, ""},
+    {"y", "toy, hold: to notes", false, "hold"},
 };
 const Entry ktape_select[] = {
     {"y", "drop, hold: over", true, ""},
@@ -172,9 +175,43 @@ const Entry ktape_select[] = {
     {"r1", "marker after", false, ""},
     {"l3", "loop: 2 bars", false, ""},
     {"r3", "click off", false, ""},
+    {"r2", "clip: follow chords", false, "held"},
     {"up", "stretch up", false, ""},
     {"down", "stretch down", true, ""},
     {"f1", "punch, other mode", false, ""},
+};
+const Entry ktape_lane[] = {
+    {"ls-x", "position", false, ""},
+    {"ls-y", "which chord", true, ""},
+    {"rs-x", "length", true, ""},
+    {"rs-y", "click", false, ""},
+    {"left", "step back", false, ""},
+    {"right", "step on", true, ""},
+    {"up", "chord lane", false, ""},
+    {"down", "to track 1", true, ""},
+    {"a", "place / clock", true, ""},
+    {"b", "copy, hold: lift", true, ""},
+    {"x", "split", false, ""},
+    {"y", "copy", false, ""},
+};
+const Entry ktape_clip[] = {
+    {"ls-x", "follow chords", true, ""},
+    {"ls-y", "written on", true, ""},
+};
+const Entry ktape_clock[] = {
+    {"ls-x", "voice 1", true, ""},
+    {"ls-y", "voice 2", true, ""},
+    {"rs-x", "voice 3", true, ""},
+    {"rs-y", "voice 4", true, ""},
+    {"left", "chord before", true, ""},
+    {"right", "chord after", true, ""},
+    {"up", "colour + up: octave", false, ""},
+    {"down", "octave down", false, ""},
+    {"a", "hear it", true, ""},
+    {"y", "duplicate", true, ""},
+    {"b", "done", true, ""},
+    {"x", "voice 2", false, ""},
+    {"select", "+ colour: back", false, "held"},
 };
 const Entry kmix_edit[] = {
     {"ls-x", "blue: level", true, ""},
@@ -237,11 +274,16 @@ const Entry knotes_r2[] = {
 };
 const Entry knotes_select[] = {
     {"a", "new pattern", true, ""},
-    {"x", "select clip", false, ""},
+    {"x", "toys / select clip", true, ""},
     {"y", "paste", true, ""},
+    {"r2", "clip: follow chords", false, "held"},
     {"b", "hold: delete clip", false, "hold"},
     {"l1", "clip before", false, ""},
     {"r1", "clip after", false, ""},
+};
+const Entry knotes_clip[] = {
+    {"ls-x", "follow chords", true, ""},
+    {"ls-y", "written on", true, ""},
 };
 const Entry knotes_moves[] = {
     {"ls-x", "time", true, ""},
@@ -268,6 +310,37 @@ const Entry knotes_moves_select[] = {
     {"b", "hold: clear move", false, "hold"},
     {"l1", "move before", false, ""},
     {"r1", "move after", true, ""},
+};
+const Entry knotes_toy[] = {
+    {"ls-x", "blue", true, ""},
+    {"ls-y", "green", true, ""},
+    {"rs-x", "white", true, ""},
+    {"rs-y", "orange", true, ""},
+    {"left", "step down", false, ""},
+    {"right", "step up", false, ""},
+    {"up", "ten up", false, ""},
+    {"down", "ten down", false, ""},
+    {"a", "re-roll", true, ""},
+    {"x", "vary", true, ""},
+    {"l1", "page before", false, ""},
+    {"r1", "page after", true, ""},
+    {"r2", "row 2", true, "held"},
+    {"r3", "moves", false, "tap"},
+    {"select", "more", true, "held"},
+};
+const Entry knotes_toy_r2[] = {
+    {"ls-x", "blue, row 2", true, ""},
+    {"ls-y", "green, row 2", false, ""},
+    {"rs-x", "white, row 2", false, ""},
+    {"rs-y", "orange, row 2", true, ""},
+};
+const Entry knotes_toy_select[] = {
+    {"a", "hold: to notes", true, "hold"},
+    {"b", "hold: delete toy", false, "hold"},
+    {"left", "leave, before", false, ""},
+    {"right", "leave, after", true, ""},
+    {"l1", "clip before", false, ""},
+    {"r1", "clip after", false, ""},
 };
 const Entry knotes_play[] = {
     {"down", "key 1", true, ""},
@@ -322,7 +395,7 @@ const Entry kplay_keys_select[] = {
     {"rs-y", "octave", false, ""},
     {"l1", "chords", false, ""},
     {"l2", "arpeggio", false, ""},
-    {"r2", "arp row", false, "held"},
+    {"r2", "tap: phrase, lane", false, ""},
 };
 const Entry kplay_pads[] = {
     {"down", "pad 1", true, ""},
@@ -370,7 +443,7 @@ const Entry kplay_chords_select[] = {
     {"left", "list back", false, ""},
     {"right", "list on", false, ""},
     {"down", "sound it", false, ""},
-    {"up", "list mode", true, ""},
+    {"up", "list, hold: clock", true, ""},
     {"a", "keep", true, ""},
     {"x", "replace", false, ""},
     {"b", "hold: delete", false, "hold"},
@@ -395,8 +468,11 @@ const Layer kLayers_sound[] = {
 };
 const Layer kLayers_tape[] = {
     {"edit", "EDIT", "TAPE, slider at EDIT", "edit", {"", ""}, 0, "With no selection, an edit acts on the piece under the playhead on the focused track. Anything that takes work off the tape wants a hold.", ktape_edit, 19},
-    {"r2", "[R2] held", "TAPE, [R2] held", "edit", {"r2", ""}, 1, "", ktape_r2, 4},
-    {"select", "[Select] held", "TAPE, [Select] held", "edit", {"select", ""}, 1, "", ktape_select, 11},
+    {"r2", "[R2] held", "TAPE, [R2] held", "edit", {"r2", ""}, 1, "", ktape_r2, 7},
+    {"select", "[Select] held", "TAPE, [Select] held", "edit", {"select", ""}, 1, "", ktape_select, 12},
+    {"lane", "Chord lane", "TAPE, on the chord lane ([Up] from track 1)", "edit", {"", ""}, 0, "The row above the first track holds the song's chords. Clips that follow them move with them.", ktape_lane, 12},
+    {"clip", "[Select] + [R2] held", "TAPE, [Select] and [R2] held: the clips' settings", "edit", {"select", "r2"}, 2, "They go to every clip the selection covers, or to the one under the playhead. Drum clips do not follow.", ktape_clip, 2},
+    {"clock", "Clock face", "The clock face: one chord, four hands", "edit", {"", ""}, 0, "Opened by [A] on a lane chord, or [Select] + [Up] held on the chords. The rings are the chord before.", ktape_clock, 13},
 };
 const Layer kLayers_mix[] = {
     {"edit", "EDIT", "MIX, slider at EDIT", "edit", {"", ""}, 0, "", kmix_edit, 16},
@@ -406,16 +482,20 @@ const Layer kLayers_mix[] = {
 const Layer kLayers_notes[] = {
     {"edit", "EDIT", "NOTES, slider at EDIT", "edit", {"", ""}, 0, "", knotes_edit, 19},
     {"r2", "[R2] held", "NOTES, [R2] held: the view", "edit", {"r2", ""}, 1, "On a pattern the row is its shape instead: step length, rows, the number of steps, and how many times it repeats.", knotes_r2, 4},
-    {"select", "[Select] held", "NOTES, [Select] held", "edit", {"select", ""}, 1, "", knotes_select, 6},
+    {"select", "[Select] held", "NOTES, [Select] held", "edit", {"select", ""}, 1, "", knotes_select, 7},
+    {"clip", "[Select] + [R2] held", "NOTES, [Select] and [R2] held: the clip's settings", "edit", {"select", "r2"}, 2, "For the clip under the cursor. The lane's chords stand over the notes, and a thin line shows where a note sounds when a chord moves it.", knotes_clip, 2},
     {"moves", "Moves ([R3])", "NOTES, the moves ([R3] tapped)", "edit", {"", ""}, 0, "A move is a curve for one parameter of the track's sound, kept in the clip. [F1] records them from the sticks in SOUND; here they are drawn and changed.", knotes_moves, 16},
     {"moves-select", "Moves, [Select] held", "NOTES, the moves, [Select] held", "edit", {"select", ""}, 1, "", knotes_moves_select, 6},
+    {"toy", "On a toy", "NOTES, on a toy clip", "edit", {"", ""}, 0, "A ring, the bell buoys, or a rock pool: a clip that makes its own notes. Its picture takes the place of the notes, and the four colours are a page of it.", knotes_toy, 15},
+    {"toy-r2", "On a toy, [R2] held", "NOTES, on a toy clip, [R2] held", "edit", {"r2", ""}, 1, "The second row of the page showing: on the first page a ring's steps, or the pebbles' bounce; on the last, the clip's length.", knotes_toy_r2, 4},
+    {"toy-select", "On a toy, [Select] held", "NOTES, on a toy clip, [Select] held", "edit", {"select", ""}, 1, "", knotes_toy_select, 6},
     {"play", "PLAY: step entry", "NOTES, slider at PLAY, tape stopped", "play", {"", ""}, 0, "The keys (or pads) write what they play at the cursor and step on. With the tape running they just play.", knotes_play, 7},
 };
 const Layer kLayers_sheet[] = {
     {"open", "The sheet open", "The system sheet open", "any", {"", ""}, 0, "Every tape value changed while the sheet is open is one undo step when it closes. The player's settings are not undo steps; they are kept for next time.", ksheet_open, 8},
 };
 const Layer kLayers_play[] = {
-    {"keys", "Keys", "PLAY: keys", "play", {"", ""}, 0, "The eight buttons are the scale's degrees, the eighth an octave up. This is the default layout, clockwise; the system sheet has three more.", kplay_keys, 17},
+    {"keys", "Keys", "PLAY: keys", "play", {"", ""}, 0, "The eight buttons are the scale's degrees, the eighth an octave up. This is the default layout, clockwise; the system sheet has three more. With a chord on the chord lane, the keys that are in it are filled.", kplay_keys, 17},
     {"keys-select", "Keys, [Select] held", "PLAY: keys, [Select] held", "play", {"select", ""}, 1, "The track's eight patch slots, kept with the tape. The sticks set the perform page.", kplay_keys_select, 15},
     {"pads", "Pads", "PLAY: pads (a drum track)", "play", {"", ""}, 0, "On a drum module the eight buttons are pads, whatever the note layout.", kplay_pads, 11},
     {"pads-select", "Pads, [Select] held", "PLAY: pads, [Select] held", "play", {"select", ""}, 1, "The track's eight patch slots, kept with the tape: whole drum sounds to switch between.", kplay_pads_select, 9},
@@ -428,9 +508,9 @@ const Layer kLayers_play[] = {
 const Map kMaps[] = {
     {"always", "always", "Always", kLayers_always, 3},
     {"sound", "sound", "SOUND", kLayers_sound, 4},
-    {"tape", "tape", "TAPE", kLayers_tape, 3},
+    {"tape", "tape", "TAPE", kLayers_tape, 6},
     {"mix", "mix", "MIX", kLayers_mix, 3},
-    {"notes", "notes", "NOTES", kLayers_notes, 6},
+    {"notes", "notes", "NOTES", kLayers_notes, 10},
     {"sheet", "sheet", "System sheet", kLayers_sheet, 1},
     {"play", "play", "PLAY", kLayers_play, 6},
 };

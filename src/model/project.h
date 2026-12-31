@@ -16,6 +16,8 @@
 #include "model/kit.h"
 #include "model/motion.h"
 #include "model/perform.h"
+#include "model/phrase.h"
+#include "model/toy.h"
 
 namespace nr {
 
@@ -32,6 +34,7 @@ struct Note {
     uint8_t ratchet = 1;        // repeats inside the note's length
     int16_t micro = 0;          // timing offset in ticks, applied on playback
     bool glide = false;         // slide into the next note
+    bool fixed = false;         // plays as written even where its clip follows the chords (wave 12)
 };
 
 struct AutoPoint {
@@ -56,16 +59,44 @@ struct AutoLane {
 // other is brought inside.
 constexpr float kNoLock = -2.f;
 
+struct Chord {
+    int8_t degree = 0;          // 0..6 in the tape's scale
+    uint8_t quality = 0;        // 0 = diatonic; other values name an override (see model/music.h)
+    uint8_t extensions = 0;     // bits: 1 = 6, 2 = 7, 4 = maj7, 8 = 9
+    int8_t voicing = 0;         // steps up or down the voicing ladder
+    int8_t octave = 0;
+    int8_t nudge[4] = {0, 0, 0, 0};   // per-voice semitone offsets from the clock-face editor
+};
+
+// How a clip's notes move with the chord lane (model/chord_follow.h). Drum clips never do.
+enum class FollowMode : uint8_t {
+    Off = 0,    // as written
+    Root = 1,   // the whole clip shifts with the chord's root and keeps its shape
+    Close = 2   // each note goes to the nearest place the new chord has for it
+};
+constexpr int kFollowModes = 3;
+
+// The chord a following clip's notes were written against, with the key they were written in, so
+// that a change of the tape's key moves the clip as a change of chord does.
+struct ChordRef {
+    Chord chord;
+    uint8_t root = 0;
+    uint8_t scale = 0;
+};
+
 struct Clip {
     uint32_t id = 0;
     int64_t start = 0;          // on the tape
     int64_t length = 0;
     int32_t loopLength = 0;     // when > 0 and < length, the first loopLength ticks repeat
-    bool followChords = false;
+    FollowMode follow = FollowMode::Off;   // the chord lane moves its notes (wave 12)
+    ChordRef written;           // ... from this chord; means nothing while `follow` is off
     bool drum = false;          // shown as a drum grid
     uint8_t steps = 0;          // a pattern (model/pattern.h): its loop is this many steps; 0 = not one
     std::vector<Note> notes;    // sorted by start
     std::vector<AutoLane> lanes;
+    ToyPtr toy;                 // a sequencer toy (model/toy_clip.h), its pass loopLength long: it makes
+                                // the notes, and `notes` stays empty. Null for any other clip
 };
 
 // ---- audio on tape (positions in frames at kSampleRate) ----
@@ -87,16 +118,7 @@ struct TrackLane {
     std::vector<Region> regions;                      // sorted by start
 };
 
-// ---- chords ----
-
-struct Chord {
-    int8_t degree = 0;          // 0..6 in the tape's scale
-    uint8_t quality = 0;        // 0 = diatonic; other values name an override (see model/music.h)
-    uint8_t extensions = 0;     // bits: 1 = 6, 2 = 7, 4 = maj7, 8 = 9
-    int8_t voicing = 0;         // steps up or down the voicing ladder
-    int8_t octave = 0;
-    int8_t nudge[4] = {0, 0, 0, 0};   // per-voice semitone offsets from the clock-face editor
-};
+// ---- the chord lane ----
 
 struct ChordEvent {
     int64_t start = 0;          // ticks
@@ -198,6 +220,7 @@ struct Project {
     ArrangementPtr arrangement;            // never null
     std::array<Sound, kTracks> sounds;
     std::array<QuickSlotRow, kTracks> quick;   // each track's quick slots; no part of what is heard
+    std::array<PhraseTakes, kTracks> phrases;  // each track's phrase takes (model/phrase.h); live playing only
     std::array<Strip, kTracks> strips;
     Master master;
     int focusTrack = 0;

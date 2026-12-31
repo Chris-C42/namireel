@@ -6,8 +6,10 @@
 #include <algorithm>
 
 #include "audio/module_data.h"
+#include "audio/toy_play.h"
 #include "core/slots.h"
 #include "model/automation.h"
+#include "model/lane_part.h"
 #include "model/pattern.h"
 
 namespace nr {
@@ -76,8 +78,25 @@ void fillClips(TrackSnap& ts, const Sound& sound) {
                 aux.plays.push_back(l.curve && !l.points.empty() && l.slot < kSoundSlots && l.param < kParamsPerModule &&
                                     curveAwake(l, slotModule(sound, l.slot)));
         }
+        if (c.follow != FollowMode::Off && !c.drum) {
+            aux.follow = c.follow;
+            aux.written = harmonyOf(c.written);
+        }
         ts.clips.push_back(std::move(aux));
     }
+}
+
+// The part of a track that plays the chord lane.
+void fillLanePart(TrackSnap& ts, const Arrangement& a, const Sound& sound, int track) {
+    std::shared_ptr<const Clip> part = lanePart(a, sound.perform, sound.octave, track);
+    if (!part) return;
+    ClipAux aux;
+    aux.content = part->length;
+    aux.before = 121;   // the swing, as in fillClips
+    aux.after = 1;
+    for (const Note& n : part->notes) aux.longest = std::max(aux.longest, n.length);
+    ts.laneClip.push_back(std::move(part));
+    ts.laneAux.push_back(std::move(aux));
 }
 
 void fillRegions(TrackSnap& ts, const TakeStore& takes) {
@@ -154,12 +173,15 @@ SnapshotPtr makeSnapshot(const Project& project, const TakeStore& takes) {
     s.loopOutFrame = clamp<int64_t>(ticksToFrames(a.loopOut, s.bpm), 0, kTapeFrames);
     s.loopValid = a.loop && s.loopOutFrame - s.loopInFrame >= kMinLoopFrames;
 
+    s.chords.reserve(a.chords.size());
+    for (const ChordEvent& e : a.chords) s.chords.push_back(harmonyOf(e.chord, a.root, a.scale));
+
     const MachineSpec* machine = findMachine(a.machine.c_str());
     s.machine = withCharacter(machine ? *machine : machineAt(0), a.character);   // the amount, baked in
 
     for (int t = 0; t < kTracks; ++t) {
         TrackSnap& ts = s.tracks[(size_t)t];
-        ts.lane = usableLane(a.tracks[(size_t)t]);
+        ts.lane = laneAsPlayed(usableLane(a.tracks[(size_t)t]), a, project.sounds[(size_t)t]);   // toys as notes
         fillClips(ts, project.sounds[(size_t)t]);
         fillRegions(ts, takes);
         const Sound& sound = project.sounds[(size_t)t];
@@ -172,6 +194,8 @@ SnapshotPtr makeSnapshot(const Project& project, const TakeStore& takes) {
         ts.modData = modulatorData(ts.mod);
         ts.modDataB = modulatorData(ts.modB);
         ts.strip = cleanStrip(project.strips[(size_t)t]);
+        fillLanePart(ts, a, sound, t);
+        ts.phrase = project.phrases[(size_t)t].current();
     }
 
     s.master = project.master;

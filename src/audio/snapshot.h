@@ -14,6 +14,7 @@
 #include "audio/machine.h"
 #include "core/types.h"
 #include "engines/module.h"
+#include "model/chord_follow.h"
 #include "model/project.h"
 #include "model/takes.h"
 
@@ -42,10 +43,13 @@ struct ClipAux {
                            // that is still sounding can have started (for playing backwards)
     bool moves = false;    // some of its lanes are moves (model/automation.h) ...
     std::vector<uint8_t> plays;   // ... and which: one per lane, 1 for a move whose module is in its slot
+    // Wave 12: a clip that follows the chord lane, and the chord it was written against taken apart.
+    FollowMode follow = FollowMode::Off;
+    ChordHarmony written;
 };
 
 struct TrackSnap {
-    std::shared_ptr<const TrackLane> lane;   // never null; no null clips
+    std::shared_ptr<const TrackLane> lane;   // never null; no null clips; toys as the notes they play (audio/toy_play.h)
     std::vector<ClipAux> clips;              // one per lane->clips entry
     std::vector<RegionPlay> regions;         // sorted by start; regions without audio are left out
     ModuleState instrument;                  // module id, starting parameter values, on flag, depths
@@ -55,6 +59,11 @@ struct TrackSnap {
     ModuleState modB;                        // the second source, which can also move the first
     std::shared_ptr<const ModuleData> modData, modDataB;   // what the sources keep besides; may be null
     Strip strip;
+    // Wave 12, for a track that plays the chord lane: its part, as one clip (model/lane_part.h) in
+    // a list of its own, with its aux; empty otherwise.
+    std::vector<std::shared_ptr<const Clip>> laneClip;
+    std::vector<ClipAux> laneAux;
+    PhrasePtr phrase;                        // the phrase its keys play live (audio/performer.h); may be null
 };
 
 struct Snapshot {
@@ -68,6 +77,8 @@ struct Snapshot {
     int64_t loopIn = 0, loopOut = 0;         // ticks
     int64_t loopInFrame = 0, loopOutFrame = 0;
     bool loopValid = false;                  // loop is on and long enough to play
+
+    std::vector<ChordHarmony> chords;        // the chord lane taken apart, one per arrangement->chords entry
 
     MachineSpec machine;                     // a copy; unknown ids fall back to nami.clean
     std::array<TrackSnap, kTracks> tracks;

@@ -22,7 +22,7 @@ struct Msg {
     enum Type : uint8_t {
         Snapshot, Param, SetStrip, MasterLevel, NoteOn, NoteOff, Bend, Mod,
         Play, Stop, Locate, Rate, Metronome, Panic, Scrub, CountIn,
-        PerformSet, PerformNotes, Tap, HoldParam, LetParam
+        PerformSet, PerformNotes, Tap, HoldParam, LetParam, PhraseRecord
     };
     Type type = Play;
     int8_t track = 0;
@@ -85,7 +85,7 @@ const char* engineWorkText(uint32_t work, char* buf, int bufSize) {
 }
 
 struct AudioEngine::Impl {
-    explicit Impl(const ModuleRegistry& r) : registry(r), commands(2048), garbage(256), events(1024), incidents(16) {}
+    explicit Impl(const ModuleRegistry& r) : registry(r), commands(2048), garbage(256), events(1024), phrases(4), incidents(16) {}
 
     const ModuleRegistry& registry;
     Renderer renderer;
@@ -95,6 +95,7 @@ struct AudioEngine::Impl {
     SpscQueue<Msg> commands;                 // control -> audio
     SpscQueue<SnapshotPacket*> garbage;      // audio -> control
     SpscQueue<EngineEvent> events;           // audio -> control
+    SpscQueue<PlayedPhrase> phrases;         // audio -> control: what was played for the phrase looper
     SpscQueue<RenderIncident> incidents;     // audio -> control: callbacks that ran late
     // Recording straight to tape: made by the first setTap() on the control thread, used by
     // the audio thread from the Tap message on.
@@ -174,6 +175,7 @@ struct AudioEngine::Impl {
                 work |= kWorkNotes;
                 performer.hold(renderer, m->track, m->notes, m->index, m->value, m->strike);
                 break;
+            case Msg::PhraseRecord: work |= kWorkNotes; performer.recordPhrase(m->track, m->index, renderer); break;
             case Msg::Tap:
                 tap = m->index == AudioEngine::kTapOff ? nullptr : tapQueue.get();
                 tapTimingOnly = m->index == AudioEngine::kTapTiming;
@@ -274,6 +276,8 @@ void AudioEngine::render(float* out, int frames, const float* in) {
                 d.tap->push(tb);
             }
             d.performer.after(d.renderer);
+            PlayedPhrase played;
+            if (d.performer.takePhrase(&played)) d.phrases.push(played);
             d.flushEvents();
             d.carryPos = 0;
             d.carryCount = kBlock;
@@ -471,6 +475,16 @@ void AudioEngine::setPerform(int track, const PerformSettings& settings) {
     m.perform = settings;
     impl_->send(m);
 }
+
+void AudioEngine::recordPhrase(int track, int id) {
+    Msg m;
+    m.type = Msg::PhraseRecord;
+    m.index = (int16_t)id;
+    m.track = (int8_t)(track >= 0 && track < kTracks ? track : -1);
+    impl_->send(m);
+}
+
+bool AudioEngine::pollPhrase(PlayedPhrase& out) { return impl_->phrases.pop(out); }
 
 void AudioEngine::performNotes(int track, const int* notes, int count, float velocity, bool strike) {
     Msg m;

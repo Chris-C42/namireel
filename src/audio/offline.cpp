@@ -37,6 +37,9 @@ TakeId printRange(const Project& project, const TakeStore& in, const ModuleRegis
     bool anything = false;
     for (const std::shared_ptr<const Clip>& c : ts.lane->clips)
         if (c->start < tickTo && c->start + c->length > tickFrom && !c->notes.empty()) anything = true;
+    // ... or the chords of a track that plays the lane.
+    for (const std::shared_ptr<const Clip>& c : ts.laneClip)
+        if (c->start < tickTo && c->start + c->length > tickFrom) anything = true;
     if (!anything) return 0;
 
     const int64_t frameFrom = clamp<int64_t>(ticksToFrames(tickFrom, snap->bpm), 0, kTapeFrames);

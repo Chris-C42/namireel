@@ -46,6 +46,7 @@ One command per line. `#` starts a comment. Blank lines are ignored. Command and
 | `row LABEL` | With the system sheet open (and neither browser), select the row with that label, as the D-pad would: `row export mix`, `row tempo`. The rest of the line is the label. Takes no time. A label the sheet does not have stops the run with an error, so scripts never count rows that other changes may move. (`namireel` only.) |
 
 | `welcome TEXT` | Show the welcome card as if the data folder's `welcome.txt` held TEXT: `\|` starts a new line, the first is the name (`welcome Sandy \| A note.`). Use made-up names only. (`namireel` only.) |
+| `chords D D ...` | Put chords on the chord lane from the tape's start, a bar each, by their degrees of the key: `chords 1 5 6 4`. One undo step; takes no time. For runs whose subject is something that reads the lane. (`namireel` only.) |
 
 Buttons: `Up` `Down` `Left` `Right` `A` `B` `X` `Y` `L1` `R1` `L2` `R2` `L3` `R3` `Start` `Select` `Menu` `F1` `F2`.
 

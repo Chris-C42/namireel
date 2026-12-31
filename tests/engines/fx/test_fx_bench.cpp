@@ -115,6 +115,10 @@ TEST_CASE("benchmark: the fx effects, nanoseconds per 64-frame block") {
         {"Spindrift, defaults (octave up, voices and tail)", "nami.spindrift", {}, {}, 0.0035},
         {"Spindrift, two octaves up, full rise and detune", "nami.spindrift", {{0, 1.f}, {6, 1.f}, {1, 1.f}}, {}, 0.0035},
         {"Spindrift, a fifth up, voices only", "nami.spindrift", {{0, 8.f / 11.f}, {2, 0.f}}, {}, 0.0035},
+        {"Eddy, defaults (three plain grains)", "nami.eddy", {}, {}, 0.0035},
+        {"Eddy, thickest, any pitch, half reversed", "nami.eddy", {{6, 1.f}, {2, 1.f}, {8, 1.f}, {9, 1.f}, {10, 0.5f}, {13, 1.f}}, {}, 0.0035},
+        {"Eddy, thickest, shortest grains, any pitch", "nami.eddy", {{6, 1.f}, {2, 0.f}, {8, 1.f}, {9, 1.f}, {10, 0.5f}, {13, 1.f}}, {}, 0.0035},
+        {"Eddy, the same, frozen", "nami.eddy", {{6, 1.f}, {2, 0.f}, {8, 1.f}, {9, 1.f}, {10, 0.5f}, {13, 1.f}}, {{7, 1.f}}, 0.0035},
     };
     std::printf("\n-- fx benchmark, %d-frame blocks (%.0f ns of audio each), best of 5 --\n", kBlock, kBlockNs);
     for (const Row& row : rows) {

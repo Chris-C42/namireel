@@ -445,12 +445,15 @@ TEST_CASE("music: chord names") {
     CHECK(name(chordOn(0, ChordQuality::Power)) == "C5");
     CHECK(name(chordOn(0, ChordQuality::Power, kExt7)) == "C7(no3)");
 
-    // Voicing, octave, and nudges change the notes, not the name.
+    // Voicing and octave change the notes, not the name; a nudge that changes the harmony does.
     Chord c = chordOn(5, dia, kExt7);
     c.voicing = 2;
     c.octave = -1;
-    c.nudge[1] = 3;
     CHECK(name(c) == "Am7");
+    c.nudge[1] = 12;
+    CHECK(name(c) == "Am7");
+    c.nudge[1] = -1;   // E G A C with its G an F sharp
+    CHECK(name(c) == "Am6");
 }
 
 TEST_CASE("music: chords in scales without seven notes") {

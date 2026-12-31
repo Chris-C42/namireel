@@ -236,7 +236,7 @@ ArrangementPtr makePattern(const Arrangement& a, uint32_t clipId, int steps, IdS
                            int32_t stepTicks) {
     if (change) *change = PatternChange();
     const ClipHit hit = clipById(a, clipId);
-    if (!hit || isPattern(*hit.clip) || !validStepCount(steps) || stepTicks <= 0) return same(a);
+    if (!hit || isPattern(*hit.clip) || hit.clip->toy || !validStepCount(steps) || stepTicks <= 0) return same(a);
     if (int64_t(steps) * stepTicks > INT32_MAX) return same(a);
     const Clip& old = *hit.clip;
     const int32_t step = stepTicks;

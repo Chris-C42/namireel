@@ -13,8 +13,10 @@
 #include <cstdio>
 
 #include "model/pattern.h"
+#include "model/toy_clip.h"
 #include "ui/kit/draw.h"
 #include "ui/rooms/notes_room.h"
+#include "ui/rooms/toy_tape.h"
 
 namespace nr {
 
@@ -118,6 +120,13 @@ void NotesRoom::turnPattern(Studio& s) {
     const ClipHit clip = clipAt(s.arr(), s.focus(), tick_);
     if (!clip) return;
     selection_.clear();
+    if (isToy(*clip.clip)) {
+        toysToNotes(s, {clip.clip->id});
+        watchToy(s);
+        adoptPitch(s, true);
+        ensureVisible(s);
+        return;
+    }
     if (isPattern(*clip.clip)) {
         page = 0;
         if (s.commit("pattern to notes", unmakePattern(s.arr(), clip.clip->id, s.doc))) s.say("pattern to notes");
@@ -274,6 +283,10 @@ void NotesRoom::toggleLockMode(Studio& s) {
         return;
     }
     if (curveMode()) page = 0;
+    if (toy(s)) {
+        s.say("a toy has no steps to lock");
+        return;
+    }
     if (!pattern(s)) {
         s.say("locks are for patterns: select + a makes one");
         return;

@@ -8,12 +8,13 @@
 namespace nr {
 
 bool equal(const Note& a, const Note& b);
+bool equal(const Chord& a, const Chord& b);
 bool equal(const AutoPoint& a, const AutoPoint& b);
 bool equal(const AutoLane& a, const AutoLane& b);
+bool equal(const ChordRef& a, const ChordRef& b);
 bool equal(const Clip& a, const Clip& b);
 bool equal(const Region& a, const Region& b);
 bool equal(const TrackLane& a, const TrackLane& b);
-bool equal(const Chord& a, const Chord& b);
 bool equal(const ChordEvent& a, const ChordEvent& b);
 bool equal(const ModuleState& a, const ModuleState& b);
 bool equal(const Sound& a, const Sound& b);

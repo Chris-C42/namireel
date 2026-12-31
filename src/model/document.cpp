@@ -333,6 +333,12 @@ void Document::setSoundPerform(int track, const PerformSettings& perform) {
     touchSound();
 }
 
+void Document::setPhrases(int track, const PhraseTakes& phrases) {
+    if (!validTrack(track) || samePhrases(project_.phrases[size_t(track)], phrases)) return;
+    project_.phrases[size_t(track)] = phrases;
+    touchSound();
+}
+
 void Document::setQuickSlot(int track, int slot, const Sound* sound) {
     if (!validTrack(track) || slot < 0 || slot >= kQuickSlots) return;
     SoundPtr& held = project_.quick[size_t(track)][size_t(slot)];

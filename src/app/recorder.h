@@ -56,6 +56,18 @@
 //   overdub    only while it moves: kMoveRest after the hand is still, the old move is back.
 // The tone offset springs back by itself in either mode. What was not touched in a pass keeps the
 // move it had. A parameter moved during the count-in or a pre-roll starts the recording there.
+//
+// Chords (wave 12; What::Chords, the sheet's "record as: chords"). On a track that plays the chord
+// surface each chord struck goes to the chord lane instead of its notes to the track. A chord starts
+// on the beat nearest to where it was heard, for the lane is harmony: a chord pushed an eighth ahead
+// of the bar is still the bar's. It lasts until the next one; the last lasts to the bar line nearest
+// to the stop, or to the end of the loop. A chord bent or added to while it is held counts as a new
+// one once it has lasted kChordRest, so the moment in which a stick is let go before its button
+// leaves nothing behind. One sounding already when the recording begins is its first.
+//   replace    from its first chord on, the pass is what the lane holds;
+//   overdub    each chord gives way to the next one that is there already.
+// With the loop on, later passes of one recording layer into it as overdub does, and the whole
+// recording is one undo step (model/chord_lane.h, recordChords).
 #pragma once
 
 #include <cstdint>
@@ -63,6 +75,7 @@
 #include <utility>
 #include <vector>
 
+#include "model/chord_lane.h"
 #include "ui/rooms/studio.h"
 
 namespace nr {
@@ -73,11 +86,13 @@ public:
     // Sound: nothing here; the app's TakeRecorder (app/take_recorder.h) records audio straight
     // to tape, and this class only runs the transport for it: the count-in or pre-roll, the
     // punch, the loop, and the stop.
-    enum class What : uint8_t { Notes = 0, Sound = 1 };
+    // Chords: the chord surface's chords, on the chord lane.
+    enum class What : uint8_t { Notes = 0, Sound = 1, Chords = 2 };
 
     static constexpr int kReactionFrames = kSampleRate / 100;   // 10 ms
     static constexpr float kClickLevel = 0.5f;   // the click while recording when the tape's own is off
     static constexpr int kEarlyTicks = kPPQ / 8; // pre-roll: how early a note may be and still be kept
+    static constexpr double kChordRest = 0.12;   // how long a change of a held chord lasts to count (seconds)
     static constexpr double kMoveRest = 0.25;    // a hand still for this long (seconds) has let go
 
     bool on() const { return on_; }
@@ -148,6 +163,26 @@ private:
     void quantize(const Studio& s);
     void mergePass(Studio& s);
     bool layDown(Studio& s, int64_t from, int64_t to);
+
+    // Chords to the lane.
+    void takeChords(Studio& s);                       // once a frame: what the surface has struck
+    int64_t beatOf(const Studio& s, int64_t tick) const;
+    void addStrike(const Studio& s, int64_t tick, const Chord& chord);
+    void layChords(Studio& s, int64_t endTick);
+    int64_t chordsEnd(const Studio& s, int64_t stopTick) const;
+    std::vector<ChordStrike> strikes_;   // this pass's
+    uint32_t chordSerial_ = 0;           // Studio::chordPlayed as last seen
+    bool chordFirst_ = false;            // the recording has just begun: a chord sounding now is its first
+    int64_t strikeTick_ = 0;             // where the last strike was heard, before it went to its beat
+    double strikeAt_ = -1.0;             // ... and when (Studio::time)
+    struct Change {                      // a held chord changed, not yet long enough ago to count
+        bool on = false;
+        int64_t tick = 0;
+        double at = 0.0;
+        Chord chord;
+    };
+    Change change_;
+    uint64_t chordRevision_ = 0;         // the tape as the last pass left it
 
     // A parameter under the hand.
     struct Hand {

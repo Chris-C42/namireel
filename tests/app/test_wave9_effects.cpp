@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Wave 9's effects in the app: each is in an effect slot's list after the effects before it, a
+// Wave 9's effects, and wave 12's, in the app: each is in an effect slot's list after the effects before it, a
 // swap to it is one undo step, a track plays through it in FX 1 and in FX 2, a send bus and the
 // master take it (a bus fully wet), and its settings survive saving and opening the tape again.
 #include <string>
@@ -9,6 +9,7 @@
 
 #include "audio/master_chain.h"
 #include "engines/fx/breaker.h"
+#include "engines/fx/eddy.h"
 #include "engines/registry.h"
 #include "harness.h"
 #include "model/compare.h"
@@ -50,7 +51,7 @@ struct NewEffect {
 }  // namespace
 
 TEST_CASE("wave 9 effects: after the effects before them, one undo step, FX 1 and FX 2, buses, saved and opened") {
-    const NewEffect effects[] = {{"nami.breaker", Breaker::kDrive, 77}, {"nami.spindrift", 0, 31}};
+    const NewEffect effects[] = {{"nami.breaker", Breaker::kDrive, 77}, {"nami.spindrift", 0, 31}, {"nami.eddy", Eddy::kFeedback, 63}};
     ModuleRegistry registry;
     registerBuiltinModules(registry);
     for (const NewEffect& e : effects) {
@@ -90,7 +91,8 @@ TEST_CASE("wave 9 effects: after the effects before them, one undo step, FX 1 an
             d.frame();
 
             // FX 2: from empty, down the list wraps to the end, where the newest effects are.
-            d.tap(Btn::R1);
+            // (An effect with two pages has the second between.)
+            for (int i = 0; i < registry.find(e.id)->pageCount; ++i) d.tap(Btn::R1);
             for (int i = 0; i < 12 && soundOf(d).fx[1].id != e.id; ++i) selectDpad(d, Btn::Down);
             REQUIRE(soundOf(d).fx[1].id == e.id);
             CHECK(std::string(d.doc().undoLabel()) == "fx 2");
@@ -104,8 +106,7 @@ TEST_CASE("wave 9 effects: after the effects before them, one undo step, FX 1 an
             REQUIRE(d.doc().project().master.sendFx[0].id == e.id);
             CHECK(std::string(d.doc().undoLabel()) == "send a");
             CHECK(equal(d.doc().project().master.sendFx[0], sendBusModule(*d.core().registry().find(e.id))));   // fully wet
-            d.tap(Btn::Down);
-            d.tap(Btn::Down);   // master fx
+            for (int i = 0; i < 2; ++i) d.tap(Btn::Down);   // master fx
             for (int i = 0; i < 12 && d.doc().project().master.fx.id != e.id; ++i) selectDpad(d, Btn::Up);
             REQUIRE(d.doc().project().master.fx.id == e.id);
             CHECK(playFirst(d) > 0.002);

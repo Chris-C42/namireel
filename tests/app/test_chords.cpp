@@ -848,7 +848,7 @@ TEST_CASE("perform page: Select + L2 turns the arpeggio on and off, keeping its 
     bool l2 = false, r2 = false;
     for (const kit::Hint& h : hints) {
         if (h.keys[0].name == "L2" && h.caption == "arp on/off") l2 = !h.lit;
-        if (h.keys[0].name == "R2" && h.caption == "arp row") r2 = true;
+        if (h.keys[0].name == "R2" && h.caption == "more") r2 = true;   // a tap turns the perform page, as on the keys
     }
     CHECK(l2);
     CHECK(r2);

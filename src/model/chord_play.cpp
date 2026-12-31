@@ -185,7 +185,7 @@ const char* fullChordName(const Chord& chord, int root, int scale, char* out, in
     std::string name = chordName(chord, root, scale);
     int notes[kMaxChordNotes];
     const int n = chordNotes(chord, root, scale, notes);
-    if (n > 0 && mod12(notes[0]) != chordRootPitchClass(chord, root, scale)) {
+    if (n > 0 && mod12(notes[0]) != chordShape(chord, root, scale).root) {
         name += "/";
         name += pitchClassName(notes[0], keyPrefersFlats(root, scale));
     }
@@ -196,10 +196,12 @@ const char* capChordName(const Chord& chord, int root, int scale, char* out, int
     const std::string name = chordName(chord, root, scale);
     std::string s;
     int depth = 0;
+    bool dropped = false;
     for (size_t i = 0; i < name.size(); ++i) {
         const char ch = name[i];
         if (ch == '(') {
             ++depth;
+            dropped = true;
         } else if (ch == ')') {
             depth = depth > 0 ? depth - 1 : 0;
         } else if (depth == 0) {
@@ -212,6 +214,8 @@ const char* capChordName(const Chord& chord, int root, int scale, char* out, int
             }
         }
     }
+    // Of a nudged chord the brackets are what the nudge did: a star says there is more to it.
+    if (dropped && chordNudged(chord, root, scale)) s += '*';
     return copyOut(s, out, size);
 }
 

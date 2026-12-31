@@ -74,6 +74,10 @@ public:
     // LivePerformer::kMaxHeld are used). `strike`: a new chord or the first key, strummed and
     // restarting an arpeggio; otherwise the held notes only changed.
     void setPerform(int track, const PerformSettings& settings);
+    // Listens on a track for the phrase looper's next phrase (model/phrase.h), or stops listening
+    // (track -1), keeping what has been played so far; pollPhrase() then has it, with the id given.
+    void recordPhrase(int track, int id = 0);
+    bool pollPhrase(PlayedPhrase& out);
     void performNotes(int track, const int* notes, int count, float velocity, bool strike);
 
     void play();

@@ -8,8 +8,8 @@
 // Pads: on a drum module (ModuleKind::Drum) the buttons are pads 1..8, MIDI notes 36..43, in
 // the order Down, Left, Up, Right, B, Y, X, A whatever the note layout; R1 switches to pads
 // 9..16 (notes 44..51) and L1 back.
-// Arpeggio: when the track's perform settings have one (model/perform.h), the keys held go to
-// the audio thread's performer as a set instead of straight to the instrument, from the first
+// Arpeggio and phrase: when the track's perform settings have one (model/perform.h), the keys held
+// go to the audio thread's performer as a set instead of straight to the instrument, from the first
 // key that sounds until the last is let go.
 #pragma once
 
@@ -44,6 +44,12 @@ public:
     static int scaleNoteFor(const Studio& s, int key);
     // What the hint bar writes on a key: the note's name, or the pad's number.
     std::string label(const Studio& s, int key) const;
+
+    // The chord on the chord lane at the playhead, when the focused track's keys are to show it
+    // (PerformSettings::marks); null otherwise, and on pads.
+    static const ChordEvent* laneChord(const Studio& s);
+    // Which keys are notes of it now, in any octave: 0 no, 1 yes, 2 its root.
+    void chordMarks(const Studio& s, uint8_t marks[kKeys]) const;
 
     void press(Studio& s, int key);
     void release(Studio& s, int key);

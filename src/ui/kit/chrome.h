@@ -102,6 +102,9 @@ Hint stickHint(float dx, float dy, const char* caption, bool lit = false);
 struct PlayKeys {
     std::string names[8];        // keys in play order: Down, Left, Up, Right, B, Y, X, A
     bool held[8] = {};
+    // The chord lane's chord at the playhead (wave 12): 1 a note of it, 2 its root. Shown as a
+    // filled cap, the root's with a bolder edge.
+    uint8_t mark[8] = {};
     std::string shiftName = "oct";   // what L1 / R1 move: "oct" or "bank"
     std::string shiftText = "0";     // where it stands: "+1", "2"
     bool sustain = false;

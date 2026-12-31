@@ -5,9 +5,11 @@
 #include <cmath>
 #include <cstdio>
 
+#include "audio/toy_play.h"
 #include "core/slots.h"
 #include "model/automation.h"
 #include "model/pattern.h"
+#include "model/toy_clip.h"
 #include "ui/rooms/params.h"
 
 namespace nr {
@@ -20,10 +22,14 @@ bool mergeRecordedNotes(Document& doc, int track, int64_t rangeStart, int64_t ra
 
 bool mergeRecording(Document& doc, int track, int64_t rangeStart, int64_t rangeEnd, const std::vector<Note>& notes,
                     const std::vector<RecordedMove>& moves, std::vector<uint32_t>& takeClips, const char* label,
-                    bool overdub) {
+                    bool overdub, bool drums) {
     if (track < 0 || track >= kTracks || (notes.empty() && moves.empty()) || rangeEnd <= rangeStart) return false;
     std::vector<uint32_t> take = takeClips;
-    ArrangementPtr next = recordTake(doc.arrangement(), track, rangeStart, rangeEnd, notes, take, doc, overdub);
+    ArrangementPtr next = doc.project().arrangement;
+    // Overdub adds to what plays there, and a toy cannot take a note: it becomes the notes it makes.
+    if (overdub)
+        next = toysUnderToNotes(*next, track, notes, rangeStart, rangeEnd, playsPads(doc.project().sounds[size_t(track)]), doc);
+    next = recordTake(*next, track, rangeStart, rangeEnd, notes, take, doc, overdub, drums);
     if (!moves.empty()) next = layMoves(*next, track, rangeStart, rangeEnd, moves, take, doc);
     if (!doc.commit(label, next)) return false;
     takeClips = std::move(take);
@@ -80,6 +86,9 @@ bool finishPrint(Studio& s, const PrintPlan& plan, TakeId take) {
     rest.notes.clear();
     rest.lanes.clear();
     rest.steps = 0;
+    rest.toy = nullptr;
+    rest.follow = FollowMode::Off;   // no notes are left to follow anything
+    rest.written = ChordRef();
     for (size_t i = 0; hit && i < hit.clip->lanes.size(); ++i) {
         const AutoLane& l = hit.clip->lanes[i];
         if (l.curve && l.slot != kSlotInstrument && !l.points.empty()) rest.lanes.push_back(l);

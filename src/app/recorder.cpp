@@ -6,6 +6,7 @@
 
 #include "core/slots.h"
 
+#include "ui/rooms/clip_row.h"
 #include "ui/rooms/edits.h"
 #include "ui/rooms/moves.h"
 
@@ -70,6 +71,10 @@ void Recorder::start(Studio& s, bool otherMode, What what) {
     counting_ = false;
     countClick_ = beforePoint_ = sifting_ = landed_ = false;
     punchSeen_ = false;
+    strikes_.clear();
+    change_ = Change();
+    chordFirst_ = true;
+    strikeAt_ = -1.0;
     on_ = true;
     if (leadIn) {
         // No count: the tape itself leads in. Notes are sifted at the point as after a pre-roll.
@@ -119,6 +124,7 @@ void Recorder::requestStop(Studio& s, int64_t atFrame) {
 
 void Recorder::tick(Studio& s) {
     if (!on_) return;
+    if (what_ == What::Chords && !stopping_) takeChords(s);
     // Overdub: a hand that has come to rest has let go.
     for (Hand& h : hands_) {
         if (!overdub() || h.spring || h.letting || counting() || s.time - h.movedAt < kMoveRest) continue;
@@ -238,7 +244,8 @@ bool Recorder::layDown(Studio& s, int64_t from, int64_t to) {
     if (!notes_.empty()) moves = movedBefore_;
     moves.insert(moves.end(), moved_.begin(), moved_.end());
     movedBefore_.insert(movedBefore_.end(), moved_.begin(), moved_.end());
-    const bool changed = mergeRecording(s.doc, track_, from, to, notes_, moves, takeClips_, "record", overdub());
+    const bool changed = mergeRecording(s.doc, track_, from, to, notes_, moves, takeClips_, "record", overdub(),
+                                        trackPlaysPads(s, track_));
     movedRevision_ = s.doc.arrangementRevision();
     notes_.clear();
     moved_.clear();
@@ -252,7 +259,7 @@ void Recorder::event(Studio& s, const EngineEvent& e) {
         counting_ = false;   // the downbeat after a count-in: recording proper begins
         break;
     case EngineEventType::NoteOn: {
-        if (what_ == What::Sound) return;   // the sound is being recorded, not the notes
+        if (what_ != What::Notes) return;   // the sound, or the chords, are being recorded, not the notes
         if (e.track != track_ || stopping_ || counting_) return;
         // An arpeggio step on the grid is where it was heard: nobody reacted to anything.
         int64_t tick = e.onGrid ? gridTick(e) : heardTick(s, e.frame);
@@ -295,6 +302,8 @@ void Recorder::event(Studio& s, const EngineEvent& e) {
             closeHeld(loopOut_);   // a note held across the wrap ends with the pass
             letHands(s, loopOut_, true);
             mergePass(s);
+        } else if (loop_ && !stopping_ && what_ == What::Chords) {
+            layChords(s, punch_ ? std::min(loopOut_, punchOut_) : loopOut_);
         }
         break;
     case EngineEventType::ParamHeld:
@@ -310,6 +319,10 @@ void Recorder::finish(Studio& s) {
     int64_t endTick = s.tickAtFrame((double)stopFrame_);
     if (what_ == What::Sound) {
         // Nothing of its own to lay down: the TakeRecorder sees the stop and does the rest.
+    } else if (what_ == What::Chords) {
+        if (change_.on && s.time - change_.at >= kChordRest) addStrike(s, change_.tick, change_.chord);
+        if (loop_) endTick = clamp<int64_t>(endTick, loopIn_, loopOut_);
+        layChords(s, chordsEnd(s, endTick));
     } else if (loop_) {
         endTick = clamp<int64_t>(endTick, loopIn_, loopOut_);
         closeHeld(endTick);
@@ -339,9 +352,103 @@ void Recorder::abort() {
     countClick_ = beforePoint_ = sifting_ = false;
     notes_.clear();
     moved_.clear();
+    strikes_.clear();
+    change_ = Change();
     for (const Hand& h : hands_) handBack_.push_back({h.move.slot, h.move.param});
     hands_.clear();
     for (Held& h : held_) h = Held();
+}
+
+// ---- chords ----
+
+int64_t Recorder::beatOf(const Studio& s, int64_t tick) const {
+    const Arrangement& a = s.arr();
+    const int64_t beat = int64_t(kPPQ) * 4 / (a.sigDen > 0 ? a.sigDen : 4);
+    tick = (tick + beat / 2) / beat * beat;
+    if (loop_ && tick < loopIn_) tick = loopIn_;
+    if (punch_ && tick < punchIn_) tick = punchIn_;
+    return tick;
+}
+
+void Recorder::addStrike(const Studio& s, int64_t tick, const Chord& chord) {
+    ChordStrike k;
+    k.tick = beatOf(s, tick);
+    k.chord = chord;
+    strikes_.push_back(k);
+}
+
+void Recorder::takeChords(Studio& s) {
+    const ChordPlayed& p = s.chordPlayed;
+    const bool mine = p.sounding && p.track == track_;
+    if (counting()) {
+        chordSerial_ = p.serial;
+        return;
+    }
+    if (chordFirst_) {
+        chordFirst_ = false;
+        chordSerial_ = p.serial;
+        if (mine) {
+            addStrike(s, startTick_, p.chord);
+            strikeTick_ = startTick_;
+            strikeAt_ = s.time;
+        }
+        return;
+    }
+    if (p.serial != chordSerial_) {
+        chordSerial_ = p.serial;
+        if (change_.on && s.time - change_.at >= kChordRest) addStrike(s, change_.tick, change_.chord);
+        change_.on = false;
+        if (!mine) return;
+        int64_t tick = heardTick(s, (int64_t)s.tapePos());
+        if (tick < startTick_ && !loop_) tick = startTick_;
+        if (punch_ && (tick < punchIn_ - kEarlyTicks || tick >= punchOut_)) return;
+        if (p.strike) {
+            addStrike(s, tick, p.chord);
+            strikeTick_ = tick;
+            strikeAt_ = s.time;
+        } else if (s.time - strikeAt_ < kChordRest) {
+            addStrike(s, strikeTick_, p.chord);   // the fingers of one chord coming down together
+        } else {
+            change_.on = true;
+            change_.tick = tick;
+            change_.at = s.time;
+            change_.chord = p.chord;
+        }
+        return;
+    }
+    if (!change_.on) return;
+    const bool lasted = s.time - change_.at >= kChordRest;
+    if (lasted) addStrike(s, change_.tick, change_.chord);
+    if (lasted || !mine) change_.on = false;
+}
+
+// Where the last chord of a recording ends: the bar line nearest to the stop, or the first one after
+// the chord began.
+int64_t Recorder::chordsEnd(const Studio& s, int64_t stopTick) const {
+    const int64_t bar = s.ticksPerBar();
+    int64_t end = (stopTick + bar / 2) / bar * bar;
+    if (!strikes_.empty() && end <= strikes_.back().tick) end = (strikes_.back().tick / bar + 1) * bar;
+    if (loop_) end = std::min(end, loopOut_);
+    if (punch_) end = std::min(end, punchOut_);
+    return end;
+}
+
+void Recorder::layChords(Studio& s, int64_t endTick) {
+    // A chord that belongs to the beat the loop comes round to is the next pass's first.
+    std::vector<ChordStrike> next;
+    if (loop_)
+        for (const ChordStrike& k : strikes_)
+            if (k.tick >= loopOut_) {
+                next.assign(1, k);
+                next[0].tick = loopIn_;
+            }
+    if (!strikes_.empty()) {
+        const ArrangementPtr laid = recordChords(s.arr(), strikes_, endTick, overdub() || passes_ > 0);
+        const bool onward = passes_ > 0 && s.doc.arrangementRevision() == chordRevision_;
+        if (onward ? s.doc.amend(laid) : s.doc.commit("record chords", laid)) ++passes_;
+        chordRevision_ = s.doc.arrangementRevision();
+    }
+    strikes_ = std::move(next);
 }
 
 // ---- moves ----
@@ -493,6 +600,9 @@ RecordView Recorder::view(int64_t nowTick) const {
     v.loop = loop_;
     v.passes = passes_;
     if (!on_) return v;
+    v.chordLane = what_ == What::Chords;
+    if (v.chordLane && !strikes_.empty())
+        v.chords = struckChords(strikes_, std::max(nowTick, strikes_.back().tick + kPPQ / 4));
     v.notes = notes_;
     for (int p = 0; p < 128; ++p) {
         const Held& h = held_[p];

@@ -58,6 +58,17 @@
 // a selection, Y copies and Select + Y pastes, Select + B held clears the parameter's move; L1 / R1
 // go through the sound's pages, with Select through the moves the clip has.
 //
+// Sequencer toys (wave 12; model/toy_clip.h, notes_toy.cpp): Select + X on empty tape opens the
+// shelf they are chosen from. With the cursor on a toy clip its own view takes the room's place:
+// the four colours are its pages, A re-rolls it, X switches vary, and Select + A held turns it into
+// notes.
+//
+// A clip can follow the chord lane (wave 12; model/chord_follow.h): Select and R2 held together show
+// its settings (ui/rooms/clip_row.h), blue whether and how it follows, green the chord it was written
+// on. The lane's chords stand along the top of the roll, and beside each written note that sounds
+// elsewhere a thin line where it sounds. The notes edited are the written ones; a note placed is
+// heard as it will play, and step entry writes the note that will play what the key played.
+//
 // With the tape stopped the playhead follows the cursor, so Start plays from where the work
 // is. Placing a note outside every clip makes ground for it, and a note that outgrows its
 // clip makes the clip grow: see rewriteNotes.
@@ -69,7 +80,9 @@
 
 #include "model/edit.h"
 #include "model/pattern.h"
+#include "model/toy.h"
 #include "ui/kit/hold.h"
+#include "ui/rooms/clip_row.h"
 #include "ui/rooms/moves.h"
 #include "ui/rooms/page_model.h"
 #include "ui/rooms/room.h"
@@ -129,6 +142,8 @@ public:
     void letGo(Studio& s) override;
     void dressCells(const Studio& s, int row, kit::CellView cells[4]) const override;
     bool selectResets() const override { return false; }
+    bool dpadNudges() const override { return toyView_; }   // on a toy, as in SOUND
+    bool ownsSticks(const Studio& s) const override { return toyShelf_ >= 0; }
     bool playButton(Studio& s, const BtnEvent& e) override;
     void played(Studio& s, int key, int note, bool down) override;
     bool playSticks(Studio& s, const float axes[4]) override;
@@ -167,7 +182,7 @@ public:
     int cursorStep(const Studio& s) const;
     // Lock mode: the colours are a page of the cursor's step: the step itself, or the track's
     // sound, locked on the step.
-    bool lockMode() const { return page > 0 && page < kCurvePage; }
+    bool lockMode() const { return page > 0 && page < kToyPage; }
     // The page lock mode shows, or showed last: 0 .. lockPageCount() - 1.
     int lockPage() const { return lockPage_; }
     // The step page (chance and ratchet), then the instrument's pages, FX 1's, and FX 2's.
@@ -179,6 +194,14 @@ public:
     const CopiedSteps& copiedLocks() const { return lockClip_; }
     bool clipboardHoldsSteps() const { return clipSteps_; }
 
+    // ---- the chord lane ----
+    // Select and R2 held together: the band is the settings of the clip under the cursor.
+    bool clipRowShows(const Studio& s) const {
+        return s.altRow && !s.play && s.isHeld(Btn::Select) && !lockMode() && !curveMode();
+    }
+    // The pitch a note at the cursor would sound (a clip that follows the chords moves it).
+    int soundingPitch(const Studio& s, int pitch) const;
+
     // ---- moves (notes_curves.cpp) ----
     static constexpr int kCurvePage = 99;   // Room::page while the moves show, past any lock page
     bool curveMode() const { return page == kCurvePage; }
@@ -188,6 +211,17 @@ public:
     // The point under the cursor (an index into its curve), or -1.
     int cursorPoint(const Studio& s) const;
     bool curveSelected() const { return curveSel_; }
+
+    // ---- toys (notes_toy.cpp) ----
+    static constexpr int kToyPage = 60;     // Room::page on a toy: this and its own page after it
+    bool toyMode() const { return page >= kToyPage && page < kCurvePage; }
+    // The toy clip the cursor is on, or an empty hit.
+    ClipHit toy(const Studio& s) const;
+    // Its view shows (and not the moves over it).
+    bool toyShows(const Studio& s) const;
+    int toyPage() const { return toyPage_; }
+    // The toy lit on the shelf, or -1 while it is closed.
+    int toyShelf() const { return toyShelf_; }
 
 private:
     enum HoldAction { kHoldDeleteClip = 1, kHoldPattern = 2, kHoldClearLocks = 3, kHoldClearCurve = 4 };
@@ -205,7 +239,9 @@ private:
         explicit Pages(NotesRoom& room) : room_(room) {}
         // Page 0 is the cursor's four values; in a pattern, pages 1.. are the lock pages.
         int pageCount(const Studio& s) const override;
-        std::string pageName(const Studio&, int page) const override { return page == kCurvePage ? "moves" : "notes"; }
+        std::string pageName(const Studio&, int page) const override {
+            return page == kCurvePage ? "moves" : (page >= kToyPage ? "toy" : "notes");
+        }
         CellInfo cell(const Studio& s, int page, int row, int hue) const override;
         float norm(const Studio& s, int page, int row, int hue) const override;
         std::string text(const Studio& s, int page, int row, int hue) const override;
@@ -226,7 +262,8 @@ private:
     struct Gesture {
         // Shape: the pattern's step count turned by the stick; Chance: a step's chance.
         // The last three are the moves': points dragged, a curve drawn, points turned by orange.
-        enum Kind : uint8_t { None = 0, Drag, Length, Velocity, Step, Lock, Shape, Chance, CurveDrag, CurveDraw, CurveTurn };
+        enum Kind : uint8_t { None = 0, Drag, Length, Velocity, Step, Lock, Shape, Chance, CurveDrag, CurveDraw, CurveTurn,
+                              Toy };   // Toy: one of a toy's numbers turned (lockSlot says which)
         Kind kind = None;
         const char* label = "";
         ArrangementPtr base;           // the arrangement it began from
@@ -320,6 +357,12 @@ private:
     void drawLocks(Canvas& c, Studio& s, float x0, float x1, float top, float bottom, int64_t view0,
                    double pxPerTick, int touched);
 
+    std::vector<uint32_t> clipMeant(const Studio& s) const;   // the clip under the cursor, for its settings
+    // The lane's chords over the view, in a strip `h` high. `shift`: how far on the tape what is shown
+    // lies past the view (a later pass of a pattern).
+    void drawChordStrip(Canvas& c, const Studio& s, float x0, float x1, float top, float h, int64_t view0, int64_t view1,
+                        int64_t shift, double pxPerTick) const;
+
     // ---- moves (notes_curves.cpp) ----
     void toggleCurveMode(Studio& s);
     void refreshTargets(const Studio& s);
@@ -352,6 +395,23 @@ private:
     void drawCurve(Canvas& c, Studio& s, float x0, float x1, float top, float bottom, int64_t view0, int64_t view1,
                    double pxPerTick, int touched);
     void curveHints(const Studio& s, std::vector<kit::Hint>& out) const;
+
+    // ---- toys (notes_toy.cpp) ----
+    int toyPageCount(const Studio& s) const;
+    void watchToy(Studio& s);
+    void openToyShelf(Studio& s);
+    bool shelfButton(Studio& s, const BtnEvent& e);
+    void layToy(Studio& s, ToyKind kind);
+    bool toyButton(Studio& s, const BtnEvent& e);
+    CellInfo toyCell(const Studio& s, int page, int row, int hue) const;
+    float toyNorm(const Studio& s, int page, int row, int hue) const;
+    std::string toyText(const Studio& s, int page, int row, int hue) const;
+    std::string toyThingName(const Studio& s, const Clip& c, int thing) const;
+    bool moveToyCell(Studio& s, int page, int row, int hue, int steps, bool turning);
+    bool nudgeToy(Studio& s, int page, int row, int hue, float speed);
+    void releasedToy(int hue);
+    void drawToyRoom(Canvas& c, Studio& s, int touched);
+    void toyHints(const Studio& s, std::vector<kit::Hint>& out) const;
 
     // ---- sound ----
     void audition(Studio& s, int pitch, int velocity);
@@ -449,6 +509,16 @@ private:
     float height0_ = 0.f, curveTurned_ = 0.f;
     bool curveTook_ = false;   // orange is (or was, until it is let go) recording a move
 
+    // Toys: the shelf, the page its view shows, and the pass that was worked out for the picture.
+    int toyShelf_ = -1, toyShelfLast_ = 0;
+    int toyPage_ = 0, toyKindSeen_ = -1;
+    bool toyView_ = false;
+    ToyPtr toySeen_;
+    int32_t toySeenPass_ = 0;
+    uint32_t toySeenRoll_ = 0;
+    std::vector<ToyHit> toyHits_;
+    PebbleTrace toyTrace_;
+
     // The notes in view, gathered once a frame so each kind goes to the canvas as one stroke.
     // Kept between frames: drawing allocates nothing once it has grown.
     struct NoteBar {
@@ -456,6 +526,8 @@ private:
         uint8_t kind = 0;
     };
     std::vector<NoteBar> bars_;
+    std::vector<NoteBar> sounding2_;   // where the notes that a chord moves sound
+    ClipRow clipRow_;
 };
 
 }  // namespace nr

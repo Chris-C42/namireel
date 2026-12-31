@@ -332,7 +332,8 @@ private:
     void releaseClipNotes(int track);
     void dueClipNoteOffs(int track, double before);
     void dueClipNoteOffsReverse(int track, double above);
-    void fireClipNotes(int track, double from, double to, bool reverse = false);
+    // `chordLane`: the track's part of the chord lane (TrackSnap::laneClip) instead of its clips.
+    void fireClipNotes(int track, double from, double to, bool reverse = false, bool chordLane = false);
     void automate(int track, bool running, double tick);
     void lockSteps(int track, bool running, double tick);   // audio/pattern_locks.cpp
     void moveParams(int track, bool running, double tick);   // audio/clip_moves.cpp

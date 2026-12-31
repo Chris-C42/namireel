@@ -19,6 +19,18 @@
 //   - Slop makes each note late by up to kSlopMs and moves its velocity by up to kSlopVelocity,
 //     both scaled by the setting. The random numbers come from a fixed seed: a run repeats.
 //
+//   - With a phrase (wave 12; model/phrase.h) each key held plays the track's phrase from its own
+//     note, over and over: the first note at once, the others where the phrase has them, counted
+//     from the grid line nearest the strike, so they fall on the tape's grid (onGrid, as an
+//     arpeggio's steps). A chord struck whole plays it once over, from its root. When the chord
+//     lane's chord changes under a held key, the rest of the phrase moves by as many steps of the
+//     scale as the chord did. A key let go stops its phrase, or lets it play to its end
+//     (phraseFinish). The phrase comes with the snapshot; this file's phrase half is
+//     performer_phrase.cpp.
+//   - A phrase is recorded here too: armed, the live notes of the track are taken down from the
+//     first one on, in ticks of the tape's tempo, until a bar has passed without a note, or four
+//     bars, or the notes run out. The control thread makes a phrase of them.
+//
 // One track performs at a time (live playing goes to the focused track): a set for another
 // track ends the first one's notes. Nothing here allocates or locks.
 #pragma once
@@ -34,8 +46,10 @@ class LivePerformer {
 public:
     static constexpr int kMaxHeld = 12;                           // notes in one held set
     static constexpr int kMaxSequence = kMaxHeld * kMaxArpOctaves;
-    static constexpr int kMaxPending = 32;
-    static constexpr int kMaxMarks = 32;
+    static constexpr int kMaxPending = 64;
+    static constexpr int kMaxMarks = 64;
+    static constexpr int kMaxPhraseKeys = 8;                      // keys that play the phrase at once
+    static constexpr int kMaxRinging = 64;                        // ... and its notes sounding
     static constexpr float kSlopMs = 25.f;
     static constexpr float kSlopVelocity = 0.2f;
 
@@ -44,6 +58,11 @@ public:
     // The notes held on a track now; count 0 lets go. `strike`: a new chord or the first key,
     // which is strummed and restarts an arpeggio; otherwise the held set only changed.
     void hold(Renderer& r, int track, const uint8_t* notes, int count, float velocity, bool strike);
+    // Listen for a phrase on a track, or (track -1) stop: what has been played so far is kept.
+    // `id` comes back with it.
+    void recordPhrase(int track, int id, const Renderer& r);
+    // What was recorded, once, when a recording has ended.
+    bool takePhrase(PlayedPhrase* out);
     // Every note gone without note-offs (the renderer's panic silenced them).
     void reset();
 
@@ -58,6 +77,8 @@ public:
     int track() const { return track_; }
     int heldCount() const { return heldCount_; }
     bool arpRunning() const { return arpOn_; }
+    int phrasesRunning() const;
+    bool phraseArmed() const { return recTrack_ >= 0; }
     int sounding() const;   // notes the performer has on now
 
 private:
@@ -70,6 +91,23 @@ private:
         uint8_t note = 0;
         bool grid = false;
         bool arp = false;
+        int8_t voice = -1;        // a phrase's: which key's; it ends at offTick of the phrase's clock
+    };
+    // One key playing the phrase.
+    struct PhraseKey {
+        bool on = false;
+        bool released = false;    // let go, playing to its end
+        uint8_t key = 0;          // the note the phrase stands on
+        int next = 0;             // the phrase's next note
+        double origin = 0.0;      // where this pass began, on the phrase's clock
+        bool haveChord = false;   // the lane's chord when it began ...
+        int degree = 0;
+        int shift = 0;            // ... and how many steps the lane has moved since
+    };
+    struct Ringing {
+        uint8_t note = 0;
+        int8_t voice = 0;
+        double off = 0.0;         // on the phrase's clock
     };
     struct Mark {
         int index;
@@ -91,6 +129,21 @@ private:
     void scheduleStep(bool grid, int64_t gridTick, double framesPerTick);
     void followOn();
     int nextArpNote();
+    // The phrase (performer_phrase.cpp).
+    const Phrase* phraseOf(const Renderer& r) const;   // the one the track plays now, or null
+    double phraseClock(const Renderer& r);             // ticks: the tape's while it runs, else its own
+    int32_t phraseLengthNow(const Phrase& p) const;
+    double phraseStart(const PhraseNote& n) const;     // snapped
+    void phraseHold(Renderer& r, const Phrase& p, bool strike);
+    void phraseBegin(Renderer& r, const Phrase& p, int key);
+    void phraseLetGo(Renderer& r, int voice);
+    void phraseEnd(Renderer& r, int voice);
+    void phrasePlay(const Renderer& r, const Phrase& p, int voice, double at, double now, bool grid);
+    void phraseRing(Renderer& r, const Pending& q);
+    void phraseBlock(Renderer& r);
+    void phraseListen(const Renderer& r, double moved);
+    void phraseDone();
+
     double slopFrames();
     float slopVelocity(float v);
     uint32_t random();
@@ -128,6 +181,21 @@ private:
     double startTick_ = 0.0;      // where the block being rendered began
     double endTick_ = -1.0;       // where the last block ended
     double blockTicks_ = 0.0;     // how far the tape moved in the last plain block
+
+    // The phrase being played.
+    PhraseKey keys_[kMaxPhraseKeys];
+    bool chordStruck_ = false;    // the held set came as a chord: one phrase for all of it
+    Ringing ringing_[kMaxRinging];
+    int ringingCount_ = 0;
+    bool phraseLocked_ = false;   // its clock is the tape's
+    double phraseNow_ = 0.0;      // where the clock should be at the next block
+    double freeTicks_ = 0.0;      // the clock while the tape stands still
+    int64_t phraseFloor_ = 0;     // after a jump: no note's tick lies before here
+    // The phrase being recorded.
+    int recTrack_ = -1;
+    bool recOn_ = false, recDone_ = false;
+    double recNow_ = 0.0, recQuiet_ = 0.0, recBar_ = 4.0 * kPPQ;
+    PlayedPhrase rec_;
 
     uint32_t rng_ = 0x2545F491u;
     Mark marks_[kMaxMarks];

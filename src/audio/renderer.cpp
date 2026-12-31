@@ -149,6 +149,13 @@ int firstRegionEndingAfter(const std::vector<RegionPlay>& regs, int64_t x) {
     return lo;
 }
 
+// Whether a region covers tape frame x.
+bool regionAt(const std::vector<RegionPlay>& regs, int64_t x) {
+    if (regs.empty()) return false;
+    const int i = firstRegionEndingAfter(regs, x);
+    return i < (int)regs.size() && regs[(size_t)i].start <= x;
+}
+
 // The take frame a region plays at tape frame x.
 inline int64_t takeIndex(const RegionPlay& g, int64_t x) {
     const int64_t k = x - g.start;
@@ -807,14 +814,19 @@ void Renderer::dueClipNoteOffsReverse(int track, double above) {
 // With `reverse` (the tape running backwards over that stretch) it instead starts every note
 // whose end lands in (from, to], to be let go when the tape reaches its start: the notes of a
 // clip play in reverse order, each for its written length.
-void Renderer::fireClipNotes(int track, double from, double to, bool reverse) {
+void Renderer::fireClipNotes(int track, double from, double to, bool reverse, bool chordLane) {
     const Snapshot& s = *snap_;
     const TrackSnap& ts = s.tracks[(size_t)track];
-    const std::vector<std::shared_ptr<const Clip>>& clips = ts.lane->clips;
+    const std::vector<std::shared_ptr<const Clip>>& clips = chordLane ? ts.laneClip : ts.lane->clips;
+    const std::vector<ClipAux>& auxes = chordLane ? ts.laneAux : ts.clips;
     const int nclips = (int)clips.size();
     if (nclips == 0 || !(to > from)) return;
 
     const double fpt = s.framesPerTick;
+    // Clips that follow the chord lane (model/chord_follow.h): the chord at a note's written start
+    // says what it plays. Pads never move.
+    const Instrument* inst = mods_.instrument[track];
+    const bool pitched = !s.chords.empty() && !(inst && inst->info().kind == ModuleKind::Drum);
     // One tick of slack either side: note frames are rounded, the window is not.
     const double tickFrom = from / fpt - 1.0, tickTo = to / fpt + 1.0;
 
@@ -829,7 +841,7 @@ void Renderer::fireClipNotes(int track, double from, double to, bool reverse) {
     for (int ci = lo; ci < nclips; ++ci) {
         const Clip& c = *clips[(size_t)ci];
         if ((double)c.start >= tickTo) break;
-        const ClipAux& aux = ts.clips[(size_t)ci];
+        const ClipAux& aux = auxes[(size_t)ci];
         const int nnotes = (int)c.notes.size();
         const int64_t content = aux.content;
         if (nnotes == 0 || content <= 0 || c.length <= 0) continue;
@@ -883,6 +895,12 @@ void Renderer::fireClipNotes(int track, double from, double to, bool reverse) {
                 const double fireTick = (double)base + local;
                 const int reps = clamp((int)n.ratchet, 1, (int)kMaxRatchet);
                 const double len = (double)(n.length > 1 ? n.length : 1);
+                auto pitchOf = [&]() {
+                    const int written = n.pitch > 127 ? 127 : (int)n.pitch;
+                    if (!pitched || aux.follow == FollowMode::Off || n.fixed) return written;
+                    const int at = followedChord(s.arrangement->chords, base + n.start);
+                    return at < 0 ? written : followNote(written, aux.written, s.chords[(size_t)at], aux.follow);
+                };
                 const double sub = len / (double)reps;
                 // Where repeat j starts and ends, in ticks from the note's start.
                 auto repeatOn = [&](int j) {
@@ -908,6 +926,9 @@ void Renderer::fireClipNotes(int track, double from, double to, bool reverse) {
                 bool rolled = false;
                 for (int j = 0; j < reps; ++j) {
                     const double f = (double)std::llround((fireTick + repeatOn(j)) * fpt);
+                    // Where the tape holds audio on this track, the chord lane's part is in it already
+                    // (printed, bounced, or recorded): the audio plays alone.
+                    if (chordLane && regionAt(ts.regions, (int64_t)f)) continue;
                     if (reverse) {
                         // The same note as forwards, entered from its far end.
                         const double endTick = fireTick + repeatOff(j);
@@ -916,7 +937,7 @@ void Renderer::fireClipNotes(int track, double from, double to, bool reverse) {
                         if (f >= clipEnd || end <= f) continue;
                         if (end <= from || end > to) continue;
                         if (rests()) break;
-                        const int rpitch = n.pitch > 127 ? 127 : (int)n.pitch;
+                        const int rpitch = pitchOf();
                         const int rvel = clamp((int)n.velocity, 1, 127);
                         clipNoteOn(track, rpitch, (float)rvel / 127.f, f);
                         continue;
@@ -932,7 +953,7 @@ void Renderer::fireClipNotes(int track, double from, double to, bool reverse) {
                     // A gliding note is held into the next one, so a legato synth slides.
                     if (n.glide && j + 1 == reps) off += (double)kGlideOverlapFrames;
                     if (off > clipEnd) off = clipEnd;
-                    const int pitch = n.pitch > 127 ? 127 : (int)n.pitch;
+                    const int pitch = pitchOf();
                     const int vel = clamp((int)n.velocity, 1, 127);
                     clipNoteOn(track, pitch, (float)vel / 127.f, off);
                 }
@@ -1110,18 +1131,23 @@ void Renderer::trackEvents(int t) {
         if (st.soundingCount > 0) releaseClipNotes(t);
         st.clipDir = dir;
     }
+    // The chord lane's part, for a track that plays it: on an instrument that plays notes, not pads.
+    const bool lanePart = !snap_->tracks[(size_t)t].laneClip.empty() && mods_.instrument[t] &&
+                          mods_.instrument[t]->info().kind == ModuleKind::Synth;
     lockSteps(t, b.running, b.lockTick);
     moveParams(t, b.running, b.lockTick);
     if (b.forward) {
         if (b.wrapped) releaseClipNotes(t);
         else dueClipNoteOffs(t, b.noteTo);
         fireClipNotes(t, b.noteFrom, b.noteTo);
+        if (lanePart) fireClipNotes(t, b.noteFrom, b.noteTo, false, true);
     } else if (b.backward) {
         // Backwards, a clip plays its notes in reverse order: each starts where it ends
         // and is let go where it starts.
         if (b.wrapped) releaseClipNotes(t);
         else dueClipNoteOffsReverse(t, b.noteFrom);
         fireClipNotes(t, b.noteFrom, b.noteTo, true);
+        if (lanePart) fireClipNotes(t, b.noteFrom, b.noteTo, true, true);
     } else if (st.soundingCount > 0) {
         releaseClipNotes(t);   // stopped, or at an end of the tape
     }

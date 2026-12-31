@@ -117,6 +117,8 @@ public:
     void setSoundOctave(int track, int octave);
     void setSoundSurface(int track, PlaySurface surface);
     void setSoundPerform(int track, const PerformSettings& perform);   // brought into range first
+    // A track's phrase takes (model/phrase.h), kept with the tape and never an undo step.
+    void setPhrases(int track, const PhraseTakes& phrases);
     // Fills a track's quick slot, or empties it (null). The project keeps its own copy, with the
     // surface and the perform settings at their defaults.
     void setQuickSlot(int track, int slot, const Sound* sound);

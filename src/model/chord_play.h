@@ -81,7 +81,7 @@ int chordNotes(const Chord& chord, int root, int scale, int* notesOut);
 // buffer so a frame can name chords without touching the heap; returns `out`.
 const char* fullChordName(const Chord& chord, int root, int scale, char* out, int size);
 // A name short enough for a key cap in the hint bar: chordName() without anything in brackets
-// ("C7(maj7)" is "C7"), with "maj" written "M" ("Cmaj9" is "CM9"), and without the bass.
+// ("C7(maj7)" is "C7"; a nudged chord then ends in a star), with "maj" written "M" ("Cmaj9" is "CM9"), and without the bass.
 const char* capChordName(const Chord& chord, int root, int scale, char* out, int size);
 
 }  // namespace nr

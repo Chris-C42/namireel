@@ -28,7 +28,7 @@ bool sameSettings(const Arrangement& a, const Arrangement& b) {
 bool equal(const Note& a, const Note& b) {
     return a.start == b.start && a.length == b.length && a.pitch == b.pitch &&
            a.velocity == b.velocity && a.chance == b.chance && a.ratchet == b.ratchet &&
-           a.micro == b.micro && a.glide == b.glide;
+           a.micro == b.micro && a.glide == b.glide && a.fixed == b.fixed;
 }
 
 bool equal(const AutoPoint& a, const AutoPoint& b) { return a.tick == b.tick && a.value == b.value; }
@@ -38,10 +38,14 @@ bool equal(const AutoLane& a, const AutoLane& b) {
            equalLists(a.points, b.points);
 }
 
+bool equal(const ChordRef& a, const ChordRef& b) {
+    return a.root == b.root && a.scale == b.scale && equal(a.chord, b.chord);
+}
+
 bool equal(const Clip& a, const Clip& b) {
     return a.id == b.id && a.start == b.start && a.length == b.length &&
-           a.loopLength == b.loopLength && a.followChords == b.followChords && a.drum == b.drum &&
-           a.steps == b.steps && equalLists(a.notes, b.notes) && equalLists(a.lanes, b.lanes);
+           a.loopLength == b.loopLength && a.follow == b.follow && equal(a.written, b.written) && a.drum == b.drum &&
+           a.steps == b.steps && equalLists(a.notes, b.notes) && equalLists(a.lanes, b.lanes) && sameToy(a.toy, b.toy);
 }
 
 bool equal(const Region& a, const Region& b) {
@@ -116,6 +120,7 @@ bool equal(const Project& a, const Project& b) {
     }
     for (int t = 0; t < kTracks; ++t) {
         if (!equal(a.sounds[t], b.sounds[t]) || !equal(a.strips[t], b.strips[t])) return false;
+        if (!samePhrases(a.phrases[size_t(t)], b.phrases[size_t(t)])) return false;
         for (int k = 0; k < kQuickSlots; ++k) {
             const Sound* x = a.quick[size_t(t)][size_t(k)].get();
             const Sound* y = b.quick[size_t(t)][size_t(k)].get();

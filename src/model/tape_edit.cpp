@@ -5,8 +5,10 @@
 #include <utility>
 
 #include "model/automation.h"
+#include "model/chord_follow.h"
 #include "model/compare.h"
 #include "model/pattern.h"
+#include "model/toy_clip.h"
 
 namespace nr {
 
@@ -142,6 +144,7 @@ std::vector<AutoLane> joinedLanes(const Clip& left, const Clip& right) {
 // back) and kept only if it sounds exactly what the two clips sound.
 bool rejoinedLoop(const Clip& left, const Clip& right, const std::vector<Note>& sounds, Clip& out) {
     const int64_t loop = left.loopLength;
+    if (!sameFollow(left, right)) return false;
     if (loop <= 0 || right.loopLength != left.loopLength || left.length + right.length <= loop) return false;
     // Automation is written out instead, except a pattern's locks, which are checked step by step.
     const bool lanes = !left.lanes.empty() || !right.lanes.empty();
@@ -272,6 +275,13 @@ bool regionsJoin(const Region& left, const Region& right) {
 Clip joinedClip(const Clip& left, const Clip& right, int track) {
     if (left.length <= 0 || right.length <= 0 || left.start + left.length != right.start) return left;
 
+    // Two pieces of one toy become it again. A toy and anything else stay two: its notes are not
+    // written down anywhere to be joined.
+    if (isToy(left) || isToy(right)) {
+        Clip whole;
+        return rejoinToy(left, right, whole) ? whole : left;
+    }
+
     std::vector<Note> notes, more;
     if (!unrolledNotes(left, notes) || !unrolledNotes(right, more)) return left;
     for (Note n : more) {
@@ -308,7 +318,11 @@ ArrangementPtr joinClips(const Arrangement& a, uint32_t leftId, uint32_t rightId
     const ClipHit l = clipById(a, leftId), r = clipById(a, rightId);
     if (!l || !r || l.track != r.track || r.index != l.index + 1) return out;
     if (l.clip->start + l.clip->length != r.clip->start) return out;
-    Clip joined = joinedClip(*l.clip, *r.clip, l.track);
+    // Pieces that move with the chords differently cannot be one clip that moves: they are written
+    // out as they sound now.
+    const bool alike = sameFollow(*l.clip, *r.clip);
+    Clip joined = alike ? joinedClip(*l.clip, *r.clip, l.track)
+                        : joinedClip(writtenOut(a, l.track, *l.clip), writtenOut(a, r.track, *r.clip), l.track);
     if (joined.length != l.clip->length + r.clip->length) return out;   // too much to write out
     joined.id = l.clip->id;
     TrackLane lane = *a.tracks[size_t(l.track)];

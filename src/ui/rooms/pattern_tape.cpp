@@ -5,14 +5,16 @@
 
 #include "core/types.h"
 #include "model/automation.h"
+#include "model/chord_follow.h"
 #include "model/pattern.h"
 #include "ui/theme.h"
 
 namespace nr {
 
-void drawPatternOnTape(Canvas& c, const Clip& clip, int track, double bpm, double pos, double pxPerFrame, float cx,
-                       float x0, float x1, float top, float h) {
+void drawPatternOnTape(Canvas& c, const Arrangement& a, const Clip& clip, int track, bool pads, double pos,
+                       double pxPerFrame, float cx, float x0, float x1, float top, float h) {
     const Theme& t = theme();
+    const double bpm = a.bpm;
     auto X = [&](int64_t tick) { return float(double(cx) + (double(ticksToFrames(tick, bpm)) - pos) * pxPerFrame); };
     const int64_t loop = clip.loopLength, end = clip.start + clip.length;
     const float passW = X(clip.start + loop) - X(clip.start);
@@ -38,10 +40,16 @@ void drawPatternOnTape(Canvas& c, const Clip& clip, int track, double bpm, doubl
     // The notes of the first pass, then of the repeats: a tick each, by time and pitch. Zoomed
     // so far out that a pass is a sliver, the repeats are left to the notches.
     int lo = 127, hi = 0;
+    ClipFollower follow(a, clip, pads);
     for (const Note& n : clip.notes) {
         if (int64_t(n.start) >= loop) break;
         lo = n.pitch < lo ? n.pitch : lo;
         hi = n.pitch > hi ? n.pitch : hi;
+    }
+    if (follow.on()) {
+        // Room for wherever a chord takes them, the same all along the clip.
+        lo -= 7;
+        hi += 7;
     }
     const int span = hi - lo < 12 ? 12 : hi - lo;
     const int base0 = (lo + hi) / 2 - span / 2;
@@ -59,6 +67,7 @@ void drawPatternOnTape(Canvas& c, const Clip& clip, int track, double bpm, doubl
             for (const Note& n : clip.notes) {
                 if (int64_t(n.start) >= loop || base + n.start >= end) break;
                 if (!patternNotePlays(n, track, base + n.start)) continue;   // its step rests this pass
+                const int pitch = follow.pitch(n, base + n.start);
                 const int reps = showRatchets ? clamp(int(n.ratchet), 1, kMaxNoteRatchet) : 1;
                 for (int j = 0; j < reps; ++j) {
                     int64_t on = 0, off = n.length;
@@ -68,7 +77,7 @@ void drawPatternOnTape(Canvas& c, const Clip& clip, int track, double bpm, doubl
                     if (reps > 1) nx1 -= 1.5f;
                     if (nx1 < nx0 + 2.f) nx1 = nx0 + 2.f;
                     if (nx1 > right) nx1 = right;
-                    const float ny = top + h - 5.f - float(n.pitch - base0) / float(span) * (h - 10.f);
+                    const float ny = top + h - 5.f - float(pitch - base0) / float(span) * (h - 10.f);
                     if (!any) c.beginPath();
                     any = true;
                     c.moveTo(nx0 + 1.f, ny);

@@ -18,7 +18,8 @@ using namespace nrtest;
 
 namespace {
 
-const char* const kIds[] = {"nami.grotto", "nami.sluice", "nami.swell", "nami.barnacle", "nami.breaker", "nami.spindrift"};
+const char* const kIds[] = {"nami.grotto", "nami.sluice", "nami.swell", "nami.barnacle", "nami.breaker", "nami.spindrift",
+                            "nami.eddy"};
 
 Stereo noise(int frames, float amp, uint32_t seed) {
     Stereo s = silence(frames);
@@ -123,6 +124,9 @@ TEST_CASE("fx: finite and bounded at the worst settings with full-scale input") 
         {"nami.spindrift", {{0, 1.f}, {2, 1.f}, {4, 1.f}, {5, 1.f}, {6, 1.f}, {3, 1.f}}, "two octaves up, all tail, longest, brightest, full rise"},
         {"nami.spindrift", {{0, 0.f}, {2, 1.f}, {4, 1.f}, {6, 1.f}, {3, 1.f}}, "two octaves down, all tail, longest, full rise"},
         {"nami.spindrift", {{0, 4.f / 11.f}, {1, 1.f}, {2, 0.f}, {7, 1.f}, {3, 1.f}}, "unison, full detune, voices only, wide"},
+        {"nami.eddy", {{1, 1.f}, {3, 1.f}, {5, 1.f}, {6, 1.f}, {2, 1.f}}, "full feedback, thickest, longest grains, bright"},
+        {"nami.eddy", {{0, 0.f}, {1, 1.f}, {3, 1.f}, {5, 1.f}, {6, 1.f}, {2, 0.f}, {13, 0.f}, {14, 0.f}}, "shortest time, full feedback, chopped"},
+        {"nami.eddy", {{1, 1.f}, {3, 1.f}, {5, 1.f}, {6, 1.f}, {8, 1.f}, {9, 1.f}, {10, 0.5f}, {13, 1.f}}, "full feedback, every grain moved, half reversed"},
     };
     for (const Case& c : cases) {
         CAPTURE(c.id);

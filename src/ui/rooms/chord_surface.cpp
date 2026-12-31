@@ -82,11 +82,17 @@ void ChordSurface::sound(Studio& s, const Chord& c, bool strike) {
     shownAt_ = s.time;   // a strike, a bend, an extension, a voicing or octave step: the banner shows
     s.engine.performNotes(track_, notes_, noteCount_, kVelocity, strike);
     sounding_ = true;
+    ++s.chordPlayed.serial;
+    s.chordPlayed.sounding = true;
+    s.chordPlayed.strike = strike;
+    s.chordPlayed.track = track_;
+    s.chordPlayed.chord = c;
 }
 
 void ChordSurface::silence(Studio& s) {
     if (sounding_ && track_ >= 0) s.engine.performNotes(track_, nullptr, 0, 0.f, false);
     sounding_ = false;
+    s.chordPlayed.sounding = false;
     latched_ = false;
     auditioning_ = false;
     heldKey_ = -1;
@@ -275,10 +281,9 @@ void ChordSurface::layerPress(Studio& s, int key) {
         auditioning_ = true;
         break;
     case kList:
-        list_ = !list_;
-        cue_ = clamp(place_, 0, n > 0 ? n - 1 : 0);
-        if (list_ && n == 0) s.say("list: on, but it is empty");
-        else s.say(list_ ? "list: the buttons play it in order" : "list: off");
+        // The tap is list mode (layerRelease); held, the clock face opens on the chord at the place.
+        if (n > 0) hold_.begin(kShape, s.time);
+        else toggleList(s);
         break;
     case kKeep: keep(s, false); break;
     case kReplace: keep(s, true); break;
@@ -307,7 +312,17 @@ void ChordSurface::layerRelease(Studio& s, int key) {
         auditioning_ = false;
     } else if (key == kDelKey) {
         if (hold_.release() == kDelete) s.say("hold to delete");
+    } else if (key == kList && hold_.down() == kShape) {
+        if (hold_.release() == kShape) toggleList(s);
     }
+}
+
+void ChordSurface::toggleList(Studio& s) {
+    const int n = int(s.arr().progression.size());
+    list_ = !list_;
+    cue_ = clamp(place_, 0, n > 0 ? n - 1 : 0);
+    if (list_ && n == 0) s.say("list: on, but it is empty");
+    else s.say(list_ ? "list: the buttons play it in order" : "list: off");
 }
 
 void ChordSurface::voicingStep(Studio& s, int dir) {
@@ -319,8 +334,9 @@ void ChordSurface::voicingStep(Studio& s, int dir) {
     }
     const Arrangement& a = s.arr();
     const int v = clamp(int(chord_.voicing) + dir, -kMaxVoicingSteps, kMaxVoicingSteps);
-    base_.voicing = int8_t(v);
-    chord_.voicing = int8_t(v);
+    // A chord shaped on the clock keeps its shape: each nudge goes with the note it moves.
+    base_ = withVoicing(base_, a.root, a.scale, v);
+    chord_ = withVoicing(chord_, a.root, a.scale, v);
     if (sounding_) {
         restate(s);
     } else {
@@ -433,7 +449,14 @@ void ChordSurface::update(Studio& s, Room& room) {
     if (refTrack_ != s.focus()) haveChord_ = false;   // voice leading starts afresh on another track
     followOctave(s);
 
-    if (hold_.update(s.time) == kDelete) removePlace(s);
+    switch (hold_.update(s.time)) {
+    case kDelete: removePlace(s); break;
+    case kShape:
+        s.clockAsked.of = ClockRequest::Of::Kept;
+        s.clockAsked.at = place_;
+        break;
+    default: break;
+    }
     if (!s.play || !on(s)) return;
 
     if (pendingKey_ >= 0) {
@@ -509,9 +532,13 @@ void ChordSurface::hints(const Studio& s, std::vector<kit::Hint>& out) const {
     const bool punch = s.room == RoomId::Tape && s.tapeSel.on;
     if (s.isHeld(Btn::Select)) {
         // The diamonds say what the eight buttons do; these are the rest.
+        Hint shape = dpadHint(kArmUp, "list");   // its hold opens the clock face on the chord shown
+        shape.held = "clock";
+        shape.lit = hold_.down() == kShape;
+        if (!s.arr().progression.empty()) out.push_back(shape);
         out.push_back(capHint2("L1", "R1", "keys"));
         out.push_back(capHint("L2", "arp on/off", focusSound(s).perform.arp != ArpMode::Off));   // lit while on
-        out.push_back(capHint("R2", "arp row", s.isHeld(Btn::R2)));
+        out.push_back(capHint("R2", s.isHeld(Btn::R2) ? "row 2" : "more", s.isHeld(Btn::R2)));   // a tap: the page with the phrase and the lane
         out.push_back(stickHint(0.f, 0.f, "perform"));
         out.push_back(capHint2("L3", "R3", "octave"));
         Hint del = faceHint(4, "");   // B: its tap does nothing, its hold deletes
@@ -694,6 +721,8 @@ void ChordSurface::drawBannerBody(Canvas& c, const Studio& s, bool full) const {
         prev[0] = next[0] = '\0';
         if (hold_.holding() == kDelete) {
             kit::holdRing(c, rx + 17.f, y + 108.f, hold_.progress(s.time), "delete");
+        } else if (hold_.holding() == kShape) {
+            kit::holdRing(c, rx + 17.f, y + 108.f, hold_.progress(s.time), "clock");
         } else if (list_) {
             capChordName(a.progression[size_t(clamp(cue_, 0, n - 1))], a.root, a.scale, next, int(sizeof next));
             std::snprintf(line, sizeof line, "next %s", next);

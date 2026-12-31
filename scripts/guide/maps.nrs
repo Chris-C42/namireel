@@ -38,6 +38,8 @@ tap Down
 tap Down
 tap Down
 tap Down
+tap Down
+tap Down
 tap A
 wait 8
 
@@ -109,6 +111,28 @@ tap F2
 tap R3
 wait 6
 
+# On a toy: a ring on the empty tape after the pattern, then taken off again.
+tap R1
+down Select
+tap X
+up Select
+tap A
+wait 100
+shot maps-notes-toy
+down R2
+wait 8
+shot maps-notes-toy-r2
+up R2
+wait 6
+down Select
+wait 12
+shot maps-notes-toy-select
+up Select
+wait 6
+tap F2
+tap L1
+wait 6
+
 # PLAY: pads on the drum track.
 slider play
 wait 6
@@ -148,6 +172,37 @@ shot maps-tape-select
 shot maps-always-select
 up Select
 wait 6
+# The chord lane, with two chords on it, and the clock face on one of them.
+tap Up
+tap A
+wait 40
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+stick L 0 1
+wait 2
+stick L 0 0
+wait 8
+tap A
+wait 40
+tap Left
+wait 90
+shot maps-tape-lane
+tap A
+wait 20
+shot maps-clock
+tap B
+wait 6
+tap F2
+tap F2
+tap Down
+tap L3
+wait 100
 
 # MIX.
 down Menu
@@ -231,4 +286,53 @@ shot maps-chords-select
 up Select
 wait 6
 slider edit
+wait 6
+wait 6
+
+# A riff on track 2 that follows the chord lane: the clip's settings in NOTES, then in TAPE.
+slider edit
+wait 4
+down Menu
+tap Left
+up Menu
+wait 6
+down Select
+tap A
+up Select
+wait 6
+tap A
+tap Right
+tap Up
+tap Up
+tap A
+tap Right
+tap Up
+tap Up
+tap A
+wait 6
+down Select
+down R2
+wait 4
+stick L 1 0
+wait 2
+stick L 0 0
+wait 6
+stick L 1 0
+wait 2
+stick L 0 0
+wait 100
+shot maps-notes-clip
+up R2
+up Select
+wait 4
+down Menu
+tap Right
+up Menu
+wait 6
+down Select
+down R2
+wait 100
+shot maps-tape-clip
+up R2
+up Select
 wait 6

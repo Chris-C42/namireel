@@ -19,7 +19,8 @@
 // Select held is a second layer, shown on the hint bar's diamonds while it is held:
 //   Select + Left / Right   the place in the progression list, back / on
 //   Select + Down           sound the chord at the place, while held
-//   Select + Up             list mode: every button plays the list's next chord and steps on
+//   Select + Up             tap: list mode, every button plays the list's next chord and steps on
+//                           hold: the clock face on the chord at the place (ui/rooms/chord_clock.h)
 //   Select + A              keep the sounding chord (or the last one) after the place
 //   Select + X              replace the chord at the place with it
 //   Select + B (hold)       delete the chord at the place: half a second, with a ring
@@ -65,6 +66,8 @@ public:
     // Every chord off, and every button forgotten: the mode, the room, the track, or the
     // surface changed under it.
     void releaseAll(Studio& s);
+    // The place in the list, set from outside (the clock face, which walks the list too).
+    void setPlace(int place) { place_ = cue_ = place < 0 ? 0 : place; }
     // Another tape: the place in its list and the last chord are forgotten.
     void forget();
     // L2 went down with Select held (the arpeggio's switch, ui/rooms/desk.cpp): it adds no major
@@ -106,7 +109,7 @@ private:
         double since = 0.0;    // when it last changed
         int settled = -1;      // the direction once it has held kSettleSeconds
     };
-    enum { kDelete = 1 };
+    enum { kDelete = 1, kShape = 2 };
 
     static int freeStick(int key) { return key < 4 ? 1 : 0; }   // D-pad: right stick; face: left
     uint8_t shoulders(const Studio& s) const;
@@ -125,6 +128,7 @@ private:
     void followOctave(Studio& s);   // the last chord follows the track's octave, wherever it changed
     void undoClick(Studio& s);      // takes back what the first of two clicks together did
     void toggleLead(Studio& s);
+    void toggleList(Studio& s);
     void keep(Studio& s, bool replace);
     void removePlace(Studio& s);
     void drawKeyboard(Canvas& c, float x, float y, int step, bool outlines) const;
