@@ -3,14 +3,14 @@
   "app": "namireel",
   "platform": "brick",
   "lane": "test",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "notes": [
-    "moves: F1 records what the sticks do; NOTES R3 draws them",
-    "Silt, a granular instrument, and Tiller, stick motion",
-    "eight patch slots a track, a roll of the dice, 40 new patches"
+    "the chord lane: clips follow the chords; a clock-face editor",
+    "toys: a ring, bell buoys, a rock pool; re-roll and vary",
+    "Eddy, a granular delay; a phrase looper; a backing track"
   ],
-  "url": "https://github.com/Chris-C42/namireel/releases/download/v0.9.0/namireel-0.9.0-brick.tar.gz",
-  "size": 6629415,
-  "sha256": "1df2891a92b779e68e8627fdcbf21abe606083ac13dc197cd0aa8ca15d6b2677",
-  "unpacked_size": 11259338
+  "url": "https://github.com/Chris-C42/namireel/releases/download/v0.10.0/namireel-0.10.0-brick.tar.gz",
+  "size": 6804927,
+  "sha256": "9188e62e65fccc21fe808261b4bf8446a1884cb8a6a264ef29e54a99fc345f0d",
+  "unpacked_size": 11657324
 }
